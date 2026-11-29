@@ -19,7 +19,7 @@ include: "/views/*.view.lkml"
 
 view: +people_roster {
 
-  # ---- Header tiles, State Dashboard. Tile fields: [people_roster.smt_card]
+  # ---- Header tiles, State Dashboard. Tile fields: [people_roster.smt_card] (same for slt / one_day)
   measure: smt_card {
     hidden: yes
     type: count_distinct
@@ -32,7 +32,6 @@ view: +people_roster {
         <td style='@{kpi_band_title}'>Total State Master Trainers</td>
       </tr></table>
       <div style='@{kpi_big}'>{{ rendered_value }}</div>
-      <div style='text-align:center;'><a href='/dashboards/karmayogi_kartavya_karyakram::download_centre?Zone={{ _filters['dim_state.zone'] | url_encode }}&State={{ _filters['dim_state.state_name'] | url_encode }}&Participant+type=SMT&theme=@{ui_theme}' target='_self' style='@{kpi_link}'>View and download the list &#8594;</a></div>
       </div> ;;
   }
   measure: slt_card {
@@ -47,7 +46,6 @@ view: +people_roster {
         <td style='@{kpi_band_title}'>Total Eligible State Lead Trainers</td>
       </tr></table>
       <div style='@{kpi_big}'>{{ rendered_value }}</div>
-      <div style='text-align:center;'><a href='/dashboards/karmayogi_kartavya_karyakram::download_centre?Zone={{ _filters['dim_state.zone'] | url_encode }}&State={{ _filters['dim_state.state_name'] | url_encode }}&Participant+type=Eligible+SLT&theme=@{ui_theme}' target='_self' style='@{kpi_link}'>View and download the list &#8594;</a></div>
       </div> ;;
   }
   measure: one_day_card {
@@ -62,7 +60,6 @@ view: +people_roster {
         <td style='@{kpi_band_title}'>Total One-Day Participants</td>
       </tr></table>
       <div style='@{kpi_big}'>{{ rendered_value }}</div>
-      <div style='text-align:center;'><a href='/dashboards/karmayogi_kartavya_karyakram::download_centre?Zone={{ _filters['dim_state.zone'] | url_encode }}&State={{ _filters['dim_state.state_name'] | url_encode }}&Participant+type=One-Day+Participant&theme=@{ui_theme}' target='_self' style='@{kpi_link}'>View and download the list &#8594;</a></div>
       </div> ;;
   }
 
@@ -81,7 +78,6 @@ view: +people_roster {
       </tr></table>
       <div style='@{kpi_big}'>{{ rendered_value }}</div>
       <div style='@{kpi_sub}'>from {{ people_roster.states_with_smt._rendered_value }} States/UTs</div>
-      <div style='text-align:center;'><a href='/dashboards/karmayogi_kartavya_karyakram::download_centre?Zone={{ _filters['dim_state.zone'] | url_encode }}&State={{ _filters['dim_state.state_name'] | url_encode }}&Participant+type=SMT&theme=@{ui_theme}' target='_self' style='@{kpi_link}'>View and download the list &#8594;</a></div>
       </div> ;;
   }
   measure: slt_card_national {
@@ -97,7 +93,6 @@ view: +people_roster {
       </tr></table>
       <div style='@{kpi_big}'>{{ rendered_value }}</div>
       <div style='@{kpi_sub}'>from {{ people_roster.states_with_slt._rendered_value }} States/UTs</div>
-      <div style='text-align:center;'><a href='/dashboards/karmayogi_kartavya_karyakram::download_centre?Zone={{ _filters['dim_state.zone'] | url_encode }}&State={{ _filters['dim_state.state_name'] | url_encode }}&Participant+type=Eligible+SLT&theme=@{ui_theme}' target='_self' style='@{kpi_link}'>View and download the list &#8594;</a></div>
       </div> ;;
   }
   measure: one_day_card_national {
@@ -113,24 +108,7 @@ view: +people_roster {
       </tr></table>
       <div style='@{kpi_big}'>{{ rendered_value }}</div>
       <div style='@{kpi_sub}'>from {{ people_roster.states_with_one_day._rendered_value }} States/UTs</div>
-      <div style='text-align:center;'><a href='/dashboards/karmayogi_kartavya_karyakram::download_centre?Zone={{ _filters['dim_state.zone'] | url_encode }}&State={{ _filters['dim_state.state_name'] | url_encode }}&Participant+type=One-Day+Participant&theme=@{ui_theme}' target='_self' style='@{kpi_link}'>View and download the list &#8594;</a></div>
       </div> ;;
-  }
-
-  # ---- Download centre summary. Tile fields: [people_roster.summary_counts_card,
-  #      people_roster.slt_count, people_roster.one_day_count, people_roster.individual_count]
-  measure: summary_counts_card {
-    hidden: yes
-    type: count_distinct
-    sql: ${person_id} ;;
-    filters: [category_code: "SMT"]
-    value_format_name: indian_number
-    html: <table style='width:100%;border-collapse:separate;border-spacing:8px 0;border-spacing:0.556vw 0;@{font}'><tr>
-      <td style='@{pbar_cell}text-align:center;'><span style='@{pbar_label}'>Total SMTs</span><span style='@{pbar_value}'>{{ rendered_value }}</span></td>
-      <td style='@{pbar_cell}text-align:center;'><span style='@{pbar_label}'>Total Eligible SLTs</span><span style='@{pbar_value}'>{{ people_roster.slt_count._rendered_value }}</span></td>
-      <td style='@{pbar_cell}text-align:center;'><span style='@{pbar_label}'>Total One-Day Participants</span><span style='@{pbar_value}'>{{ people_roster.one_day_count._rendered_value }}</span></td>
-      <td style='@{pbar_cell}text-align:center;'><span style='@{pbar_label}'>Individuals (any category)</span><span style='@{pbar_value}'>{{ people_roster.individual_count._rendered_value }}</span></td>
-      </tr></table> ;;
   }
 
   # ---- Department chart: same counts, drill lists the departments in a
@@ -163,12 +141,19 @@ view: +people_roster {
     fields: [department_label, smt_count, slt_count, one_day_count]
   }
 
-  # ---- Department table: Download column (carries the Zone / State scope)
-  dimension: department_download {
+  # ---- Department tables: Download reloads the dashboard with the Department
+  # filter set, which narrows the Downloads section (individual data).
+  dimension: department_download_state {
     label: "Download"
     type: string
     sql: ${TABLE}.department_label ;;
-    html: <a href='/dashboards/karmayogi_kartavya_karyakram::download_centre?Zone={{ _filters['dim_state.zone'] | url_encode }}&State={{ _filters['dim_state.state_name'] | url_encode }}&Department={{ value | replace: '^', '^^' | replace: ',', '^,' | replace: '_', '^_' | replace: '%', '^%' | url_encode }}&theme=@{ui_theme}' target='_self' style='@{cell_link}'>Download</a> ;;
+    html: <a href='/dashboards/karmayogi_kartavya_karyakram::state_dashboard?State={{ _filters['dim_state.state_name'] | url_encode }}&Department={{ value | replace: '^', '^^' | replace: ',', '^,' | replace: '_', '^_' | replace: '%', '^%' | url_encode }}&theme=@{ui_theme}' target='_self' style='@{cell_link}'>Download</a> ;;
+  }
+  dimension: department_download_central {
+    label: "Download"
+    type: string
+    sql: ${TABLE}.department_label ;;
+    html: <a href='/dashboards/karmayogi_kartavya_karyakram::cbc_central_dashboard?Zone={{ _filters['dim_state.zone'] | url_encode }}&State={{ _filters['dim_state.state_name'] | url_encode }}&Department={{ value | replace: '^', '^^' | replace: ',', '^,' | replace: '_', '^_' | replace: '%', '^%' | url_encode }}&theme=@{ui_theme}' target='_self' style='@{cell_link}'>Download</a> ;;
   }
 
   # ---- Data-quality note, shown to CBC admins only (State Total must
@@ -206,73 +191,66 @@ view: +fact_state_snapshot {
 
 
 view: +dim_state {
+  # State-wise table: opens the State Dashboard (which holds that State's downloads).
   dimension: state_dashboard_link {
     label: "State Dashboard"
     type: string
     sql: ${TABLE}.state_name ;;
     html: <a href='/dashboards/karmayogi_kartavya_karyakram::state_dashboard?State={{ value | url_encode }}&theme=@{ui_theme}' target='_self' style='@{cell_link}'>Open dashboard</a> ;;
   }
-  dimension: state_download_link {
-    label: "Download"
-    type: string
-    sql: ${TABLE}.state_name ;;
-    html: <a href='/dashboards/karmayogi_kartavya_karyakram::download_centre?State={{ value | url_encode }}&theme=@{ui_theme}' target='_self' style='@{cell_link}'>Download</a> ;;
-  }
 }
 
 view: +dim_district {
-  # Download column of the district table: individual data of the district.
+  # District table: Download shows only that district in the table and in Downloads.
   dimension: district_download {
     label: "Download"
     type: string
     sql: ${district_and_state} ;;
-    html: {% assign parts = value | split: '|' %}<a href='/dashboards/karmayogi_kartavya_karyakram::download_centre?State={{ parts[1] | url_encode }}&District={{ parts[0] | replace: '^', '^^' | replace: ',', '^,' | replace: '_', '^_' | replace: '%', '^%' | url_encode }}&theme=@{ui_theme}' target='_self' style='@{cell_link}'>Download</a> ;;
+    html: {% assign parts = value | split: '|' %}<a href='/dashboards/karmayogi_kartavya_karyakram::state_dashboard?State={{ parts[1] | url_encode }}&District={{ parts[0] | replace: '^', '^^' | replace: ',', '^,' | replace: '_', '^_' | replace: '%', '^%' | url_encode }}&theme=@{ui_theme}' target='_self' style='@{cell_link}'>Download</a> ;;
   }
 }
 
 view: +dim_group {
-  dimension: group_download {
+  # Group tables: Download narrows the Downloads section to that Group.
+  dimension: group_download_state {
     label: "Download"
     type: string
     sql: ${TABLE}.group_name ;;
-    html: <a href='/dashboards/karmayogi_kartavya_karyakram::download_centre?Zone={{ _filters['dim_state.zone'] | url_encode }}&State={{ _filters['dim_state.state_name'] | url_encode }}&Group={{ value | replace: '^', '^^' | replace: ',', '^,' | replace: '_', '^_' | replace: '%', '^%' | url_encode }}&theme=@{ui_theme}' target='_self' style='@{cell_link}'>Download</a> ;;
+    html: <a href='/dashboards/karmayogi_kartavya_karyakram::state_dashboard?State={{ _filters['dim_state.state_name'] | url_encode }}&Group={{ value | replace: '^', '^^' | replace: ',', '^,' | replace: '_', '^_' | replace: '%', '^%' | url_encode }}&theme=@{ui_theme}' target='_self' style='@{cell_link}'>Download</a> ;;
+  }
+  dimension: group_download_central {
+    label: "Download"
+    type: string
+    sql: ${TABLE}.group_name ;;
+    html: <a href='/dashboards/karmayogi_kartavya_karyakram::cbc_central_dashboard?Zone={{ _filters['dim_state.zone'] | url_encode }}&State={{ _filters['dim_state.state_name'] | url_encode }}&Group={{ value | replace: '^', '^^' | replace: ',', '^,' | replace: '_', '^_' | replace: '%', '^%' | url_encode }}&theme=@{ui_theme}' target='_self' style='@{cell_link}'>Download</a> ;;
   }
 }
 
 
 view: +batch_register {
-  dimension: participants_link {
+  # "List of participants": reloads the dashboard with Batch ID set, so the
+  # participant table under the batch list shows that batch.
+  dimension: participants_link_state {
     label: "List of participants"
     type: string
     sql: ${TABLE}.batch_id ;;
-    html: <a href='/dashboards/karmayogi_kartavya_karyakram::batch_list?Batch+ID={{ value | replace: '^', '^^' | replace: ',', '^,' | replace: '_', '^_' | replace: '%', '^%' | url_encode }}&Batch+status=Ongoing%2CFuture%2CCompleted&theme=@{ui_theme}' target='_self' style='@{cell_link}'>List of participants</a> ;;
+    html: <a href='/dashboards/karmayogi_kartavya_karyakram::state_dashboard?State={{ _filters['dim_state.state_name'] | url_encode }}&Batch+tab={{ _filters['batch_register.batch_type_label'] | url_encode }}&Batch+status={{ _filters['batch_register.status'] | url_encode }}&Batch+ID={{ value | replace: '^', '^^' | replace: ',', '^,' | replace: '_', '^_' | replace: '%', '^%' | url_encode }}&theme=@{ui_theme}' target='_self' style='@{cell_link}'>List of participants</a> ;;
   }
-
-  # Batch list KPI row. Tile fields: [batch_register.batch_kpi_card, batch_register.future_batches,
-  #   batch_register.completed_batches, batch_register.enrolled_total, batch_register.attended_total]
-  measure: batch_kpi_card {
-    hidden: yes
-    type: count_distinct
-    sql: ${batch_id} ;;
-    filters: [status: "Ongoing"]
-    value_format_name: indian_number
-    html: <table style='width:100%;border-collapse:separate;border-spacing:8px 0;border-spacing:0.556vw 0;@{font}'><tr>
-      <td style='@{pbar_cell}text-align:center;'><span style='@{pbar_label}'>Ongoing batches</span><span style='@{pbar_value}'>{{ rendered_value }}</span></td>
-      <td style='@{pbar_cell}text-align:center;'><span style='@{pbar_label}'>Future batches</span><span style='@{pbar_value}'>{{ batch_register.future_batches._rendered_value }}</span></td>
-      <td style='@{pbar_cell}text-align:center;'><span style='@{pbar_label}'>Completed batches (if shown)</span><span style='@{pbar_value}'>{{ batch_register.completed_batches._rendered_value }}</span></td>
-      <td style='@{pbar_cell}text-align:center;'><span style='@{pbar_label}'>Enrolled</span><span style='@{pbar_value}'>{{ batch_register.enrolled_total._rendered_value }}</span></td>
-      <td style='@{pbar_cell}text-align:center;'><span style='@{pbar_label}'>Attended</span><span style='@{pbar_value}'>{{ batch_register.attended_total._rendered_value }}</span></td>
-      </tr></table> ;;
+  dimension: participants_link_central {
+    label: "List of participants"
+    type: string
+    sql: ${TABLE}.batch_id ;;
+    html: <a href='/dashboards/karmayogi_kartavya_karyakram::cbc_central_dashboard?Zone={{ _filters['dim_state.zone'] | url_encode }}&State={{ _filters['dim_state.state_name'] | url_encode }}&Batch+tab={{ _filters['batch_register.batch_type_label'] | url_encode }}&Batch+status={{ _filters['batch_register.status'] | url_encode }}&Batch+ID={{ value | replace: '^', '^^' | replace: ',', '^,' | replace: '_', '^_' | replace: '%', '^%' | url_encode }}&theme=@{ui_theme}' target='_self' style='@{cell_link}'>List of participants</a> ;;
   }
 }
 
 view: +state_batch_pipeline {
-  # Level 1 "View batches": opens Level 2 for the State and the tab's batch type.
+  # Level 1 "View batches": sets the State (and tab) so Level 2 lists that State's batches.
   dimension: view_batches_link {
     label: "View batches"
     type: string
     sql: ${batch_type_label} ;;
-    html: <a href='/dashboards/karmayogi_kartavya_karyakram::batch_list?State={{ dim_state.state_name._value | url_encode }}&Batch+type={{ value | url_encode }}&Batch+status=Ongoing%2CFuture&theme=@{ui_theme}' target='_self' style='@{cell_link}'>View batches</a> ;;
+    html: <a href='/dashboards/karmayogi_kartavya_karyakram::cbc_central_dashboard?Zone={{ _filters['dim_state.zone'] | url_encode }}&State={{ dim_state.state_name._value | url_encode }}&Batch+tab={{ value | url_encode }}&Batch+status=Ongoing%2CFuture&theme=@{ui_theme}' target='_self' style='@{cell_link}'>View batches</a> ;;
   }
 }
 
