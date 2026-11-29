@@ -35,6 +35,36 @@
     listens_to_filters:
     - Zone
     field: dim_state.state_name
+  - name: Department
+    title: Department
+    type: field_filter
+    default_value: ''
+    allow_multiple_values: false
+    required: false
+    ui_config:
+      type: dropdown_menu
+      display: inline
+      options: []
+    model: karmayogi_kartavya_karyakram
+    explore: participants
+    listens_to_filters:
+    - Zone
+    - State
+    field: people_roster.department_label
+  - name: Group
+    title: Group
+    type: field_filter
+    default_value: ''
+    allow_multiple_values: false
+    required: false
+    ui_config:
+      type: dropdown_menu
+      display: inline
+      options: []
+    model: karmayogi_kartavya_karyakram
+    explore: participants
+    listens_to_filters: []
+    field: dim_group.group_name
   - name: State map shows
     title: State map shows
     type: field_filter
@@ -77,6 +107,36 @@
     explore: batch_pipeline
     listens_to_filters: []
     field: state_batch_pipeline.pipeline_flag
+  - name: Batch status
+    title: Batch status
+    type: field_filter
+    default_value: Ongoing,Future
+    allow_multiple_values: true
+    required: false
+    ui_config:
+      type: checkboxes
+      display: inline
+      options: []
+    model: karmayogi_kartavya_karyakram
+    explore: batches
+    listens_to_filters: []
+    field: batch_register.status
+  - name: Batch ID
+    title: Batch ID
+    type: field_filter
+    default_value: ''
+    allow_multiple_values: false
+    required: false
+    ui_config:
+      type: dropdown_menu
+      display: inline
+      options: []
+    model: karmayogi_kartavya_karyakram
+    explore: batches
+    listens_to_filters:
+    - Zone
+    - State
+    field: batch_register.batch_id
   - name: Trend view
     title: Trend view
     type: field_filter
@@ -137,9 +197,13 @@
     listen:
       Zone: page_ui.f_zone
       State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
       State map shows: page_ui.f_state_map
       Batch tab: page_ui.f_batch_tab
       Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
       Trend view: page_ui.f_trend_mode
       State lines show: page_ui.f_trend_metric
       Target month: page_ui.f_target_month
@@ -157,6 +221,8 @@
     - viewer.role_label
     - viewer.accessible_states
     - viewer.is_national_flag
+    - viewer.signed_in_email
+    - viewer.accessible_state_count
     title_hidden: true
     show_single_value_title: false
     show_comparison: false
@@ -167,16 +233,20 @@
     listen:
       Zone: page_ui.f_zone
       State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
       State map shows: page_ui.f_state_map
       Batch tab: page_ui.f_batch_tab
       Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
       Trend view: page_ui.f_trend_mode
       State lines show: page_ui.f_trend_metric
       Target month: page_ui.f_target_month
     row: 2
     col: 0
     width: 24
-    height: 2
+    height: 3
   - name: tile_smt
     title: tile_smt
     model: karmayogi_kartavya_karyakram
@@ -195,7 +265,7 @@
     listen: &id001
       Zone: dim_state.zone
       State: dim_state.state_name
-    row: 4
+    row: 5
     col: 0
     width: 6
     height: 3
@@ -215,7 +285,7 @@
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
     listen: *id001
-    row: 4
+    row: 5
     col: 6
     width: 6
     height: 3
@@ -235,7 +305,7 @@
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
     listen: *id001
-    row: 4
+    row: 5
     col: 12
     width: 6
     height: 3
@@ -256,7 +326,7 @@
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
     listen: *id001
-    row: 4
+    row: 5
     col: 18
     width: 6
     height: 3
@@ -277,13 +347,17 @@
     listen:
       Zone: page_ui.f_zone
       State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
       State map shows: page_ui.f_state_map
       Batch tab: page_ui.f_batch_tab
       Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
       Trend view: page_ui.f_trend_mode
       State lines show: page_ui.f_trend_metric
       Target month: page_ui.f_target_month
-    row: 7
+    row: 8
     col: 0
     width: 24
     height: 1
@@ -304,13 +378,17 @@
     listen:
       Zone: page_ui.f_zone
       State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
       State map shows: page_ui.f_state_map
       Batch tab: page_ui.f_batch_tab
       Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
       Trend view: page_ui.f_trend_mode
       State lines show: page_ui.f_trend_metric
       Target month: page_ui.f_target_month
-    row: 8
+    row: 9
     col: 0
     width: 11
     height: 2
@@ -331,13 +409,17 @@
     listen:
       Zone: page_ui.f_zone
       State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
       State map shows: page_ui.f_state_map
       Batch tab: page_ui.f_batch_tab
       Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
       Trend view: page_ui.f_trend_mode
       State lines show: page_ui.f_trend_metric
       Target month: page_ui.f_target_month
-    row: 8
+    row: 9
     col: 11
     width: 13
     height: 2
@@ -385,7 +467,7 @@
       Zone: dim_state.zone
       State: dim_state.state_name
       State map shows: fact_state_snapshot.state_map_metric
-    row: 10
+    row: 11
     col: 0
     width: 11
     height: 10
@@ -403,7 +485,6 @@
     - people_roster.slt_count
     - people_roster.one_day_count
     - dim_state.state_dashboard_link
-    - dim_state.state_download_link
     sorts:
     - dim_state.zone
     - dim_state.state_name
@@ -428,7 +509,7 @@
     show_row_totals: false
     title_hidden: true
     listen: *id001
-    row: 10
+    row: 11
     col: 11
     width: 13
     height: 10
@@ -449,13 +530,17 @@
     listen:
       Zone: page_ui.f_zone
       State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
       State map shows: page_ui.f_state_map
       Batch tab: page_ui.f_batch_tab
       Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
       Trend view: page_ui.f_trend_mode
       State lines show: page_ui.f_trend_metric
       Target month: page_ui.f_target_month
-    row: 20
+    row: 21
     col: 0
     width: 24
     height: 1
@@ -495,7 +580,7 @@
     show_row_totals: false
     title_hidden: true
     listen: *id001
-    row: 21
+    row: 22
     col: 0
     width: 24
     height: 4
@@ -516,13 +601,17 @@
     listen:
       Zone: page_ui.f_zone
       State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
       State map shows: page_ui.f_state_map
       Batch tab: page_ui.f_batch_tab
       Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
       Trend view: page_ui.f_trend_mode
       State lines show: page_ui.f_trend_metric
       Target month: page_ui.f_target_month
-    row: 25
+    row: 26
     col: 0
     width: 24
     height: 1
@@ -543,13 +632,17 @@
     listen:
       Zone: page_ui.f_zone
       State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
       State map shows: page_ui.f_state_map
       Batch tab: page_ui.f_batch_tab
       Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
       Trend view: page_ui.f_trend_mode
       State lines show: page_ui.f_trend_metric
       Target month: page_ui.f_target_month
-    row: 26
+    row: 27
     col: 0
     width: 24
     height: 2
@@ -600,10 +693,175 @@
       State: dim_state.state_name
       Batch tab: state_batch_pipeline.batch_type_label
       Pipeline: state_batch_pipeline.pipeline_flag
-    row: 28
+    row: 29
     col: 0
     width: 24
     height: 9
+  - name: strip_level2
+    title: strip_level2
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.strip_level2
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    listen:
+      Zone: page_ui.f_zone
+      State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
+      State map shows: page_ui.f_state_map
+      Batch tab: page_ui.f_batch_tab
+      Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
+      Trend view: page_ui.f_trend_mode
+      State lines show: page_ui.f_trend_metric
+      Target month: page_ui.f_target_month
+    row: 38
+    col: 0
+    width: 24
+    height: 2
+  - name: batch_table
+    title: 'Level 2: batch list'
+    model: karmayogi_kartavya_karyakram
+    explore: batches
+    type: looker_grid
+    fields:
+    - dim_state.state_name
+    - dim_state.zone
+    - batch_register.batch_id_and_name
+    - batch_register.batch_type_label
+    - batch_register.status
+    - batch_register.start_date
+    - batch_register.end_date
+    - batch_register.district_and_venue
+    - batch_register.enrolled_count
+    - batch_register.attended_count
+    - batch_register.main_department
+    - batch_register.trainer_names
+    - batch_register.co_trainer_names
+    - batch_register.participants_link_central
+    sorts:
+    - batch_register.start_date
+    - dim_state.state_name
+    limit: 5000
+    show_view_names: false
+    show_row_numbers: false
+    transpose: false
+    truncate_text: true
+    hide_totals: false
+    hide_row_totals: false
+    size_to_fit: true
+    table_theme: white
+    limit_displayed_rows: false
+    enable_conditional_formatting: false
+    header_text_alignment: center
+    header_font_size: '13'
+    rows_font_size: '12'
+    header_font_color: '#0B3A75'
+    header_background_color: '#E3F2FD'
+    show_totals: false
+    show_row_totals: false
+    title_hidden: true
+    listen:
+      Zone: dim_state.zone
+      State: dim_state.state_name
+      Batch tab: batch_register.batch_type_label
+      Batch status: batch_register.status
+    row: 40
+    col: 0
+    width: 24
+    height: 9
+  - name: strip_batch_people
+    title: strip_batch_people
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.strip_batch_people_central
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    listen:
+      Zone: page_ui.f_zone
+      State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
+      State map shows: page_ui.f_state_map
+      Batch tab: page_ui.f_batch_tab
+      Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
+      Trend view: page_ui.f_trend_mode
+      State lines show: page_ui.f_trend_metric
+      Target month: page_ui.f_target_month
+    row: 49
+    col: 0
+    width: 24
+    height: 1
+  - name: batch_participants
+    title: List of participants
+    model: karmayogi_kartavya_karyakram
+    explore: batch_participants
+    type: looker_grid
+    fields:
+    - dim_state.state_name
+    - batch_register.batch_id
+    - batch_register.batch_name
+    - batch_register.status
+    - dim_person.person_id
+    - dim_person.full_name
+    - dim_person.designation
+    - dim_person.department_label
+    - dim_group.group_name
+    - dim_person.mobile
+    - dim_person.email
+    - fact_batch_participant.attendance
+    - fact_batch_participant.attendance_marked_date
+    - fact_batch_participant.enrolled_date
+    sorts:
+    - batch_register.batch_id
+    - dim_person.full_name
+    limit: 5000
+    show_view_names: false
+    show_row_numbers: false
+    transpose: false
+    truncate_text: true
+    hide_totals: false
+    hide_row_totals: false
+    size_to_fit: true
+    table_theme: white
+    limit_displayed_rows: false
+    enable_conditional_formatting: false
+    header_text_alignment: center
+    header_font_size: '13'
+    rows_font_size: '12'
+    header_font_color: '#0B3A75'
+    header_background_color: '#E3F2FD'
+    show_totals: false
+    show_row_totals: false
+    title_hidden: true
+    listen:
+      Zone: dim_state.zone
+      State: dim_state.state_name
+      Batch tab: batch_register.batch_type_label
+      Batch status: batch_register.status
+      Batch ID: batch_register.batch_id
+    row: 50
+    col: 0
+    width: 24
+    height: 7
   - name: bar_dept_group
     title: bar_dept_group
     model: karmayogi_kartavya_karyakram
@@ -621,13 +879,17 @@
     listen:
       Zone: page_ui.f_zone
       State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
       State map shows: page_ui.f_state_map
       Batch tab: page_ui.f_batch_tab
       Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
       Trend view: page_ui.f_trend_mode
       State lines show: page_ui.f_trend_metric
       Target month: page_ui.f_target_month
-    row: 37
+    row: 57
     col: 0
     width: 24
     height: 1
@@ -648,13 +910,17 @@
     listen:
       Zone: page_ui.f_zone
       State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
       State map shows: page_ui.f_state_map
       Batch tab: page_ui.f_batch_tab
       Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
       Trend view: page_ui.f_trend_mode
       State lines show: page_ui.f_trend_metric
       Target month: page_ui.f_target_month
-    row: 38
+    row: 58
     col: 0
     width: 12
     height: 1
@@ -675,13 +941,17 @@
     listen:
       Zone: page_ui.f_zone
       State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
       State map shows: page_ui.f_state_map
       Batch tab: page_ui.f_batch_tab
       Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
       Trend view: page_ui.f_trend_mode
       State lines show: page_ui.f_trend_metric
       Target month: page_ui.f_target_month
-    row: 38
+    row: 58
     col: 12
     width: 12
     height: 1
@@ -696,7 +966,7 @@
     - people_roster.slt_count
     - people_roster.one_day_count
     - people_roster.states_count
-    - people_roster.department_download
+    - people_roster.department_download_central
     sorts:
     - people_roster.one_day_count desc
     limit: 500
@@ -746,10 +1016,10 @@
     - people_roster.one_day_count
     - one_day_share
     - people_roster.states_count
-    - people_roster.department_download
+    - people_roster.department_download_central
     title_hidden: true
     listen: *id001
-    row: 39
+    row: 59
     col: 0
     width: 12
     height: 8
@@ -801,7 +1071,7 @@
     listen:
       Zone: department_rank.scope_zone
       State: department_rank.scope_state
-    row: 39
+    row: 59
     col: 12
     width: 12
     height: 8
@@ -811,7 +1081,7 @@
     explore: page_ui
     type: single_value
     fields:
-    - page_ui.strip_group_table
+    - page_ui.strip_group_table_central
     title_hidden: true
     show_single_value_title: false
     show_comparison: false
@@ -822,13 +1092,17 @@
     listen:
       Zone: page_ui.f_zone
       State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
       State map shows: page_ui.f_state_map
       Batch tab: page_ui.f_batch_tab
       Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
       Trend view: page_ui.f_trend_mode
       State lines show: page_ui.f_trend_metric
       Target month: page_ui.f_target_month
-    row: 47
+    row: 67
     col: 0
     width: 12
     height: 1
@@ -849,13 +1123,17 @@
     listen:
       Zone: page_ui.f_zone
       State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
       State map shows: page_ui.f_state_map
       Batch tab: page_ui.f_batch_tab
       Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
       Trend view: page_ui.f_trend_mode
       State lines show: page_ui.f_trend_metric
       Target month: page_ui.f_target_month
-    row: 47
+    row: 67
     col: 12
     width: 12
     height: 1
@@ -869,7 +1147,7 @@
     - people_roster.smt_count
     - people_roster.slt_count
     - people_roster.one_day_count
-    - dim_group.group_download
+    - dim_group.group_download_central
     sorts:
     - dim_group.group_name
     limit: 500
@@ -893,7 +1171,7 @@
     show_row_totals: false
     title_hidden: true
     listen: *id001
-    row: 48
+    row: 68
     col: 0
     width: 12
     height: 6
@@ -947,7 +1225,7 @@
     column_spacing_ratio: 0.3
     title_hidden: true
     listen: *id001
-    row: 48
+    row: 68
     col: 12
     width: 12
     height: 6
@@ -968,13 +1246,17 @@
     listen:
       Zone: page_ui.f_zone
       State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
       State map shows: page_ui.f_state_map
       Batch tab: page_ui.f_batch_tab
       Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
       Trend view: page_ui.f_trend_mode
       State lines show: page_ui.f_trend_metric
       Target month: page_ui.f_target_month
-    row: 54
+    row: 74
     col: 0
     width: 24
     height: 1
@@ -995,13 +1277,17 @@
     listen:
       Zone: page_ui.f_zone
       State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
       State map shows: page_ui.f_state_map
       Batch tab: page_ui.f_batch_tab
       Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
       Trend view: page_ui.f_trend_mode
       State lines show: page_ui.f_trend_metric
       Target month: page_ui.f_target_month
-    row: 55
+    row: 75
     col: 0
     width: 24
     height: 2
@@ -1054,7 +1340,7 @@
       Zone: dim_state.zone
       State: dim_state.state_name
       Trend view: monthly_activity.trend_mode
-    row: 57
+    row: 77
     col: 0
     width: 24
     height: 7
@@ -1075,13 +1361,17 @@
     listen:
       Zone: page_ui.f_zone
       State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
       State map shows: page_ui.f_state_map
       Batch tab: page_ui.f_batch_tab
       Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
       Trend view: page_ui.f_trend_mode
       State lines show: page_ui.f_trend_metric
       Target month: page_ui.f_target_month
-    row: 64
+    row: 84
     col: 0
     width: 10
     height: 2
@@ -1102,13 +1392,17 @@
     listen:
       Zone: page_ui.f_zone
       State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
       State map shows: page_ui.f_state_map
       Batch tab: page_ui.f_batch_tab
       Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
       Trend view: page_ui.f_trend_mode
       State lines show: page_ui.f_trend_metric
       Target month: page_ui.f_target_month
-    row: 64
+    row: 84
     col: 10
     width: 14
     height: 2
@@ -1142,7 +1436,7 @@
       monthly_activity.month_month: Month
     title_hidden: true
     listen: *id004
-    row: 66
+    row: 86
     col: 0
     width: 10
     height: 7
@@ -1196,7 +1490,7 @@
       State: dim_state.state_name
       Trend view: monthly_activity.trend_mode
       State lines show: monthly_activity.trend_metric
-    row: 66
+    row: 86
     col: 10
     width: 14
     height: 7
@@ -1217,13 +1511,17 @@
     listen:
       Zone: page_ui.f_zone
       State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
       State map shows: page_ui.f_state_map
       Batch tab: page_ui.f_batch_tab
       Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
       Trend view: page_ui.f_trend_mode
       State lines show: page_ui.f_trend_metric
       Target month: page_ui.f_target_month
-    row: 73
+    row: 93
     col: 0
     width: 24
     height: 1
@@ -1244,13 +1542,17 @@
     listen:
       Zone: page_ui.f_zone
       State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
       State map shows: page_ui.f_state_map
       Batch tab: page_ui.f_batch_tab
       Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
       Trend view: page_ui.f_trend_mode
       State lines show: page_ui.f_trend_metric
       Target month: page_ui.f_target_month
-    row: 74
+    row: 94
     col: 0
     width: 24
     height: 2
@@ -1273,7 +1575,7 @@
       Zone: dim_state.zone
       State: dim_state.state_name
       Target month: target_tracking.target_month
-    row: 76
+    row: 96
     col: 0
     width: 6
     height: 3
@@ -1292,7 +1594,7 @@
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
     listen: *id005
-    row: 76
+    row: 96
     col: 6
     width: 6
     height: 3
@@ -1312,7 +1614,7 @@
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
     listen: *id005
-    row: 76
+    row: 96
     col: 12
     width: 6
     height: 3
@@ -1334,7 +1636,7 @@
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
     listen: *id005
-    row: 76
+    row: 96
     col: 18
     width: 6
     height: 3
@@ -1355,13 +1657,17 @@
     listen:
       Zone: page_ui.f_zone
       State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
       State map shows: page_ui.f_state_map
       Batch tab: page_ui.f_batch_tab
       Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
       Trend view: page_ui.f_trend_mode
       State lines show: page_ui.f_trend_metric
       Target month: page_ui.f_target_month
-    row: 79
+    row: 99
     col: 0
     width: 11
     height: 1
@@ -1382,13 +1688,17 @@
     listen:
       Zone: page_ui.f_zone
       State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
       State map shows: page_ui.f_state_map
       Batch tab: page_ui.f_batch_tab
       Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
       Trend view: page_ui.f_trend_mode
       State lines show: page_ui.f_trend_metric
       Target month: page_ui.f_target_month
-    row: 79
+    row: 99
     col: 11
     width: 13
     height: 1
@@ -1433,7 +1743,7 @@
     map_value_scale_clamp_max: 4
     title_hidden: true
     listen: *id005
-    row: 80
+    row: 100
     col: 0
     width: 11
     height: 9
@@ -1474,7 +1784,7 @@
     show_row_totals: false
     title_hidden: true
     listen: *id005
-    row: 80
+    row: 100
     col: 11
     width: 13
     height: 9
@@ -1495,13 +1805,17 @@
     listen:
       Zone: page_ui.f_zone
       State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
       State map shows: page_ui.f_state_map
       Batch tab: page_ui.f_batch_tab
       Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
       Trend view: page_ui.f_trend_mode
       State lines show: page_ui.f_trend_metric
       Target month: page_ui.f_target_month
-    row: 89
+    row: 109
     col: 0
     width: 12
     height: 1
@@ -1522,13 +1836,17 @@
     listen:
       Zone: page_ui.f_zone
       State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
       State map shows: page_ui.f_state_map
       Batch tab: page_ui.f_batch_tab
       Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
       Trend view: page_ui.f_trend_mode
       State lines show: page_ui.f_trend_metric
       Target month: page_ui.f_target_month
-    row: 89
+    row: 109
     col: 12
     width: 12
     height: 1
@@ -1566,7 +1884,7 @@
     show_row_totals: false
     title_hidden: true
     listen: *id005
-    row: 90
+    row: 110
     col: 0
     width: 12
     height: 4
@@ -1588,7 +1906,7 @@
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
     listen: *id005
-    row: 90
+    row: 110
     col: 12
     width: 12
     height: 4
@@ -1609,23 +1927,27 @@
     listen:
       Zone: page_ui.f_zone
       State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
       State map shows: page_ui.f_state_map
       Batch tab: page_ui.f_batch_tab
       Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
       Trend view: page_ui.f_trend_mode
       State lines show: page_ui.f_trend_metric
       Target month: page_ui.f_target_month
-    row: 94
+    row: 114
     col: 0
     width: 24
     height: 1
-  - name: downloads_panel
-    title: downloads_panel
+  - name: strip_downloads
+    title: strip_downloads
     model: karmayogi_kartavya_karyakram
     explore: page_ui
     type: single_value
     fields:
-    - page_ui.downloads_central
+    - page_ui.strip_downloads_central
     title_hidden: true
     show_single_value_title: false
     show_comparison: false
@@ -1636,16 +1958,271 @@
     listen:
       Zone: page_ui.f_zone
       State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
       State map shows: page_ui.f_state_map
       Batch tab: page_ui.f_batch_tab
       Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
       Trend view: page_ui.f_trend_mode
       State lines show: page_ui.f_trend_metric
       Target month: page_ui.f_target_month
-    row: 95
+    row: 115
     col: 0
     width: 24
-    height: 4
+    height: 2
+  - name: strip_smt_data
+    title: strip_smt_data
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.strip_smt_data
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    listen:
+      Zone: page_ui.f_zone
+      State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
+      State map shows: page_ui.f_state_map
+      Batch tab: page_ui.f_batch_tab
+      Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
+      Trend view: page_ui.f_trend_mode
+      State lines show: page_ui.f_trend_metric
+      Target month: page_ui.f_target_month
+    row: 117
+    col: 0
+    width: 24
+    height: 1
+  - name: smt_data
+    title: smt data
+    model: karmayogi_kartavya_karyakram
+    explore: participants
+    type: looker_grid
+    fields:
+    - people_roster.person_id
+    - people_roster.full_name
+    - people_roster.designation
+    - people_roster.department_label
+    - dim_group.group_name
+    - dim_state.state_name
+    - dim_state.zone
+    - dim_district.district_name
+    - people_roster.mobile
+    - people_roster.email
+    - people_roster.mt_batch_id
+    - people_roster.mt_batch_date
+    - people_roster.batches_conducted
+    - people_roster.batch_ids_conducted
+    - people_roster.activity_date
+    filters:
+      people_roster.category_code: SMT
+    sorts:
+    - dim_state.state_name
+    - dim_district.district_name
+    - people_roster.full_name
+    limit: 5000
+    show_view_names: false
+    show_row_numbers: false
+    transpose: false
+    truncate_text: true
+    hide_totals: false
+    hide_row_totals: false
+    size_to_fit: true
+    table_theme: white
+    limit_displayed_rows: false
+    enable_conditional_formatting: false
+    header_text_alignment: center
+    header_font_size: '13'
+    rows_font_size: '12'
+    header_font_color: '#0B3A75'
+    header_background_color: '#E3F2FD'
+    show_totals: false
+    show_row_totals: false
+    series_labels: &id007
+      people_roster.activity_date: Training date
+    title_hidden: true
+    listen: &id006
+      Zone: dim_state.zone
+      State: dim_state.state_name
+      Department: people_roster.department_label
+      Group: dim_group.group_name
+    row: 118
+    col: 0
+    width: 24
+    height: 6
+  - name: strip_slt_data
+    title: strip_slt_data
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.strip_slt_data
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    listen:
+      Zone: page_ui.f_zone
+      State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
+      State map shows: page_ui.f_state_map
+      Batch tab: page_ui.f_batch_tab
+      Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
+      Trend view: page_ui.f_trend_mode
+      State lines show: page_ui.f_trend_metric
+      Target month: page_ui.f_target_month
+    row: 124
+    col: 0
+    width: 24
+    height: 1
+  - name: slt_data
+    title: slt data
+    model: karmayogi_kartavya_karyakram
+    explore: participants
+    type: looker_grid
+    fields:
+    - people_roster.person_id
+    - people_roster.full_name
+    - people_roster.designation
+    - people_roster.department_label
+    - dim_group.group_name
+    - dim_state.state_name
+    - dim_state.zone
+    - dim_district.district_name
+    - people_roster.mobile
+    - people_roster.email
+    - people_roster.mt_batch_id
+    - people_roster.mt_batch_date
+    - people_roster.batches_conducted
+    - people_roster.batch_ids_conducted
+    - people_roster.eligibility_met_date
+    filters:
+      people_roster.category_code: SLT
+    sorts:
+    - dim_state.state_name
+    - dim_district.district_name
+    - people_roster.full_name
+    limit: 5000
+    show_view_names: false
+    show_row_numbers: false
+    transpose: false
+    truncate_text: true
+    hide_totals: false
+    hide_row_totals: false
+    size_to_fit: true
+    table_theme: white
+    limit_displayed_rows: false
+    enable_conditional_formatting: false
+    header_text_alignment: center
+    header_font_size: '13'
+    rows_font_size: '12'
+    header_font_color: '#0B3A75'
+    header_background_color: '#E3F2FD'
+    show_totals: false
+    show_row_totals: false
+    title_hidden: true
+    listen: *id006
+    row: 125
+    col: 0
+    width: 24
+    height: 6
+  - name: strip_one_day_data
+    title: strip_one_day_data
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.strip_one_day_data
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    listen:
+      Zone: page_ui.f_zone
+      State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
+      State map shows: page_ui.f_state_map
+      Batch tab: page_ui.f_batch_tab
+      Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
+      Trend view: page_ui.f_trend_mode
+      State lines show: page_ui.f_trend_metric
+      Target month: page_ui.f_target_month
+    row: 131
+    col: 0
+    width: 24
+    height: 1
+  - name: one_day_data
+    title: one day data
+    model: karmayogi_kartavya_karyakram
+    explore: participants
+    type: looker_grid
+    fields:
+    - people_roster.person_id
+    - people_roster.full_name
+    - people_roster.designation
+    - people_roster.department_label
+    - dim_group.group_name
+    - dim_state.state_name
+    - dim_state.zone
+    - dim_district.district_name
+    - people_roster.mobile
+    - people_roster.email
+    - people_roster.one_day_batch_ids
+    - people_roster.one_day_trainer_names
+    - people_roster.activity_date
+    filters:
+      people_roster.category_code: ONE_DAY
+    sorts:
+    - dim_state.state_name
+    - dim_district.district_name
+    - people_roster.full_name
+    limit: 5000
+    show_view_names: false
+    show_row_numbers: false
+    transpose: false
+    truncate_text: true
+    hide_totals: false
+    hide_row_totals: false
+    size_to_fit: true
+    table_theme: white
+    limit_displayed_rows: false
+    enable_conditional_formatting: false
+    header_text_alignment: center
+    header_font_size: '13'
+    rows_font_size: '12'
+    header_font_color: '#0B3A75'
+    header_background_color: '#E3F2FD'
+    show_totals: false
+    show_row_totals: false
+    series_labels: *id007
+    title_hidden: true
+    listen: *id006
+    row: 132
+    col: 0
+    width: 24
+    height: 6
   - name: footer
     title: footer
     model: karmayogi_kartavya_karyakram
@@ -1663,13 +2240,17 @@
     listen:
       Zone: page_ui.f_zone
       State: page_ui.f_state
+      Department: page_ui.f_department
+      Group: page_ui.f_group
       State map shows: page_ui.f_state_map
       Batch tab: page_ui.f_batch_tab
       Pipeline: page_ui.f_pipeline
+      Batch status: page_ui.f_batch_status
+      Batch ID: page_ui.f_batch_id
       Trend view: page_ui.f_trend_mode
       State lines show: page_ui.f_trend_metric
       Target month: page_ui.f_target_month
-    row: 99
+    row: 138
     col: 0
     width: 24
     height: 1
