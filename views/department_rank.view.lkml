@@ -8,8 +8,8 @@
 # filter fields below. Each one both ranks the departments inside that
 # scope (templated filter in the derived table) and filters the chart
 # itself (its sql: clause), so bars and ranking always share one scope.
-# The viewer's access is applied too, so a State Nodal Officer gets the
-# ranking of their own State.
+# When e-mail access control is on (restrict_by_email), the viewer's access
+# is applied too, so a State Nodal Officer gets the ranking of their own State.
 # =====================================================================
 view: department_rank {
   derived_table: {
@@ -23,7 +23,7 @@ view: department_rank {
         FROM ${people_roster.SQL_TABLE_NAME} AS r
         JOIN `@{bq_dataset}.dim_state` AS s ON s.state_id = r.state_id
         WHERE r.department_label <> 'Department not available'
-          AND s.state_id IN (SELECT state_id FROM ${access_scope.SQL_TABLE_NAME})
+          AND (NOT @{restrict_by_email} OR s.state_id IN (SELECT state_id FROM ${access_scope.SQL_TABLE_NAME}))
           AND {% condition scope_state %} s.state_name {% endcondition %}
           AND {% condition scope_zone %} s.zone {% endcondition %}
         GROUP BY 1

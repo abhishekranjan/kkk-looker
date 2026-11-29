@@ -60,20 +60,16 @@ view: dim_district {
   # Region key for the district map: "<District> (<State/UT>)", unique
   # across India (district names repeat between States). The boundary
   # file's map_key property must hold exactly this text.
-  # A click on a district offers: show only that district on the State
-  # Dashboard (filters the district table), or open its individual data.
+  # A click on a district shows only that district on the State Dashboard:
+  # it filters the district table and the Downloads section.
   dimension: district_map_key {
     label: "District (map)"
     type: string
     map_layer_name: india_districts
     sql: CONCAT(${TABLE}.district_name, ' (', ${TABLE}.state_name, ')') ;;
     link: {
-      label: "Show only this district in the table"
+      label: "Show this district (table and individual data)"
       url: "{% assign st = value | split: ' (' | last | remove: ')' %}{% assign dn = value | split: ' (' | first %}/dashboards/karmayogi_kartavya_karyakram::state_dashboard?State={{ st | url_encode }}&District={{ dn | replace: '^', '^^' | replace: ',', '^,' | replace: '_', '^_' | url_encode }}&theme=@{ui_theme}"
-    }
-    link: {
-      label: "Individual data for this district"
-      url: "{% assign st = value | split: ' (' | last | remove: ')' %}{% assign dn = value | split: ' (' | first %}/dashboards/karmayogi_kartavya_karyakram::download_centre?State={{ st | url_encode }}&District={{ dn | replace: '^', '^^' | replace: ',', '^,' | replace: '_', '^_' | url_encode }}&theme=@{ui_theme}"
     }
   }
 

@@ -22,10 +22,6 @@ view: dim_state {
       label: "Open the State Dashboard"
       url: "/dashboards/karmayogi_kartavya_karyakram::state_dashboard?State={{ value | url_encode }}&theme=@{ui_theme}"
     }
-    link: {
-      label: "Individual data for this State/UT"
-      url: "/dashboards/karmayogi_kartavya_karyakram::download_centre?State={{ value | url_encode }}&theme=@{ui_theme}"
-    }
   }
 
   # Region key for the India map: the st_nm property in
@@ -57,10 +53,6 @@ view: dim_state {
     link: {
       label: "Open the State Dashboard"
       url: "/dashboards/karmayogi_kartavya_karyakram::state_dashboard?State={{ value | url_encode }}&theme=@{ui_theme}"
-    }
-    link: {
-      label: "Individual data for this State/UT"
-      url: "/dashboards/karmayogi_kartavya_karyakram::download_centre?State={{ value | url_encode }}&theme=@{ui_theme}"
     }
   }
 
@@ -105,12 +97,14 @@ view: dim_state {
     sql: ${TABLE}.programme_coordinator ;;
   }
 
-  # Row-level security: TRUE for the States the signed-in user may see
-  # (access_scope reads sec_user_state_access for the user's e-mail).
+  # Row-level security, used by every explore. Always TRUE while the
+  # restrict_by_email constant is FALSE; when it is TRUE, only the States the
+  # signed-in user may see (access_scope reads sec_user_state_access).
   dimension: is_accessible {
     hidden: yes
     type: yesno
-    sql: ${TABLE}.state_id IN (SELECT state_id FROM ${access_scope.SQL_TABLE_NAME}) ;;
+    sql: (NOT @{restrict_by_email}
+          OR ${TABLE}.state_id IN (SELECT state_id FROM ${access_scope.SQL_TABLE_NAME})) ;;
   }
 
   measure: state_count {

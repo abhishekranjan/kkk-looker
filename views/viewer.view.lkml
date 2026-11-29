@@ -17,13 +17,18 @@ view: viewer {
       )
       SELECT
         1 AS viewer_key,
-        COALESCE((SELECT STRING_AGG(DISTINCT role_name, ', ') FROM me), 'No role assigned') AS role_names,
+        LOWER(TRIM('{{ _user_attributes['email'] }}')) AS signed_in_email,
+        COALESCE((SELECT STRING_AGG(DISTINCT role_name, ', ') FROM me),
+                 IF(@{restrict_by_email}, 'No role assigned', 'All users (open access)')) AS role_names,
         COALESCE((SELECT LOGICAL_OR(COALESCE(is_cbc_admin, FALSE)) FROM me), FALSE)         AS is_cbc_admin,
-        COALESCE((SELECT LOGICAL_OR(UPPER(state_id) = 'ALL' OR UPPER(COALESCE(scope, '')) IN ('NATIONAL', 'ALL_STATES')) FROM me), FALSE) AS is_national,
+        (NOT @{restrict_by_email})
+          OR COALESCE((SELECT LOGICAL_OR(UPPER(state_id) = 'ALL' OR UPPER(COALESCE(scope, '')) IN ('NATIONAL', 'ALL_STATES')) FROM me), FALSE) AS is_national,
         (SELECT STRING_AGG(st.state_name, ', ' ORDER BY st.state_name)
            FROM `@{bq_dataset}.dim_state` AS st
            JOIN ${access_scope.SQL_TABLE_NAME} AS acc ON acc.state_id = st.state_id) AS accessible_states,
-        (SELECT COUNT(*) FROM ${access_scope.SQL_TABLE_NAME}) AS accessible_state_count ;;
+        IF(@{restrict_by_email},
+           (SELECT COUNT(*) FROM ${access_scope.SQL_TABLE_NAME}),
+           (SELECT COUNT(*) FROM `@{bq_dataset}.dim_state`)) AS accessible_state_count ;;
   }
 
   dimension: viewer_key {
@@ -33,6 +38,11 @@ view: viewer {
     sql: ${TABLE}.viewer_key ;;
   }
 
+  measure: signed_in_email {
+    label: "Signed in as"
+    type: string
+    sql: MAX(${TABLE}.signed_in_email) ;;
+  }
   measure: role_label {
     label: "Logged-in role"
     type: string
