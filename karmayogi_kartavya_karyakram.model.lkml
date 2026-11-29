@@ -4,19 +4,19 @@
 # Two dashboards built from one set of data, as the spec requires:
 #   - CBC Central Dashboard  (dashboards/cbc_central_dashboard)
 #   - State Dashboard        (dashboards/state_dashboard)
-# plus two drill pages they link to:
-#   - Batch list (Level 2 / batch calendar)   (dashboards/batch_list)
-#   - Download centre (individual data)        (dashboards/download_centre)
+# Batch lists, participant lists and individual-data downloads are
+# sections of these two pages; links reload the same page with a filter set.
 #
 # Every count is a DISTINCT person from the people_roster derived table
 # (one row per person per category), so a person is counted once however
 # many batches they attended or conducted, and every district, State and
 # Zone total adds up to the header tiles.
 #
-# Access: every explore applies sql_always_where on dim_state, which keeps
-# only the States the signed-in user may see (sec_user_state_access).
-# A State Nodal Officer therefore only ever sees their own State, and the
-# State dropdown only lists it.
+# Access: every explore applies sql_always_where on dim_state.is_accessible.
+# With the manifest constant restrict_by_email = FALSE (current setting)
+# everyone sees all 36 States/UTs. Set it to TRUE to show each user only the
+# States given to their e-mail in sec_user_state_access (a State Nodal
+# Officer then sees only their own State, and the dropdown lists only it).
 # =====================================================================
 connection: "prj-kb-prd-looker-gcp-1014"
 
@@ -26,14 +26,20 @@ include: "/dashboards/*.dashboard.lookml"
 
 label: "Karmayogi Kartavya Karyakram"
 
-# Cache is reset after each successful data refresh and at midnight IST
-# (batch statuses roll over at midnight even when no data has changed).
+# Cache is reset after each successful data refresh, at midnight IST
+# (batch statuses roll over at midnight even when no data has changed) and
+# whenever sec_user_state_access changes (new access shows within minutes).
 datagroup: daily_refresh {
   sql_trigger: SELECT CONCAT(
-                 CAST((SELECT MAX(finished_at)
-                         FROM `@{bq_dataset}.etl_refresh_log`
-                        WHERE UPPER(status) = 'SUCCESS') AS STRING),
-                 '|', CAST(CURRENT_DATE('Asia/Kolkata') AS STRING)) ;;
+                 IFNULL(CAST((SELECT MAX(finished_at)
+                                FROM `@{bq_dataset}.etl_refresh_log`
+                               WHERE UPPER(status) = 'SUCCESS') AS STRING), ''),
+                 '|', CAST(CURRENT_DATE('Asia/Kolkata') AS STRING),
+                 '|', IFNULL(CAST((SELECT FARM_FINGERPRINT(STRING_AGG(
+                        CONCAT(IFNULL(user_email, ''), ':', IFNULL(state_id, ''), ':', IFNULL(role_id, ''), ':',
+                               IFNULL(CAST(valid_from AS STRING), ''), ':', IFNULL(CAST(valid_to AS STRING), '')),
+                        ',' ORDER BY user_email, state_id, role_id))
+                      FROM `@{bq_dataset}.sec_user_state_access`) AS STRING), '')) ;;
   max_cache_age: "24 hours"
 }
 persist_with: daily_refresh

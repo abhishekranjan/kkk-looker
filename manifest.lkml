@@ -32,6 +32,16 @@ constant: as_on_date {
 }
 
 
+# ---- Access control ---------------------------------------------------
+# FALSE: everyone who can open the dashboards sees all 36 States/UTs.
+# TRUE : each user sees only the States/UTs given to their Looker e-mail in
+#        sec_user_state_access (a State Nodal Officer sees only their State;
+#        state_id 'ALL' or role scope ALL_STATES gives all 36).
+constant: restrict_by_email {
+  value: "FALSE"
+}
+
+
 # ---- 2. Eligible State Lead Trainer (SLT) rule -----------------------
 # An SMT becomes an Eligible SLT after conducting slt_min_batches one-day
 # batches (Roadmap as amended by the corrigendum). "Conducted" = a one-day

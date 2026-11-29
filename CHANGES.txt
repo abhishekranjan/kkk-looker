@@ -1,0 +1,19 @@
+LookML changes since the version you deployed (4 dashboards, dataset kkk_v2)
+
+REPLACE these 10 files (same paths in your project):
+  manifest.lkml                                     restrict_by_email = FALSE (open access to all States/UTs)
+  karmayogi_kartavya_karyakram.model.lkml           cache also resets when the access table changes; comments
+  views/dim_state.view.lkml                         access switch; links only to the State Dashboard
+  views/dim_district.view.lkml                      map click shows the district in the table and Downloads
+  views/viewer.view.lkml                            signed-in e-mail; open-access role label
+  views/department_rank.view.lkml                   access switch
+  views/ui/page_ui.view.lkml                        two tabs; Downloads, Level 2 and participant strips; access note
+  views/ui/cards.view.lkml                          Download / View batches / List of participants links stay on the two pages
+  dashboards/cbc_central_dashboard.dashboard.lookml Level 2 batch list, participant list, Downloads section
+  dashboards/state_dashboard.dashboard.lookml       participant list, Downloads section
+
+DELETE these 2 files:
+  dashboards/batch_list.dashboard.lookml
+  dashboards/download_centre.dashboard.lookml
+
+No other LookML file changed. After deploying: dashboard menu -> Clear cache and refresh.
