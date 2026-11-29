@@ -1,0 +1,173 @@
+table_name,table_status,column_name,data_type,change,notes
+dim_state,MODIFIED,(table),,,The 36 States/UTs (names and codes match maps/india_states.topojson). Zone North/South/East/West.
+dim_state,MODIFIED,state_id,STRING,unchanged,
+dim_state,MODIFIED,state_name,STRING,unchanged,
+dim_state,MODIFIED,state_type,STRING,unchanged,
+dim_state,MODIFIED,zone,STRING,unchanged,
+dim_state,MODIFIED,programme_coordinator,STRING,unchanged,
+dim_state,MODIFIED,implementation_status,STRING,NOT USED,Status comes from fact_state_snapshot.
+dim_state,MODIFIED,implementation_status_rank,INT64,NOT USED,
+dim_state,MODIFIED,has_started,STRING,NOT USED,
+dim_state,MODIFIED,latitude,FLOAT64,unchanged,
+dim_state,MODIFIED,longitude,FLOAT64,unchanged,
+dim_state,MODIFIED,annexure,STRING,NEW,"A = 8 Priority States (Annexure A), B = other 28 States/UTs."
+dim_district,MODIFIED,(table),,,"District master. LookML adds a ""District not available"" row per State itself. NOTE: the current list is incomplete (19 States) and holds office/venue names for Uttarakhand and Tripura, duplicates for Punjab, a typo (Srinagr) and MH-D001 = Srinagar; replace it with the official LGD list when available."
+dim_district,MODIFIED,district_id,STRING,unchanged,
+dim_district,MODIFIED,district_name,STRING,unchanged,
+dim_district,MODIFIED,state_id,STRING,unchanged,
+dim_district,MODIFIED,lgd_district_code,STRING,NEW,Optional official LGD code (empty in the demo data).
+dim_role,MODIFIED,(table),,,Dashboard roles. scope ALL_STATES (or NATIONAL) = all 36 States/UTs; OWN_STATE = States in sec_user_state_access.
+dim_role,MODIFIED,role_id,STRING,unchanged,
+dim_role,MODIFIED,role_name,STRING,unchanged,
+dim_role,MODIFIED,scope,STRING,unchanged,ALL_STATES or NATIONAL = all States/UTs; OWN_STATE = own State.
+dim_role,MODIFIED,can_export,STRING,NOT USED,Downloads follow Looker permissions.
+dim_role,MODIFIED,can_see_assessment,STRING,NOT USED,
+dim_role,MODIFIED,is_cbc_admin,BOOL,NEW,TRUE: sees the data-quality note (State Total vs header tiles).
+sec_user_state_access,UNCHANGED,(table),,,"Row-level security, matched on the Looker user e-mail (case-insensitive). state_id 'ALL' = national. Every Looker user (developers too) needs a row; the upload script adds NATIONAL_USERS."
+sec_user_state_access,UNCHANGED,access_id,STRING,unchanged,
+sec_user_state_access,UNCHANGED,user_email,STRING,unchanged,
+sec_user_state_access,UNCHANGED,state_id,STRING,unchanged,"State code, or 'ALL' for national access."
+sec_user_state_access,UNCHANGED,state_name,STRING,unchanged,
+sec_user_state_access,UNCHANGED,role_id,STRING,unchanged,
+sec_user_state_access,UNCHANGED,valid_from,STRING,unchanged,YYYY-MM-DD text; empty = no start limit.
+sec_user_state_access,UNCHANGED,valid_to,STRING,unchanged,"YYYY-MM-DD text; empty = no end limit (the old file had the text 'nan', now cleaned)."
+fact_monthly_target,MODIFIED,(table),,,One row per State/UT per month (Apr 2026 - Mar 2027). The dashboard target block reads smt_target_cumulative for Nov 2026 - Mar 2027.
+fact_monthly_target,MODIFIED,state_id,STRING,unchanged,
+fact_monthly_target,MODIFIED,month_id,STRING,unchanged,
+fact_monthly_target,MODIFIED,month_label,STRING,unchanged,
+fact_monthly_target,MODIFIED,smt_target,INT64,NOT USED,Monthly target in SMT BATCHES (sums to smt_batches_required); not the dashboard target.
+fact_monthly_target,MODIFIED,smt_actual,INT64,unchanged,
+fact_monthly_target,MODIFIED,smt_required,INT64,unchanged,
+fact_monthly_target,MODIFIED,slt_required,INT64,unchanged,
+fact_monthly_target,MODIFIED,slt_trained,FLOAT64,unchanged,
+fact_monthly_target,MODIFIED,frontline_target,INT64,unchanged,
+fact_monthly_target,MODIFIED,smt_batches_required,INT64,unchanged,
+fact_monthly_target,MODIFIED,slt_batches_required,INT64,unchanged,
+fact_monthly_target,MODIFIED,target_basis,STRING,unchanged,
+fact_monthly_target,MODIFIED,smt_target_headcount,INT64,NOT USED,"smt_target x 35, monthly (not cumulative)."
+fact_monthly_target,MODIFIED,headcount_basis,STRING,unchanged,
+fact_monthly_target,MODIFIED,month_start_date,DATE,NEW,"First day of the month (month_id + ""-01"")."
+fact_monthly_target,MODIFIED,smt_target_cumulative,INT64,NEW,"Spec section 10, cumulative SMT headcount for Nov 2026 - Mar 2027: min(smt_trained_till_aug + ceil((smt_batches_required - smt_batches) / M) x 35 x months elapsed, smt_required); M = 4 (Annexure A) or 5 (B). Empty for other months."
+dim_group,UNCHANGED,(table),,,"G1-G5 = Group A, B, C, D, Contractual Staff. LookML adds ""Group not available"" itself."
+dim_group,UNCHANGED,group_id,STRING,unchanged,
+dim_group,UNCHANGED,group_name,STRING,unchanged,
+dim_group,UNCHANGED,group_sort_order,STRING,unchanged,
+dim_group,UNCHANGED,description,STRING,unchanged,
+fact_state_snapshot,UNCHANGED,(table),,,"State status table (""Table 1""): smt_status / one_day_status drive the map colours and the States covered tile; smt_required, slt_required, frontline_target, target_snapshot_date feed the March 2027 destination; smt_trained_till_aug, smt_batches, smt_batches_required feed smt_target_cumulative."
+fact_state_snapshot,UNCHANGED,state_id,STRING,unchanged,
+fact_state_snapshot,UNCHANGED,state_name,STRING,unchanged,
+fact_state_snapshot,UNCHANGED,state_type,STRING,unchanged,
+fact_state_snapshot,UNCHANGED,zone,STRING,unchanged,
+fact_state_snapshot,UNCHANGED,smt_status,STRING,unchanged,
+fact_state_snapshot,UNCHANGED,one_day_status,STRING,unchanged,
+fact_state_snapshot,UNCHANGED,smt_trained,INT64,unchanged,
+fact_state_snapshot,UNCHANGED,smt_batches,INT64,unchanged,
+fact_state_snapshot,UNCHANGED,one_day_trained,INT64,unchanged,
+fact_state_snapshot,UNCHANGED,one_day_batches,INT64,unchanged,
+fact_state_snapshot,UNCHANGED,frontline_target,INT64,unchanged,
+fact_state_snapshot,UNCHANGED,slt_required,INT64,unchanged,
+fact_state_snapshot,UNCHANGED,smt_required,INT64,unchanged,
+fact_state_snapshot,UNCHANGED,smt_batches_required,INT64,unchanged,
+fact_state_snapshot,UNCHANGED,slt_batches_required,INT64,unchanged,
+fact_state_snapshot,UNCHANGED,smt_trained_till_aug,INT64,unchanged,
+fact_state_snapshot,UNCHANGED,snapshot_date,STRING,unchanged,
+fact_state_snapshot,UNCHANGED,target_snapshot_date,STRING,unchanged,
+fact_state_snapshot,UNCHANGED,source_note,STRING,unchanged,
+dim_date,NOT USED,(table),,,Months are generated in SQL; kept for other uses.
+dim_date,NOT USED,date_day,STRING,NOT USED,
+dim_date,NOT USED,month_id,STRING,NOT USED,
+dim_date,NOT USED,month_label,STRING,NOT USED,
+dim_date,NOT USED,month_name,STRING,NOT USED,
+dim_date,NOT USED,fiscal_phase,STRING,NOT USED,
+dim_date,NOT USED,financial_year,STRING,NOT USED,
+dim_date,NOT USED,quarter,STRING,NOT USED,
+dim_designation,NOT USED,(table),,,Designation now comes from the iGOT profile (dim_person); kept for other uses.
+dim_designation,NOT USED,designation_id,STRING,NOT USED,
+dim_designation,NOT USED,designation_name,STRING,NOT USED,
+dim_designation,NOT USED,group_id,STRING,NOT USED,
+dim_designation,NOT USED,trainee_count,STRING,NOT USED,
+fact_assessment,NOT USED,(table),,,Not part of the new specifications; kept for other uses.
+fact_assessment,NOT USED,assessment_id,STRING,NOT USED,
+fact_assessment,NOT USED,state_id,STRING,NOT USED,
+fact_assessment,NOT USED,programme_type,STRING,NOT USED,
+fact_assessment,NOT USED,assessment_date,STRING,NOT USED,
+fact_assessment,NOT USED,month_id,STRING,NOT USED,
+fact_assessment,NOT USED,participants_assessed,STRING,NOT USED,
+fact_assessment,NOT USED,avg_baseline_score,STRING,NOT USED,
+fact_assessment,NOT USED,avg_day1_score,STRING,NOT USED,
+fact_assessment,NOT USED,certified_count,STRING,NOT USED,
+fact_assessment,NOT USED,not_certified_count,STRING,NOT USED,
+fact_assessment,NOT USED,data_source,STRING,NOT USED,
+fact_batch_activity,NOT USED,(table),,,"Aggregated counts, replaced by the person-level tables (the demo person data was expanded from it)."
+fact_batch_activity,NOT USED,activity_id,STRING,NOT USED,
+fact_batch_activity,NOT USED,state_id,STRING,NOT USED,
+fact_batch_activity,NOT USED,batch_type,STRING,NOT USED,
+fact_batch_activity,NOT USED,batch_date,STRING,NOT USED,
+fact_batch_activity,NOT USED,month_id,STRING,NOT USED,
+fact_batch_activity,NOT USED,district_id,STRING,NOT USED,
+fact_batch_activity,NOT USED,designation_id,STRING,NOT USED,
+fact_batch_activity,NOT USED,group_id,STRING,NOT USED,
+fact_batch_activity,NOT USED,participants_trained,INT64,NOT USED,
+fact_batch_activity,NOT USED,batch_count,INT64,NOT USED,
+fact_batch_activity,NOT USED,implementation_status,STRING,NOT USED,
+fact_batch_activity,NOT USED,implementation_status_rank,INT64,NOT USED,
+fact_batch_activity,NOT USED,data_source,STRING,NOT USED,
+dim_person,NEW,(table),,,"iGOT Karmayogi profile of every SMT, trainer and enrolled official. One row per person."
+dim_person,NEW,person_id,STRING,NEW,
+dim_person,NEW,full_name,STRING,NEW,
+dim_person,NEW,designation,STRING,NEW,
+dim_person,NEW,department_name,STRING,NEW,
+dim_person,NEW,organisation_name,STRING,NEW,
+dim_person,NEW,group_id,STRING,NEW,
+dim_person,NEW,profile_state_id,STRING,NEW,
+dim_person,NEW,profile_district_id,STRING,NEW,
+dim_person,NEW,profile_district_raw,STRING,NEW,
+dim_person,NEW,mobile,STRING,NEW,
+dim_person,NEW,email,STRING,NEW,
+dim_person,NEW,profile_updated_at,TIMESTAMP,NEW,
+fact_smt_role,NEW,(table),,,One row per person holding the State Master Trainer role.
+fact_smt_role,NEW,person_id,STRING,NEW,
+fact_smt_role,NEW,state_id,STRING,NEW,
+fact_smt_role,NEW,role_assigned_date,DATE,NEW,
+fact_smt_role,NEW,trained_date,DATE,NEW,Trained date on iGOT (month-wise trend).
+fact_smt_role,NEW,mt_batch_id,STRING,NEW,
+fact_smt_role,NEW,mt_batch_date,DATE,NEW,
+fact_smt_role,NEW,is_active,BOOL,NEW,FALSE = role withdrawn (not counted).
+fact_batch,NEW,(table),,,"One row per blended-programme batch: SMT = State Master Trainer batch, ONE_DAY = One-Day batch."
+fact_batch,NEW,batch_id,STRING,NEW,
+fact_batch,NEW,batch_name,STRING,NEW,
+fact_batch,NEW,batch_type,STRING,NEW,'SMT' | 'ONE_DAY'
+fact_batch,NEW,programme_id,STRING,NEW,
+fact_batch,NEW,state_id,STRING,NEW,
+fact_batch,NEW,district_id,STRING,NEW,One-Day: geotag district; SMT: venue district. Empty or other State -> District not available.
+fact_batch,NEW,geotag_district_raw,STRING,NEW,
+fact_batch,NEW,venue,STRING,NEW,
+fact_batch,NEW,geotag_latitude,FLOAT64,NEW,
+fact_batch,NEW,geotag_longitude,FLOAT64,NEW,
+fact_batch,NEW,start_date,DATE,NEW,
+fact_batch,NEW,end_date,DATE,NEW,
+fact_batch,NEW,is_cancelled,BOOL,NEW,
+fact_batch,NEW,created_at,TIMESTAMP,NEW,
+fact_batch_trainer,NEW,(table),,,Batch-conduct records (LEAD / CO): trainer names and the Eligible SLT rule.
+fact_batch_trainer,NEW,batch_id,STRING,NEW,
+fact_batch_trainer,NEW,person_id,STRING,NEW,
+fact_batch_trainer,NEW,trainer_role,STRING,NEW,'LEAD' | 'CO'
+fact_batch_participant,NEW,(table),,,"One row per person enrolled in a batch, with attendance. One-Day Participants = attendance recorded in a One-Day batch."
+fact_batch_participant,NEW,batch_id,STRING,NEW,
+fact_batch_participant,NEW,person_id,STRING,NEW,
+fact_batch_participant,NEW,enrolled_at,TIMESTAMP,NEW,
+fact_batch_participant,NEW,is_attended,BOOL,NEW,"TRUE present, FALSE absent, empty = not marked yet."
+fact_batch_participant,NEW,attendance_date,DATE,NEW,
+map_district_alias,NEW,(table),,,Name matching: iGOT profile and geotag district names -> master district (used upstream when filling district_id).
+map_district_alias,NEW,source_system,STRING,NEW,
+map_district_alias,NEW,state_id,STRING,NEW,
+map_district_alias,NEW,raw_district_name,STRING,NEW,
+map_district_alias,NEW,district_id,STRING,NEW,
+map_district_alias,NEW,mapped_by,STRING,NEW,
+map_district_alias,NEW,mapped_on,DATE,NEW,
+etl_refresh_log,NEW,(table),,,"""Data as on"" = latest finished_at with status SUCCESS; also resets the Looker cache. The upload script adds a row per upload."
+etl_refresh_log,NEW,run_id,STRING,NEW,
+etl_refresh_log,NEW,started_at,TIMESTAMP,NEW,
+etl_refresh_log,NEW,finished_at,TIMESTAMP,NEW,
+etl_refresh_log,NEW,status,STRING,NEW,'SUCCESS' | 'FAILED'
+etl_refresh_log,NEW,message,STRING,NEW,

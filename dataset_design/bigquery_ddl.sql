@@ -1,0 +1,88 @@
+-- Optional BigQuery DDL for prj-kb-prd-looker-gcp-1014.kkk_v2. The upload script creates every table itself;
+-- use this only if tables are created or extended by another process.
+
+ALTER TABLE `prj-kb-prd-looker-gcp-1014.kkk_v2.dim_state` ADD COLUMN IF NOT EXISTS annexure STRING;
+ALTER TABLE `prj-kb-prd-looker-gcp-1014.kkk_v2.dim_district` ADD COLUMN IF NOT EXISTS lgd_district_code STRING;
+ALTER TABLE `prj-kb-prd-looker-gcp-1014.kkk_v2.dim_role` ADD COLUMN IF NOT EXISTS is_cbc_admin BOOL;
+ALTER TABLE `prj-kb-prd-looker-gcp-1014.kkk_v2.fact_monthly_target` ADD COLUMN IF NOT EXISTS month_start_date DATE;
+ALTER TABLE `prj-kb-prd-looker-gcp-1014.kkk_v2.fact_monthly_target` ADD COLUMN IF NOT EXISTS smt_target_cumulative INT64;
+-- iGOT Karmayogi profile of every SMT, trainer and enrolled official. One row per person.
+CREATE TABLE IF NOT EXISTS `prj-kb-prd-looker-gcp-1014.kkk_v2.dim_person` (
+  person_id STRING NOT NULL,
+  full_name STRING,
+  designation STRING,
+  department_name STRING,
+  organisation_name STRING,
+  group_id STRING,
+  profile_state_id STRING,
+  profile_district_id STRING,
+  profile_district_raw STRING,
+  mobile STRING,
+  email STRING,
+  profile_updated_at TIMESTAMP
+);
+
+-- One row per person holding the State Master Trainer role.
+CREATE TABLE IF NOT EXISTS `prj-kb-prd-looker-gcp-1014.kkk_v2.fact_smt_role` (
+  person_id STRING NOT NULL,
+  state_id STRING NOT NULL,
+  role_assigned_date DATE,
+  trained_date DATE,
+  mt_batch_id STRING,
+  mt_batch_date DATE,
+  is_active BOOL
+);
+
+-- One row per blended-programme batch: SMT = State Master Trainer batch, ONE_DAY = One-Day batch.
+CREATE TABLE IF NOT EXISTS `prj-kb-prd-looker-gcp-1014.kkk_v2.fact_batch` (
+  batch_id STRING NOT NULL,
+  batch_name STRING,
+  batch_type STRING NOT NULL,
+  programme_id STRING,
+  state_id STRING NOT NULL,
+  district_id STRING,
+  geotag_district_raw STRING,
+  venue STRING,
+  geotag_latitude FLOAT64,
+  geotag_longitude FLOAT64,
+  start_date DATE NOT NULL,
+  end_date DATE,
+  is_cancelled BOOL,
+  created_at TIMESTAMP
+);
+
+-- Batch-conduct records (LEAD / CO): trainer names and the Eligible SLT rule.
+CREATE TABLE IF NOT EXISTS `prj-kb-prd-looker-gcp-1014.kkk_v2.fact_batch_trainer` (
+  batch_id STRING NOT NULL,
+  person_id STRING NOT NULL,
+  trainer_role STRING NOT NULL
+);
+
+-- One row per person enrolled in a batch, with attendance. One-Day Participants = attendance recorded in a One-Day batch.
+CREATE TABLE IF NOT EXISTS `prj-kb-prd-looker-gcp-1014.kkk_v2.fact_batch_participant` (
+  batch_id STRING NOT NULL,
+  person_id STRING NOT NULL,
+  enrolled_at TIMESTAMP,
+  is_attended BOOL,
+  attendance_date DATE
+);
+
+-- Name matching: iGOT profile and geotag district names -> master district (used upstream when filling district_id).
+CREATE TABLE IF NOT EXISTS `prj-kb-prd-looker-gcp-1014.kkk_v2.map_district_alias` (
+  source_system STRING NOT NULL,
+  state_id STRING NOT NULL,
+  raw_district_name STRING NOT NULL,
+  district_id STRING,
+  mapped_by STRING,
+  mapped_on DATE
+);
+
+-- "Data as on" = latest finished_at with status SUCCESS; also resets the Looker cache. The upload script adds a row per upload.
+CREATE TABLE IF NOT EXISTS `prj-kb-prd-looker-gcp-1014.kkk_v2.etl_refresh_log` (
+  run_id STRING NOT NULL,
+  started_at TIMESTAMP,
+  finished_at TIMESTAMP,
+  status STRING NOT NULL,
+  message STRING
+);
+

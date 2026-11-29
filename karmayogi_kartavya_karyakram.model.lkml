@@ -1,0 +1,289 @@
+# =====================================================================
+# karmayogi_kartavya_karyakram.model.lkml
+#
+# Two dashboards built from one set of data, as the spec requires:
+#   - CBC Central Dashboard  (dashboards/cbc_central_dashboard)
+#   - State Dashboard        (dashboards/state_dashboard)
+# plus two drill pages they link to:
+#   - Batch list (Level 2 / batch calendar)   (dashboards/batch_list)
+#   - Download centre (individual data)        (dashboards/download_centre)
+#
+# Every count is a DISTINCT person from the people_roster derived table
+# (one row per person per category), so a person is counted once however
+# many batches they attended or conducted, and every district, State and
+# Zone total adds up to the header tiles.
+#
+# Access: every explore applies sql_always_where on dim_state, which keeps
+# only the States the signed-in user may see (sec_user_state_access).
+# A State Nodal Officer therefore only ever sees their own State, and the
+# State dropdown only lists it.
+# =====================================================================
+connection: "prj-kb-prd-looker-gcp-1014"
+
+include: "/views/*.view.lkml"
+include: "/views/ui/*.view.lkml"
+include: "/dashboards/*.dashboard.lookml"
+
+label: "Karmayogi Kartavya Karyakram"
+
+# Cache is reset after each successful data refresh and at midnight IST
+# (batch statuses roll over at midnight even when no data has changed).
+datagroup: daily_refresh {
+  sql_trigger: SELECT CONCAT(
+                 CAST((SELECT MAX(finished_at)
+                         FROM `@{bq_dataset}.etl_refresh_log`
+                        WHERE UPPER(status) = 'SUCCESS') AS STRING),
+                 '|', CAST(CURRENT_DATE('Asia/Kolkata') AS STRING)) ;;
+  max_cache_age: "24 hours"
+}
+persist_with: daily_refresh
+
+# Indian digit grouping: 87 / 3,425 / 31,74,677 / 1,00,57,523.
+named_value_format: indian_number {
+  value_format: "[>=10000000]##\",\"##\",\"##\",\"##0;[>=100000]##\",\"##\",\"##0;#,##0"
+}
+
+# India State/UT boundaries (36 regions; property st_nm). Same file as the
+# previous project. dim_state.state_map_name produces the st_nm values.
+map_layer: india_states {
+  file: "/maps/india_states.topojson"
+  property_key: "st_nm"
+  format: topojson
+}
+
+# District boundaries for the State Dashboard map. The spec leaves the
+# boundary source to the technical team, so maps/india_districts.topojson
+# ships as an EMPTY placeholder: the district map draws no shapes until it
+# is replaced with the official boundary file. Each district feature must
+# carry a property map_key = "<District name> (<State/UT name>)", using the
+# names in dim_district / dim_state (see README, section 6).
+map_layer: india_districts {
+  file: "/maps/india_districts.topojson"
+  property_key: "map_key"
+  format: topojson
+}
+
+
+# ---------------------------------------------------------------------
+# geo - States -> Districts -> People.
+# Base is the State list and the district scaffold, so every State and
+# every district (with zero) appears, and the "District not available"
+# row of each State always shows. Header tiles, State-wise table and map,
+# Zone summary, District-wise table and map.
+# ---------------------------------------------------------------------
+explore: geo {
+  view_name: dim_state
+  label: "States, Districts and Participants"
+  group_label: "Karmayogi Kartavya Karyakram"
+  sql_always_where: ${dim_state.is_accessible} ;;
+
+  join: dim_district {
+    type: left_outer
+    relationship: one_to_many
+    sql_on: ${dim_district.state_id} = ${dim_state.state_id} ;;
+  }
+  join: people_roster {
+    type: left_outer
+    relationship: one_to_many
+    sql_on: ${people_roster.district_id} = ${dim_district.district_id} ;;
+  }
+  join: dim_group {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${dim_group.group_id} = ${people_roster.group_id} ;;
+  }
+  join: fact_state_snapshot {
+    type: left_outer
+    relationship: one_to_one
+    sql_on: ${fact_state_snapshot.state_id} = ${dim_state.state_id} ;;
+  }
+  join: viewer {
+    type: cross
+    relationship: many_to_one
+  }
+}
+
+# ---------------------------------------------------------------------
+# participants - one row per person per category. Department-wise table
+# and chart, individual data downloads, data-quality check.
+# ---------------------------------------------------------------------
+explore: participants {
+  view_name: people_roster
+  label: "Participants (SMT, Eligible SLT, One-Day)"
+  group_label: "Karmayogi Kartavya Karyakram"
+  sql_always_where: ${dim_state.is_accessible} ;;
+
+  join: dim_state {
+    type: inner
+    relationship: many_to_one
+    sql_on: ${dim_state.state_id} = ${people_roster.state_id} ;;
+  }
+  join: dim_district {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${dim_district.district_id} = ${people_roster.district_id} ;;
+  }
+  join: dim_group {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${dim_group.group_id} = ${people_roster.group_id} ;;
+  }
+  join: department_rank {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${department_rank.department_label} = ${people_roster.department_label} ;;
+  }
+  join: viewer {
+    type: cross
+    relationship: many_to_one
+  }
+}
+
+# ---------------------------------------------------------------------
+# groups - every State x every Group, so all six Group rows (Group A-D,
+# Contractual Staff, Group not available) always show, even at zero.
+# ---------------------------------------------------------------------
+explore: groups {
+  view_name: dim_state
+  label: "Group-wise Participants"
+  group_label: "Karmayogi Kartavya Karyakram"
+  sql_always_where: ${dim_state.is_accessible} ;;
+
+  join: dim_group {
+    type: cross
+    relationship: many_to_many
+  }
+  join: people_roster {
+    type: left_outer
+    relationship: one_to_many
+    sql_on: ${people_roster.state_id} = ${dim_state.state_id}
+        AND ${people_roster.group_id} = ${dim_group.group_id} ;;
+  }
+  join: viewer {
+    type: cross
+    relationship: many_to_one
+  }
+}
+
+# ---------------------------------------------------------------------
+# activity_trend - State x month, from each State's first month of
+# activity to the current month (no gaps).
+# ---------------------------------------------------------------------
+explore: activity_trend {
+  view_name: monthly_activity
+  label: "Activity Trend (month-wise)"
+  group_label: "Karmayogi Kartavya Karyakram"
+  sql_always_where: ${dim_state.is_accessible} ;;
+
+  join: dim_state {
+    type: inner
+    relationship: many_to_one
+    sql_on: ${dim_state.state_id} = ${monthly_activity.state_id} ;;
+  }
+}
+
+# ---------------------------------------------------------------------
+# batches - one row per batch on the blended programme (Level 2 list).
+# ---------------------------------------------------------------------
+explore: batches {
+  view_name: batch_register
+  label: "Batches (blended programme)"
+  group_label: "Karmayogi Kartavya Karyakram"
+  sql_always_where: ${dim_state.is_accessible} ;;
+
+  join: dim_state {
+    type: inner
+    relationship: many_to_one
+    sql_on: ${dim_state.state_id} = ${batch_register.state_id} ;;
+  }
+  join: dim_district {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${dim_district.district_id} = ${batch_register.district_id} ;;
+  }
+}
+
+# ---------------------------------------------------------------------
+# batch_participants - one row per person enrolled in a batch
+# ("List of Participants" of each batch, downloadable).
+# ---------------------------------------------------------------------
+explore: batch_participants {
+  view_name: fact_batch_participant
+  label: "Batch Participant Lists"
+  group_label: "Karmayogi Kartavya Karyakram"
+  sql_always_where: ${dim_state.is_accessible} ;;
+
+  join: batch_register {
+    type: inner
+    relationship: many_to_one
+    sql_on: ${batch_register.batch_id} = ${fact_batch_participant.batch_id} ;;
+  }
+  join: dim_state {
+    type: inner
+    relationship: many_to_one
+    sql_on: ${dim_state.state_id} = ${batch_register.state_id} ;;
+  }
+  join: dim_district {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${dim_district.district_id} = ${batch_register.district_id} ;;
+  }
+  join: dim_person {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${dim_person.person_id} = ${fact_batch_participant.person_id} ;;
+  }
+  join: dim_group {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${dim_group.group_id} = ${dim_person.group_id} ;;
+  }
+}
+
+# ---------------------------------------------------------------------
+# batch_pipeline - every State x batch type (Level 1 State summary), so
+# States with no batch show as "No batch planned".
+# ---------------------------------------------------------------------
+explore: batch_pipeline {
+  view_name: state_batch_pipeline
+  label: "Batch Pipeline by State"
+  group_label: "Karmayogi Kartavya Karyakram"
+  sql_always_where: ${dim_state.is_accessible} ;;
+
+  join: dim_state {
+    type: inner
+    relationship: many_to_one
+    sql_on: ${dim_state.state_id} = ${state_batch_pipeline.state_id} ;;
+  }
+}
+
+# ---------------------------------------------------------------------
+# targets - monthly SMT target against actual, by State, for the month
+# chosen in the Target month switch.
+# ---------------------------------------------------------------------
+explore: targets {
+  view_name: target_tracking
+  label: "Target Tracking (Annexure plan)"
+  group_label: "Karmayogi Kartavya Karyakram"
+  sql_always_where: ${dim_state.is_accessible} ;;
+
+  join: dim_state {
+    type: inner
+    relationship: one_to_one
+    sql_on: ${dim_state.state_id} = ${target_tracking.state_id} ;;
+  }
+}
+
+# ---------------------------------------------------------------------
+# page_ui - static HTML (header band, page bars, section bars, switches,
+# legends, download panels, footer). Hidden; used only by dashboard tiles.
+# ---------------------------------------------------------------------
+explore: page_ui {
+  hidden: yes
+  label: "Page UI helper"
+
+  join: viewer {
+    type: cross
+    relationship: many_to_one
+  }
+}

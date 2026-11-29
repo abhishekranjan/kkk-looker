@@ -1,0 +1,431 @@
+# =====================================================================
+# people_roster - ONE ROW PER PERSON PER CATEGORY. Every count on both
+# dashboards and every individual download comes from here.
+#
+#   SMT       person holding the SMT role on iGOT (fact_smt_role)
+#   SLT       SMT meeting the Eligible SLT rule (constants in manifest):
+#             >= slt_min_batches one-day batches conducted; optionally
+#             >= slt_precorrigendum_min_batches before the corrigendum
+#   ONE_DAY   official whose attendance is recorded in >= 1 one-day batch
+#
+# Attribution (as defined in both specs):
+#   SMT / SLT  State   = State of the SMT (fact_smt_role.state_id)
+#              District = district on the iGOT profile, if it lies in that
+#                         State; otherwise "District not available"
+#   ONE_DAY    State and District = geotag of the FIRST one-day batch the
+#              person attended (district outside the State, or missing,
+#              -> "District not available")
+#   Department, Group, Designation, Name, Mobile, Email = iGOT profile
+#
+# Because each person appears once per category with exactly one State
+# and one district, district rows add up to the State, States add up to
+# Zones and India, and all of them equal the header tiles.
+# =====================================================================
+view: people_roster {
+  label: "Participant"
+  derived_table: {
+    # Persist once PDTs are enabled on the connection:
+    # datagroup_trigger: daily_refresh
+    sql:
+      WITH
+      person AS (
+        SELECT person_id, full_name, designation, department_name, organisation_name,
+               group_id, profile_district_id, mobile, email
+        FROM (
+          SELECT CAST(p.person_id AS STRING) AS person_id, p.full_name, p.designation,
+                 p.department_name, p.organisation_name, CAST(p.group_id AS STRING) AS group_id,
+                 CAST(p.profile_district_id AS STRING) AS profile_district_id, p.mobile, p.email,
+                 ROW_NUMBER() OVER (PARTITION BY p.person_id ORDER BY p.profile_updated_at DESC) AS rn
+          FROM `@{bq_dataset}.dim_person` AS p
+          WHERE p.person_id IS NOT NULL
+        ) AS x
+        WHERE rn = 1
+      ),
+      valid_state AS (
+        SELECT DISTINCT state_id FROM `@{bq_dataset}.dim_state` WHERE state_id IS NOT NULL
+      ),
+      valid_district AS (
+        SELECT CAST(district_id AS STRING) AS district_id, ANY_VALUE(state_id) AS state_id
+        FROM `@{bq_dataset}.dim_district`
+        WHERE district_id IS NOT NULL AND NOT ENDS_WITH(CAST(district_id AS STRING), '_NA')
+        GROUP BY 1
+      ),
+      valid_group AS (
+        SELECT DISTINCT CAST(group_id AS STRING) AS group_id
+        FROM `@{bq_dataset}.dim_group`
+        WHERE group_id IS NOT NULL AND UPPER(CAST(group_id AS STRING)) <> 'NA'
+      ),
+      batch AS (
+        SELECT CAST(batch_id AS STRING) AS batch_id, batch_type, state_id,
+               CAST(district_id AS STRING) AS district_id,
+               start_date, COALESCE(end_date, start_date) AS end_date
+        FROM `@{bq_dataset}.fact_batch`
+        WHERE batch_id IS NOT NULL AND NOT COALESCE(is_cancelled, FALSE)
+      ),
+
+      -- SMTs: one row per person (latest training record wins)
+      smt AS (
+        SELECT person_id, state_id, trained_date, role_assigned_date, mt_batch_id, mt_batch_date
+        FROM (
+          SELECT CAST(r.person_id AS STRING) AS person_id, r.state_id, r.trained_date,
+                 r.role_assigned_date, CAST(r.mt_batch_id AS STRING) AS mt_batch_id, r.mt_batch_date,
+                 ROW_NUMBER() OVER (PARTITION BY r.person_id
+                                    ORDER BY r.trained_date DESC, r.role_assigned_date DESC) AS rn
+          FROM `@{bq_dataset}.fact_smt_role` AS r
+          WHERE r.person_id IS NOT NULL AND COALESCE(r.is_active, TRUE)
+        ) AS x
+        WHERE rn = 1 AND state_id IN (SELECT state_id FROM valid_state)
+      ),
+
+      -- One-day batches conducted (batch over, not cancelled), per trainer
+      conducted AS (
+        SELECT DISTINCT CAST(t.person_id AS STRING) AS person_id, b.batch_id, b.end_date AS conducted_date
+        FROM `@{bq_dataset}.fact_batch_trainer` AS t
+        JOIN batch AS b ON b.batch_id = CAST(t.batch_id AS STRING)
+        WHERE b.batch_type = 'ONE_DAY'
+          AND b.end_date < @{as_on_date}
+          AND (UPPER(t.trainer_role) = 'LEAD' OR @{slt_count_co_trainer})
+      ),
+      conducted_ranked AS (
+        SELECT person_id, batch_id, conducted_date,
+               conducted_date < DATE '@{corrigendum_date}' AS is_pre_corrigendum,
+               ROW_NUMBER() OVER (PARTITION BY person_id ORDER BY conducted_date, batch_id) AS n_all,
+               ROW_NUMBER() OVER (PARTITION BY person_id, conducted_date < DATE '@{corrigendum_date}'
+                                  ORDER BY conducted_date, batch_id) AS n_part
+        FROM conducted
+      ),
+      conducted_agg AS (
+        SELECT person_id,
+               COUNT(*) AS batches_conducted,
+               STRING_AGG(batch_id, ', ' ORDER BY conducted_date, batch_id) AS batch_ids_conducted,
+               MAX(IF(n_all = @{slt_min_batches}, conducted_date, NULL)) AS nth_batch_date,
+               MAX(IF(is_pre_corrigendum AND n_part = @{slt_precorrigendum_min_batches},
+                      conducted_date, NULL)) AS nth_pre_batch_date
+        FROM conducted_ranked
+        GROUP BY person_id
+      ),
+      smt_final AS (
+        SELECT s.person_id, s.state_id, s.trained_date, s.role_assigned_date, s.mt_batch_id, s.mt_batch_date,
+               COALESCE(c.batches_conducted, 0) AS batches_conducted,
+               c.batch_ids_conducted,
+               CASE
+                 WHEN @{slt_precorrigendum_rule} AND c.nth_pre_batch_date IS NOT NULL
+                   THEN LEAST(c.nth_pre_batch_date, COALESCE(c.nth_batch_date, c.nth_pre_batch_date))
+                 ELSE c.nth_batch_date
+               END AS eligibility_met_date
+        FROM smt AS s
+        LEFT JOIN conducted_agg AS c ON c.person_id = s.person_id
+      ),
+
+      -- One-day participants: attendance recorded; first batch decides State/District
+      attended AS (
+        SELECT CAST(bp.person_id AS STRING) AS person_id, b.batch_id, b.state_id, b.district_id,
+               COALESCE(bp.attendance_date, b.start_date) AS attended_date,
+               ROW_NUMBER() OVER (PARTITION BY bp.person_id
+                                  ORDER BY COALESCE(bp.attendance_date, b.start_date), b.batch_id) AS rn
+        FROM `@{bq_dataset}.fact_batch_participant` AS bp
+        JOIN batch AS b ON b.batch_id = CAST(bp.batch_id AS STRING)
+        WHERE b.batch_type = 'ONE_DAY'
+          AND COALESCE(bp.is_attended, FALSE)
+          AND bp.person_id IS NOT NULL
+          AND b.state_id IN (SELECT state_id FROM valid_state)
+      ),
+      attended_agg AS (
+        SELECT person_id,
+               COUNT(DISTINCT batch_id) AS one_day_batches_attended,
+               STRING_AGG(DISTINCT batch_id, ', ' ORDER BY batch_id) AS one_day_batch_ids
+        FROM attended
+        GROUP BY person_id
+      ),
+      one_day AS (
+        SELECT a.person_id, a.state_id, a.district_id AS geo_district_id, a.attended_date,
+               a.batch_id AS first_batch_id, g.one_day_batches_attended, g.one_day_batch_ids
+        FROM attended AS a
+        JOIN attended_agg AS g ON g.person_id = a.person_id
+        WHERE a.rn = 1
+      ),
+      batch_trainers AS (
+        SELECT CAST(t.batch_id AS STRING) AS batch_id,
+               STRING_AGG(DISTINCT p.full_name, ', ' ORDER BY p.full_name) AS trainer_names
+        FROM `@{bq_dataset}.fact_batch_trainer` AS t
+        JOIN person AS p ON p.person_id = CAST(t.person_id AS STRING)
+        GROUP BY 1
+      ),
+
+      roster AS (
+        SELECT person_id, 'SMT' AS category_code, state_id, CAST(NULL AS STRING) AS geo_district_id,
+               COALESCE(trained_date, mt_batch_date, role_assigned_date) AS activity_date,
+               trained_date, mt_batch_id, mt_batch_date, batches_conducted, batch_ids_conducted,
+               eligibility_met_date,
+               CAST(NULL AS INT64) AS one_day_batches_attended, CAST(NULL AS STRING) AS one_day_batch_ids,
+               CAST(NULL AS STRING) AS one_day_first_batch_id, CAST(NULL AS DATE) AS one_day_training_date
+        FROM smt_final
+        UNION ALL
+        SELECT person_id, 'SLT', state_id, NULL, eligibility_met_date,
+               trained_date, mt_batch_id, mt_batch_date, batches_conducted, batch_ids_conducted,
+               eligibility_met_date, NULL, NULL, NULL, NULL
+        FROM smt_final
+        WHERE eligibility_met_date IS NOT NULL
+        UNION ALL
+        SELECT person_id, 'ONE_DAY', state_id, geo_district_id, attended_date,
+               NULL, NULL, NULL, NULL, NULL, NULL,
+               one_day_batches_attended, one_day_batch_ids, first_batch_id, attended_date
+        FROM one_day
+      )
+
+      SELECT
+        CONCAT(r.person_id, '|', r.category_code) AS roster_key,
+        r.person_id,
+        r.category_code,
+        r.state_id,
+        CASE WHEN r.category_code = 'ONE_DAY' THEN COALESCE(gd.district_id, CONCAT(r.state_id, '_NA'))
+             ELSE COALESCE(pd.district_id, CONCAT(r.state_id, '_NA')) END AS district_id,
+        COALESCE(vg.group_id, 'NA') AS group_id,
+        COALESCE(NULLIF(TRIM(p.department_name), ''), NULLIF(TRIM(p.organisation_name), ''),
+                 'Department not available') AS department_label,
+        p.full_name,
+        p.designation,
+        p.mobile,
+        p.email,
+        r.activity_date,
+        r.trained_date,
+        r.mt_batch_id,
+        r.mt_batch_date,
+        r.batches_conducted,
+        r.batch_ids_conducted,
+        r.eligibility_met_date,
+        r.one_day_batches_attended,
+        r.one_day_batch_ids,
+        r.one_day_training_date,
+        bt.trainer_names AS one_day_trainer_names
+      FROM roster AS r
+      LEFT JOIN person AS p          ON p.person_id = r.person_id
+      LEFT JOIN valid_district AS pd ON pd.district_id = p.profile_district_id AND pd.state_id = r.state_id
+      LEFT JOIN valid_district AS gd ON gd.district_id = r.geo_district_id AND gd.state_id = r.state_id
+      LEFT JOIN valid_group AS vg    ON vg.group_id = p.group_id
+      LEFT JOIN batch_trainers AS bt ON bt.batch_id = r.one_day_first_batch_id ;;
+  }
+
+  # ---------------- Keys ----------------
+  dimension: roster_key {
+    primary_key: yes
+    hidden: yes
+    type: string
+    sql: ${TABLE}.roster_key ;;
+  }
+  dimension: state_id {
+    hidden: yes
+    type: string
+    sql: ${TABLE}.state_id ;;
+  }
+  dimension: district_id {
+    hidden: yes
+    type: string
+    sql: ${TABLE}.district_id ;;
+  }
+  dimension: group_id {
+    hidden: yes
+    type: string
+    sql: ${TABLE}.group_id ;;
+  }
+
+  # ---------------- Category ----------------
+  dimension: category_code {
+    label: "Category code"
+    type: string
+    sql: ${TABLE}.category_code ;;
+  }
+  dimension: category {
+    label: "Type of participant"
+    type: string
+    sql: CASE ${TABLE}.category_code
+           WHEN 'SMT' THEN 'SMT'
+           WHEN 'SLT' THEN 'Eligible SLT'
+           WHEN 'ONE_DAY' THEN 'One-Day Participant' END ;;
+    order_by_field: category_sort
+  }
+  dimension: category_sort {
+    hidden: yes
+    type: number
+    sql: CASE ${TABLE}.category_code WHEN 'SMT' THEN 1 WHEN 'SLT' THEN 2 ELSE 3 END ;;
+  }
+
+  # ---------------- Profile (download columns) ----------------
+  dimension: person_id {
+    label: "iGOT user ID"
+    type: string
+    sql: ${TABLE}.person_id ;;
+  }
+  dimension: full_name {
+    label: "Name"
+    type: string
+    sql: ${TABLE}.full_name ;;
+  }
+  dimension: designation {
+    label: "Designation"
+    type: string
+    sql: ${TABLE}.designation ;;
+  }
+  dimension: department_label {
+    label: "Department or organisation"
+    type: string
+    sql: ${TABLE}.department_label ;;
+  }
+  dimension: mobile {
+    label: "Mobile"
+    type: string
+    sql: ${TABLE}.mobile ;;
+  }
+  dimension: email {
+    label: "Email"
+    type: string
+    sql: ${TABLE}.email ;;
+  }
+
+  # ---------------- Training record (download columns) ----------------
+  dimension_group: activity {
+    label: "Training"
+    description: "SMT: trained date on iGOT. Eligible SLT: date eligibility was met. One-Day Participant: attendance date of the first one-day batch."
+    type: time
+    timeframes: [raw, date, month, year]
+    datatype: date
+    convert_tz: no
+    sql: ${TABLE}.activity_date ;;
+  }
+  dimension: mt_batch_id {
+    label: "Master Trainer batch ID"
+    type: string
+    sql: ${TABLE}.mt_batch_id ;;
+  }
+  dimension: mt_batch_date {
+    label: "Master Trainer batch date"
+    type: date
+    datatype: date
+    convert_tz: no
+    sql: ${TABLE}.mt_batch_date ;;
+  }
+  dimension: batches_conducted {
+    label: "No. of one-day batches conducted"
+    type: number
+    sql: ${TABLE}.batches_conducted ;;
+  }
+  dimension: batch_ids_conducted {
+    label: "One-day batch IDs conducted"
+    type: string
+    sql: ${TABLE}.batch_ids_conducted ;;
+  }
+  dimension: eligibility_met_date {
+    label: "Date eligibility was met"
+    type: date
+    datatype: date
+    convert_tz: no
+    sql: ${TABLE}.eligibility_met_date ;;
+  }
+  dimension: one_day_batch_ids {
+    label: "One-day batch ID attended"
+    type: string
+    sql: ${TABLE}.one_day_batch_ids ;;
+  }
+  dimension: one_day_batches_attended {
+    label: "No. of one-day batches attended"
+    type: number
+    sql: ${TABLE}.one_day_batches_attended ;;
+  }
+  dimension: one_day_trainer_names {
+    label: "Trainers of the one-day batch"
+    type: string
+    sql: ${TABLE}.one_day_trainer_names ;;
+  }
+
+  # ---------------- Counts (distinct people) ----------------
+  measure: smt_count {
+    label: "SMTs"
+    description: "Distinct State Master Trainers."
+    type: count_distinct
+    sql: ${person_id} ;;
+    filters: [category_code: "SMT"]
+    value_format_name: indian_number
+    drill_fields: [person_detail*]
+  }
+  measure: slt_count {
+    label: "Eligible SLTs"
+    description: "Distinct SMTs meeting the Eligible State Lead Trainer rule."
+    type: count_distinct
+    sql: ${person_id} ;;
+    filters: [category_code: "SLT"]
+    value_format_name: indian_number
+    drill_fields: [person_detail*]
+  }
+  measure: one_day_count {
+    label: "One-Day Participants"
+    description: "Distinct officials with attendance recorded in a one-day batch."
+    type: count_distinct
+    sql: ${person_id} ;;
+    filters: [category_code: "ONE_DAY"]
+    value_format_name: indian_number
+    drill_fields: [person_detail*]
+  }
+  measure: individual_count {
+    label: "Individuals"
+    description: "Distinct people across all three categories."
+    type: count_distinct
+    sql: ${person_id} ;;
+    value_format_name: indian_number
+  }
+
+  # States/UTs that contribute to each header tile (CBC Central).
+  measure: states_with_smt {
+    label: "States/UTs with SMTs"
+    type: count_distinct
+    sql: ${state_id} ;;
+    filters: [category_code: "SMT"]
+  }
+  measure: states_with_slt {
+    label: "States/UTs with Eligible SLTs"
+    type: count_distinct
+    sql: ${state_id} ;;
+    filters: [category_code: "SLT"]
+  }
+  measure: states_with_one_day {
+    label: "States/UTs with One-Day Participants"
+    type: count_distinct
+    sql: ${state_id} ;;
+    filters: [category_code: "ONE_DAY"]
+  }
+  # Department table, national: States/UTs where the department has people trained.
+  measure: states_count {
+    label: "No. of States/UTs"
+    type: count_distinct
+    sql: ${state_id} ;;
+  }
+
+  # Data-quality check: each person must appear once per category, which
+  # is what makes district / State totals equal the header tiles.
+  measure: duplicate_rows {
+    label: "Duplicate person-category rows"
+    type: number
+    sql: COUNT(*) - COUNT(DISTINCT ${roster_key}) ;;
+  }
+
+  # ---------------- District map switch (State Dashboard) ----------------
+  parameter: district_map_metric {
+    label: "District map shows"
+    type: unquoted
+    default_value: "smt"
+    allowed_value: { label: "State Master Trainers" value: "smt" }
+    allowed_value: { label: "Eligible SLTs" value: "slt" }
+    allowed_value: { label: "One-Day Participants" value: "one_day" }
+  }
+  # Zero -> NULL, so districts with no one are drawn grey (no data).
+  measure: district_map_value {
+    label: "Shown on map"
+    description: "The count picked in the District map shows switch; zero is returned as empty so the district is drawn grey."
+    type: number
+    sql: NULLIF({% if district_map_metric._parameter_value == 'slt' %}${slt_count}{% elsif district_map_metric._parameter_value == 'one_day' %}${one_day_count}{% else %}${smt_count}{% endif %}, 0) ;;
+    value_format_name: indian_number
+  }
+
+  set: person_detail {
+    fields: [category, person_id, full_name, designation, department_label, mobile, email]
+  }
+}
