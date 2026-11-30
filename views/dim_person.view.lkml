@@ -60,12 +60,23 @@ view: dim_person {
   }
   dimension: mobile {
     label: "Mobile"
+    description: "Masked (last 4 digits shown) while mask_contact_details is TRUE in manifest.lkml."
     type: string
-    sql: ${TABLE}.mobile ;;
+    sql: IF(@{mask_contact_details},
+            CASE WHEN ${TABLE}.mobile IS NULL OR TRIM(${TABLE}.mobile) = '' THEN NULL
+                 WHEN LENGTH(TRIM(${TABLE}.mobile)) <= 4 THEN REPEAT('X', LENGTH(TRIM(${TABLE}.mobile)))
+                 ELSE CONCAT(REPEAT('X', LENGTH(TRIM(${TABLE}.mobile)) - 4), SUBSTR(TRIM(${TABLE}.mobile), -4)) END,
+            ${TABLE}.mobile) ;;
   }
   dimension: email {
     label: "Email"
+    description: "Masked (first 2 characters and the domain shown) while mask_contact_details is TRUE in manifest.lkml."
     type: string
-    sql: ${TABLE}.email ;;
+    sql: IF(@{mask_contact_details},
+            CASE WHEN ${TABLE}.email IS NULL OR TRIM(${TABLE}.email) = '' THEN NULL
+                 WHEN STRPOS(${TABLE}.email, '@') = 0 THEN '****'
+                 ELSE CONCAT(SUBSTR(${TABLE}.email, 1, GREATEST(0, LEAST(2, STRPOS(${TABLE}.email, '@') - 2))),
+                             '****', SUBSTR(${TABLE}.email, STRPOS(${TABLE}.email, '@'))) END,
+            ${TABLE}.email) ;;
   }
 }
