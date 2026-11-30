@@ -436,6 +436,16 @@ view: people_roster {
     value_format_name: indian_number
   }
 
+  # State Dashboard district map: the selected count with 0 kept, so every
+  # district is drawn (0 = lightest shade).
+  measure: district_map_count {
+    label: "Shown on map"
+    description: "The count picked in the District map shows filter (0 = nobody yet)."
+    type: number
+    sql: {% if district_map_metric._parameter_value == 'slt' %}${slt_count}{% elsif district_map_metric._parameter_value == 'one_day' %}${one_day_count}{% else %}${smt_count}{% endif %} ;;
+    value_format_name: indian_number
+  }
+
   set: person_detail {
     fields: [category, person_id, full_name, designation, department_label, mobile, email]
   }
