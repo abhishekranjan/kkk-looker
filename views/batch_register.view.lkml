@@ -221,6 +221,7 @@ view: batch_register {
     sql: ${batch_id} ;;
     filters: [status: "Ongoing"]
     value_format_name: indian_number
+    drill_fields: [batch_detail*]
   }
   measure: future_batches {
     label: "Future batches"
@@ -228,6 +229,7 @@ view: batch_register {
     sql: ${batch_id} ;;
     filters: [status: "Future"]
     value_format_name: indian_number
+    drill_fields: [batch_detail*]
   }
   measure: completed_batches {
     label: "Completed batches"
@@ -235,6 +237,7 @@ view: batch_register {
     sql: ${batch_id} ;;
     filters: [status: "Completed"]
     value_format_name: indian_number
+    drill_fields: [batch_detail*]
   }
   measure: enrolled_total {
     label: "Enrolled"
@@ -247,5 +250,11 @@ view: batch_register {
     type: sum
     sql: IF(${TABLE}.status = 'Future', 0, ${TABLE}.attended) ;;
     value_format_name: indian_number
+  }
+
+  # Level 2 columns: what a click on an Ongoing / Future count lists.
+  set: batch_detail {
+    fields: [dim_state.state_name, batch_id_and_name, batch_type_label, status, start_date, end_date,
+             district_and_venue, enrolled_count, attended_count, main_department, trainer_names, co_trainer_names]
   }
 }

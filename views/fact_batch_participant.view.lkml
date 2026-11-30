@@ -56,11 +56,15 @@ view: fact_batch_participant {
     sql: ${TABLE}.attendance_date ;;
   }
 
+  # In batch tables: click the number to list the people of that batch.
   measure: participants {
-    label: "Enrolled participants"
+    label: "List of participants"
+    description: "Officials enrolled in the batch. Click the number to see them."
     type: count_distinct
     sql: ${person_id} ;;
     value_format_name: indian_number
+    drill_fields: [dim_person.person_id, dim_person.full_name, dim_person.designation, dim_person.department_label,
+                   dim_group.group_name, dim_person.mobile, dim_person.email, attendance, attendance_marked_date]
   }
   measure: present {
     label: "Present"
