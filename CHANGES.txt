@@ -1,19 +1,20 @@
-LookML changes since the version you deployed (4 dashboards, dataset kkk_v2)
+Tabbed dashboards - changes since your last deployment (two dashboards, open access)
 
-REPLACE these 10 files (same paths in your project):
-  manifest.lkml                                     restrict_by_email = FALSE (open access to all States/UTs)
-  karmayogi_kartavya_karyakram.model.lkml           cache also resets when the access table changes; comments
-  views/dim_state.view.lkml                         access switch; links only to the State Dashboard
-  views/dim_district.view.lkml                      map click shows the district in the table and Downloads
-  views/viewer.view.lkml                            signed-in e-mail; open-access role label
-  views/department_rank.view.lkml                   access switch
-  views/ui/page_ui.view.lkml                        two tabs; Downloads, Level 2 and participant strips; access note
-  views/ui/cards.view.lkml                          Download / View batches / List of participants links stay on the two pages
-  dashboards/cbc_central_dashboard.dashboard.lookml Level 2 batch list, participant list, Downloads section
-  dashboards/state_dashboard.dashboard.lookml       participant list, Downloads section
+Needs Looker 26.4 or later (native dashboard tabs). Each dashboard has 5 tabs (Looker's default maximum).
 
-DELETE these 2 files:
-  dashboards/batch_list.dashboard.lookml
-  dashboards/download_centre.dashboard.lookml
+Two separate links:
+  CBC Central Dashboard: /dashboards/karmayogi_kartavya_karyakram::cbc_central_dashboard
+     Tabs: Overview | Batches | Departments and Groups | Trend and targets | Download data
+  State Dashboard:       /dashboards/karmayogi_kartavya_karyakram::state_dashboard
+     Tabs: Overview | Departments and Groups | Activity trend | Batches | Download data
 
-No other LookML file changed. After deploying: dashboard menu -> Clear cache and refresh.
+REPLACE these 7 files (same paths in your project):
+  karmayogi_kartavya_karyakram.model.lkml           batches explore joins participants; batch_pipeline joins batches (for click-to-list)
+  views/batch_register.view.lkml                    Ongoing / Future counts list their batches when clicked
+  views/fact_batch_participant.view.lkml            "List of participants" count lists the people of a batch when clicked
+  views/ui/page_ui.view.lkml                        header per dashboard (no cross-links); notes and legends instead of reload buttons
+  views/ui/cards.view.lkml                          reload link columns removed (counts are clickable instead)
+  dashboards/cbc_central_dashboard.dashboard.lookml 5 tabs
+  dashboards/state_dashboard.dashboard.lookml       5 tabs
+
+No other file changed and nothing to delete. After deploying: dashboard menu -> Clear cache and refresh.

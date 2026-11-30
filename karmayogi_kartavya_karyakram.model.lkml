@@ -1,11 +1,12 @@
 # =====================================================================
 # karmayogi_kartavya_karyakram.model.lkml
 #
-# Two dashboards built from one set of data, as the spec requires:
-#   - CBC Central Dashboard  (dashboards/cbc_central_dashboard)
-#   - State Dashboard        (dashboards/state_dashboard)
-# Batch lists, participant lists and individual-data downloads are
-# sections of these two pages; links reload the same page with a filter set.
+# Two dashboards built from one set of data, as the spec requires, each at
+# its own link and each organised in native dashboard tabs (Looker 26.4+):
+#   - CBC Central Dashboard  /dashboards/karmayogi_kartavya_karyakram::cbc_central_dashboard
+#   - State Dashboard        /dashboards/karmayogi_kartavya_karyakram::state_dashboard
+# Lists behind a number open by clicking it (drill); full lists are on
+# each dashboard's Download data tab.
 #
 # Every count is a DISTINCT person from the people_roster derived table
 # (one row per person per category), so a person is counted once however
@@ -190,6 +191,8 @@ explore: activity_trend {
 
 # ---------------------------------------------------------------------
 # batches - one row per batch on the blended programme (Level 2 list).
+# Participants are joined so a click on a batch's participant count
+# lists the people enrolled in it (drill).
 # ---------------------------------------------------------------------
 explore: batches {
   view_name: batch_register
@@ -206,6 +209,21 @@ explore: batches {
     type: left_outer
     relationship: many_to_one
     sql_on: ${dim_district.district_id} = ${batch_register.district_id} ;;
+  }
+  join: fact_batch_participant {
+    type: left_outer
+    relationship: one_to_many
+    sql_on: ${fact_batch_participant.batch_id} = ${batch_register.batch_id} ;;
+  }
+  join: dim_person {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${dim_person.person_id} = ${fact_batch_participant.person_id} ;;
+  }
+  join: dim_group {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${dim_group.group_id} = ${dim_person.group_id} ;;
   }
 }
 
@@ -248,7 +266,9 @@ explore: batch_participants {
 
 # ---------------------------------------------------------------------
 # batch_pipeline - every State x batch type (Level 1 State summary), so
-# States with no batch show as "No batch planned".
+# States with no batch show as "No batch planned". The batches of each
+# State and type are joined so a click on an Ongoing or Future count lists
+# those batches (drill).
 # ---------------------------------------------------------------------
 explore: batch_pipeline {
   view_name: state_batch_pipeline
@@ -260,6 +280,12 @@ explore: batch_pipeline {
     type: inner
     relationship: many_to_one
     sql_on: ${dim_state.state_id} = ${state_batch_pipeline.state_id} ;;
+  }
+  join: batch_register {
+    type: left_outer
+    relationship: one_to_many
+    sql_on: ${batch_register.state_id} = ${state_batch_pipeline.state_id}
+        AND ${batch_register.batch_type} = ${state_batch_pipeline.batch_type} ;;
   }
 }
 
