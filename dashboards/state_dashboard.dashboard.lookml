@@ -5,6 +5,17 @@
   preferred_viewer: dashboards-next
   crossfilter_enabled: false
   description: 'Karmayogi Kartavya Karyakram: State Master Trainers, Eligible State Lead Trainers and One-Day Participants of one State/UT (choose it in the State filter).'
+  tabs:
+  - name: overview
+    label: Overview
+  - name: departments_groups
+    label: Departments and Groups
+  - name: trend
+    label: Activity trend
+  - name: batches
+    label: Batches
+  - name: downloads
+    label: Download data
   filters:
   - name: State
     title: State
@@ -136,8 +147,8 @@
     - State
     field: batch_register.batch_id
   elements:
-  - name: header
-    title: header
+  - name: header_overview
+    title: header_overview
     model: karmayogi_kartavya_karyakram
     explore: page_ui
     type: single_value
@@ -150,20 +161,11 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    listen:
-      State: page_ui.f_state
-      District: page_ui.f_district
-      Department: page_ui.f_department
-      Group: page_ui.f_group
-      District map shows: page_ui.f_district_map
-      Trend view: page_ui.f_trend_mode
-      Batch tab: page_ui.f_batch_tab
-      Batch status: page_ui.f_batch_status
-      Batch ID: page_ui.f_batch_id
     row: 0
     col: 0
     width: 24
     height: 2
+    tab_name: overview
   - name: page_bar
     title: page_bar
     model: karmayogi_kartavya_karyakram
@@ -186,17 +188,11 @@
     listen:
       State: page_ui.f_state
       District: page_ui.f_district
-      Department: page_ui.f_department
-      Group: page_ui.f_group
-      District map shows: page_ui.f_district_map
-      Trend view: page_ui.f_trend_mode
-      Batch tab: page_ui.f_batch_tab
-      Batch status: page_ui.f_batch_status
-      Batch ID: page_ui.f_batch_id
     row: 2
     col: 0
     width: 24
     height: 3
+    tab_name: overview
   - name: tile_smt
     title: tile_smt
     model: karmayogi_kartavya_karyakram
@@ -217,6 +213,7 @@
     col: 0
     width: 8
     height: 3
+    tab_name: overview
   - name: tile_slt
     title: tile_slt
     model: karmayogi_kartavya_karyakram
@@ -236,6 +233,7 @@
     col: 8
     width: 8
     height: 3
+    tab_name: overview
   - name: tile_one_day
     title: tile_one_day
     model: karmayogi_kartavya_karyakram
@@ -255,6 +253,211 @@
     col: 16
     width: 8
     height: 3
+    tab_name: overview
+  - name: bar_district
+    title: bar_district
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.qbar_district
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 8
+    col: 0
+    width: 24
+    height: 1
+    tab_name: overview
+  - name: strip_district_map
+    title: strip_district_map
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.strip_district_map
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 9
+    col: 0
+    width: 12
+    height: 2
+    tab_name: overview
+  - name: strip_district_table
+    title: strip_district_table
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.strip_district_table
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 9
+    col: 12
+    width: 12
+    height: 2
+    tab_name: overview
+  - name: district_map
+    title: District map
+    model: karmayogi_kartavya_karyakram
+    explore: geo
+    type: looker_google_map
+    fields:
+    - dim_district.district_map_key
+    - people_roster.district_map_value
+    - people_roster.smt_count
+    - people_roster.slt_count
+    - people_roster.one_day_count
+    limit: 5000
+    map_plot_mode: points
+    heatmap_gridlines: false
+    heatmap_gridlines_empty: false
+    heatmap_opacity: 0.85
+    show_region_field: true
+    draw_map_labels_above_data: true
+    map_tile_provider: light
+    map_position: fit_data
+    map_scale_indicator: 'off'
+    map_pannable: true
+    map_zoomable: true
+    map_marker_type: circle
+    map_marker_icon_name: default
+    map_marker_radius_mode: proportional_value
+    map_marker_units: meters
+    map_marker_proportional_scale_type: linear
+    map_marker_color_mode: fixed
+    show_view_names: false
+    reverse_map_value_colors: false
+    show_legend: true
+    quantize_map_value_colors: false
+    map_value_colors:
+    - '#DEEBF7'
+    - '#6BAED6'
+    - '#08519C'
+    title_hidden: true
+    listen:
+      State: dim_state.state_name
+      District map shows: people_roster.district_map_metric
+    row: 11
+    col: 0
+    width: 12
+    height: 10
+    tab_name: overview
+  - name: district_table
+    title: District-wise table
+    model: karmayogi_kartavya_karyakram
+    explore: geo
+    type: looker_grid
+    fields:
+    - dim_district.district_name
+    - people_roster.smt_count
+    - people_roster.slt_count
+    - people_roster.one_day_count
+    sorts:
+    - dim_district.district_name
+    limit: 500
+    total: true
+    show_view_names: false
+    show_row_numbers: false
+    transpose: false
+    truncate_text: true
+    hide_totals: false
+    hide_row_totals: false
+    size_to_fit: true
+    table_theme: white
+    limit_displayed_rows: false
+    enable_conditional_formatting: false
+    header_text_alignment: center
+    header_font_size: '13'
+    rows_font_size: '12'
+    header_font_color: '#0B3A75'
+    header_background_color: '#E3F2FD'
+    show_totals: true
+    show_row_totals: false
+    series_labels:
+      dim_district.district_name: District
+    title_hidden: true
+    listen:
+      State: dim_state.state_name
+      District: dim_district.district_name
+    row: 11
+    col: 12
+    width: 12
+    height: 9
+    tab_name: overview
+  - name: district_check
+    title: district_check
+    model: karmayogi_kartavya_karyakram
+    explore: participants
+    type: single_value
+    fields:
+    - people_roster.dq_note
+    - viewer.is_cbc_admin_flag
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    listen: *id001
+    row: 20
+    col: 12
+    width: 12
+    height: 1
+    tab_name: overview
+  - name: footer_overview
+    title: footer_overview
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.footer
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 21
+    col: 0
+    width: 24
+    height: 1
+    tab_name: overview
+  - name: header_departments_groups
+    title: header_departments_groups
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.header_state_dashboard
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 0
+    col: 0
+    width: 24
+    height: 2
+    tab_name: departments_groups
   - name: bar_department
     title: bar_department
     model: karmayogi_kartavya_karyakram
@@ -269,20 +472,11 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    listen:
-      State: page_ui.f_state
-      District: page_ui.f_district
-      Department: page_ui.f_department
-      Group: page_ui.f_group
-      District map shows: page_ui.f_district_map
-      Trend view: page_ui.f_trend_mode
-      Batch tab: page_ui.f_batch_tab
-      Batch status: page_ui.f_batch_status
-      Batch ID: page_ui.f_batch_id
-    row: 8
+    row: 2
     col: 0
     width: 24
     height: 1
+    tab_name: departments_groups
   - name: strip_department_table
     title: strip_department_table
     model: karmayogi_kartavya_karyakram
@@ -297,20 +491,11 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    listen:
-      State: page_ui.f_state
-      District: page_ui.f_district
-      Department: page_ui.f_department
-      Group: page_ui.f_group
-      District map shows: page_ui.f_district_map
-      Trend view: page_ui.f_trend_mode
-      Batch tab: page_ui.f_batch_tab
-      Batch status: page_ui.f_batch_status
-      Batch ID: page_ui.f_batch_id
-    row: 9
+    row: 3
     col: 0
     width: 12
     height: 1
+    tab_name: departments_groups
   - name: strip_department_chart
     title: strip_department_chart
     model: karmayogi_kartavya_karyakram
@@ -325,20 +510,11 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    listen:
-      State: page_ui.f_state
-      District: page_ui.f_district
-      Department: page_ui.f_department
-      Group: page_ui.f_group
-      District map shows: page_ui.f_district_map
-      Trend view: page_ui.f_trend_mode
-      Batch tab: page_ui.f_batch_tab
-      Batch status: page_ui.f_batch_status
-      Batch ID: page_ui.f_batch_id
-    row: 9
+    row: 3
     col: 12
     width: 12
     height: 1
+    tab_name: departments_groups
   - name: department_table
     title: Department-wise table
     model: karmayogi_kartavya_karyakram
@@ -349,7 +525,6 @@
     - people_roster.smt_count
     - people_roster.slt_count
     - people_roster.one_day_count
-    - people_roster.department_download_state
     sorts:
     - people_roster.one_day_count desc
     limit: 500
@@ -373,10 +548,11 @@
     show_row_totals: false
     title_hidden: true
     listen: *id001
-    row: 10
+    row: 4
     col: 0
     width: 12
     height: 8
+    tab_name: departments_groups
   - name: department_chart
     title: Top 10 departments
     model: karmayogi_kartavya_karyakram
@@ -424,201 +600,11 @@
     title_hidden: true
     listen:
       State: department_rank.scope_state
-    row: 10
+    row: 4
     col: 12
     width: 12
     height: 8
-  - name: bar_district
-    title: bar_district
-    model: karmayogi_kartavya_karyakram
-    explore: page_ui
-    type: single_value
-    fields:
-    - page_ui.qbar_district
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    listen:
-      State: page_ui.f_state
-      District: page_ui.f_district
-      Department: page_ui.f_department
-      Group: page_ui.f_group
-      District map shows: page_ui.f_district_map
-      Trend view: page_ui.f_trend_mode
-      Batch tab: page_ui.f_batch_tab
-      Batch status: page_ui.f_batch_status
-      Batch ID: page_ui.f_batch_id
-    row: 18
-    col: 0
-    width: 24
-    height: 1
-  - name: strip_district_map
-    title: strip_district_map
-    model: karmayogi_kartavya_karyakram
-    explore: page_ui
-    type: single_value
-    fields:
-    - page_ui.strip_district_map
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    listen:
-      State: page_ui.f_state
-      District: page_ui.f_district
-      Department: page_ui.f_department
-      Group: page_ui.f_group
-      District map shows: page_ui.f_district_map
-      Trend view: page_ui.f_trend_mode
-      Batch tab: page_ui.f_batch_tab
-      Batch status: page_ui.f_batch_status
-      Batch ID: page_ui.f_batch_id
-    row: 19
-    col: 0
-    width: 12
-    height: 2
-  - name: strip_district_table
-    title: strip_district_table
-    model: karmayogi_kartavya_karyakram
-    explore: page_ui
-    type: single_value
-    fields:
-    - page_ui.strip_district_table
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    listen:
-      State: page_ui.f_state
-      District: page_ui.f_district
-      Department: page_ui.f_department
-      Group: page_ui.f_group
-      District map shows: page_ui.f_district_map
-      Trend view: page_ui.f_trend_mode
-      Batch tab: page_ui.f_batch_tab
-      Batch status: page_ui.f_batch_status
-      Batch ID: page_ui.f_batch_id
-    row: 19
-    col: 12
-    width: 12
-    height: 2
-  - name: district_map
-    title: District map
-    model: karmayogi_kartavya_karyakram
-    explore: geo
-    type: looker_google_map
-    fields:
-    - dim_district.district_map_key
-    - people_roster.district_map_value
-    - people_roster.smt_count
-    - people_roster.slt_count
-    - people_roster.one_day_count
-    limit: 5000
-    map_plot_mode: points
-    heatmap_gridlines: false
-    heatmap_gridlines_empty: false
-    heatmap_opacity: 0.85
-    show_region_field: true
-    draw_map_labels_above_data: true
-    map_tile_provider: light
-    map_position: fit_data
-    map_scale_indicator: 'off'
-    map_pannable: true
-    map_zoomable: true
-    map_marker_type: circle
-    map_marker_icon_name: default
-    map_marker_radius_mode: proportional_value
-    map_marker_units: meters
-    map_marker_proportional_scale_type: linear
-    map_marker_color_mode: fixed
-    show_view_names: false
-    reverse_map_value_colors: false
-    show_legend: true
-    quantize_map_value_colors: false
-    map_value_colors:
-    - '#DEEBF7'
-    - '#6BAED6'
-    - '#08519C'
-    title_hidden: true
-    listen:
-      State: dim_state.state_name
-      District map shows: people_roster.district_map_metric
-    row: 21
-    col: 0
-    width: 12
-    height: 10
-  - name: district_table
-    title: District-wise table
-    model: karmayogi_kartavya_karyakram
-    explore: geo
-    type: looker_grid
-    fields:
-    - dim_district.district_name
-    - people_roster.smt_count
-    - people_roster.slt_count
-    - people_roster.one_day_count
-    - dim_district.district_download
-    sorts:
-    - dim_district.district_name
-    limit: 500
-    total: true
-    show_view_names: false
-    show_row_numbers: false
-    transpose: false
-    truncate_text: true
-    hide_totals: false
-    hide_row_totals: false
-    size_to_fit: true
-    table_theme: white
-    limit_displayed_rows: false
-    enable_conditional_formatting: false
-    header_text_alignment: center
-    header_font_size: '13'
-    rows_font_size: '12'
-    header_font_color: '#0B3A75'
-    header_background_color: '#E3F2FD'
-    show_totals: true
-    show_row_totals: false
-    series_labels:
-      dim_district.district_name: District
-    title_hidden: true
-    listen:
-      State: dim_state.state_name
-      District: dim_district.district_name
-    row: 21
-    col: 12
-    width: 12
-    height: 9
-  - name: district_check
-    title: district_check
-    model: karmayogi_kartavya_karyakram
-    explore: participants
-    type: single_value
-    fields:
-    - people_roster.dq_note
-    - viewer.is_cbc_admin_flag
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    listen: *id001
-    row: 30
-    col: 12
-    width: 12
-    height: 1
+    tab_name: departments_groups
   - name: bar_group
     title: bar_group
     model: karmayogi_kartavya_karyakram
@@ -633,20 +619,11 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    listen:
-      State: page_ui.f_state
-      District: page_ui.f_district
-      Department: page_ui.f_department
-      Group: page_ui.f_group
-      District map shows: page_ui.f_district_map
-      Trend view: page_ui.f_trend_mode
-      Batch tab: page_ui.f_batch_tab
-      Batch status: page_ui.f_batch_status
-      Batch ID: page_ui.f_batch_id
-    row: 31
+    row: 12
     col: 0
     width: 24
     height: 1
+    tab_name: departments_groups
   - name: strip_group_table
     title: strip_group_table
     model: karmayogi_kartavya_karyakram
@@ -661,20 +638,11 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    listen:
-      State: page_ui.f_state
-      District: page_ui.f_district
-      Department: page_ui.f_department
-      Group: page_ui.f_group
-      District map shows: page_ui.f_district_map
-      Trend view: page_ui.f_trend_mode
-      Batch tab: page_ui.f_batch_tab
-      Batch status: page_ui.f_batch_status
-      Batch ID: page_ui.f_batch_id
-    row: 32
+    row: 13
     col: 0
     width: 12
     height: 1
+    tab_name: departments_groups
   - name: strip_group_chart
     title: strip_group_chart
     model: karmayogi_kartavya_karyakram
@@ -689,20 +657,11 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    listen:
-      State: page_ui.f_state
-      District: page_ui.f_district
-      Department: page_ui.f_department
-      Group: page_ui.f_group
-      District map shows: page_ui.f_district_map
-      Trend view: page_ui.f_trend_mode
-      Batch tab: page_ui.f_batch_tab
-      Batch status: page_ui.f_batch_status
-      Batch ID: page_ui.f_batch_id
-    row: 32
+    row: 13
     col: 12
     width: 12
     height: 1
+    tab_name: departments_groups
   - name: group_table
     title: Group-wise table
     model: karmayogi_kartavya_karyakram
@@ -713,7 +672,6 @@
     - people_roster.smt_count
     - people_roster.slt_count
     - people_roster.one_day_count
-    - dim_group.group_download_state
     sorts:
     - dim_group.group_name
     limit: 500
@@ -737,10 +695,11 @@
     show_row_totals: false
     title_hidden: true
     listen: *id001
-    row: 33
+    row: 14
     col: 0
     width: 12
     height: 6
+    tab_name: departments_groups
   - name: group_chart
     title: Group-wise chart
     model: karmayogi_kartavya_karyakram
@@ -791,10 +750,49 @@
     column_spacing_ratio: 0.3
     title_hidden: true
     listen: *id001
-    row: 33
+    row: 14
     col: 12
     width: 12
     height: 6
+    tab_name: departments_groups
+  - name: footer_departments_groups
+    title: footer_departments_groups
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.footer
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 20
+    col: 0
+    width: 24
+    height: 1
+    tab_name: departments_groups
+  - name: header_trend
+    title: header_trend
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.header_state_dashboard
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 0
+    col: 0
+    width: 24
+    height: 2
+    tab_name: trend
   - name: bar_trend
     title: bar_trend
     model: karmayogi_kartavya_karyakram
@@ -809,20 +807,11 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    listen:
-      State: page_ui.f_state
-      District: page_ui.f_district
-      Department: page_ui.f_department
-      Group: page_ui.f_group
-      District map shows: page_ui.f_district_map
-      Trend view: page_ui.f_trend_mode
-      Batch tab: page_ui.f_batch_tab
-      Batch status: page_ui.f_batch_status
-      Batch ID: page_ui.f_batch_id
-    row: 39
+    row: 2
     col: 0
     width: 24
     height: 1
+    tab_name: trend
   - name: strip_trend
     title: strip_trend
     model: karmayogi_kartavya_karyakram
@@ -837,20 +826,11 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    listen:
-      State: page_ui.f_state
-      District: page_ui.f_district
-      Department: page_ui.f_department
-      Group: page_ui.f_group
-      District map shows: page_ui.f_district_map
-      Trend view: page_ui.f_trend_mode
-      Batch tab: page_ui.f_batch_tab
-      Batch status: page_ui.f_batch_status
-      Batch ID: page_ui.f_batch_id
-    row: 40
+    row: 3
     col: 0
     width: 24
-    height: 2
+    height: 1
+    tab_name: trend
   - name: trend_chart
     title: Month-wise activity
     model: karmayogi_kartavya_karyakram
@@ -901,10 +881,11 @@
     listen: &id003
       State: dim_state.state_name
       Trend view: monthly_activity.trend_mode
-    row: 42
+    row: 4
     col: 0
     width: 24
     height: 7
+    tab_name: trend
   - name: strip_trend_table
     title: strip_trend_table
     model: karmayogi_kartavya_karyakram
@@ -919,20 +900,11 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    listen:
-      State: page_ui.f_state
-      District: page_ui.f_district
-      Department: page_ui.f_department
-      Group: page_ui.f_group
-      District map shows: page_ui.f_district_map
-      Trend view: page_ui.f_trend_mode
-      Batch tab: page_ui.f_batch_tab
-      Batch status: page_ui.f_batch_status
-      Batch ID: page_ui.f_batch_id
-    row: 49
+    row: 11
     col: 0
     width: 24
     height: 1
+    tab_name: trend
   - name: trend_table
     title: Month-wise table
     model: karmayogi_kartavya_karyakram
@@ -963,10 +935,49 @@
       monthly_activity.month_month: Month
     title_hidden: true
     listen: *id003
-    row: 50
+    row: 12
     col: 0
     width: 24
-    height: 5
+    height: 6
+    tab_name: trend
+  - name: footer_trend
+    title: footer_trend
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.footer
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 18
+    col: 0
+    width: 24
+    height: 1
+    tab_name: trend
+  - name: header_batches
+    title: header_batches
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.header_state_dashboard
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 0
+    col: 0
+    width: 24
+    height: 2
+    tab_name: batches
   - name: bar_batches
     title: bar_batches
     model: karmayogi_kartavya_karyakram
@@ -981,20 +992,11 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    listen:
-      State: page_ui.f_state
-      District: page_ui.f_district
-      Department: page_ui.f_department
-      Group: page_ui.f_group
-      District map shows: page_ui.f_district_map
-      Trend view: page_ui.f_trend_mode
-      Batch tab: page_ui.f_batch_tab
-      Batch status: page_ui.f_batch_status
-      Batch ID: page_ui.f_batch_id
-    row: 55
+    row: 2
     col: 0
     width: 24
     height: 1
+    tab_name: batches
   - name: strip_batches
     title: strip_batches
     model: karmayogi_kartavya_karyakram
@@ -1009,20 +1011,11 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    listen:
-      State: page_ui.f_state
-      District: page_ui.f_district
-      Department: page_ui.f_department
-      Group: page_ui.f_group
-      District map shows: page_ui.f_district_map
-      Trend view: page_ui.f_trend_mode
-      Batch tab: page_ui.f_batch_tab
-      Batch status: page_ui.f_batch_status
-      Batch ID: page_ui.f_batch_id
-    row: 56
+    row: 3
     col: 0
     width: 24
-    height: 2
+    height: 1
+    tab_name: batches
   - name: batch_table
     title: Ongoing and future batches
     model: karmayogi_kartavya_karyakram
@@ -1040,7 +1033,7 @@
     - batch_register.main_department
     - batch_register.trainer_names
     - batch_register.co_trainer_names
-    - batch_register.participants_link_state
+    - fact_batch_participant.participants
     sorts:
     - batch_register.start_date
     limit: 1000
@@ -1066,17 +1059,18 @@
       State: dim_state.state_name
       Batch tab: batch_register.batch_type_label
       Batch status: batch_register.status
-    row: 58
+    row: 4
     col: 0
     width: 24
-    height: 8
+    height: 9
+    tab_name: batches
   - name: strip_batch_people
     title: strip_batch_people
     model: karmayogi_kartavya_karyakram
     explore: page_ui
     type: single_value
     fields:
-    - page_ui.strip_batch_people_state
+    - page_ui.strip_batch_people
     title_hidden: true
     show_single_value_title: false
     show_comparison: false
@@ -1085,19 +1079,12 @@
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
     listen:
-      State: page_ui.f_state
-      District: page_ui.f_district
-      Department: page_ui.f_department
-      Group: page_ui.f_group
-      District map shows: page_ui.f_district_map
-      Trend view: page_ui.f_trend_mode
-      Batch tab: page_ui.f_batch_tab
-      Batch status: page_ui.f_batch_status
       Batch ID: page_ui.f_batch_id
-    row: 66
+    row: 13
     col: 0
     width: 24
     height: 1
+    tab_name: batches
   - name: batch_participants
     title: List of participants
     model: karmayogi_kartavya_karyakram
@@ -1145,10 +1132,49 @@
       Batch tab: batch_register.batch_type_label
       Batch status: batch_register.status
       Batch ID: batch_register.batch_id
-    row: 67
+    row: 14
     col: 0
     width: 24
-    height: 7
+    height: 8
+    tab_name: batches
+  - name: footer_batches
+    title: footer_batches
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.footer
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 22
+    col: 0
+    width: 24
+    height: 1
+    tab_name: batches
+  - name: header_downloads
+    title: header_downloads
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.header_state_dashboard
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 0
+    col: 0
+    width: 24
+    height: 2
+    tab_name: downloads
   - name: bar_downloads
     title: bar_downloads
     model: karmayogi_kartavya_karyakram
@@ -1163,20 +1189,11 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    listen:
-      State: page_ui.f_state
-      District: page_ui.f_district
-      Department: page_ui.f_department
-      Group: page_ui.f_group
-      District map shows: page_ui.f_district_map
-      Trend view: page_ui.f_trend_mode
-      Batch tab: page_ui.f_batch_tab
-      Batch status: page_ui.f_batch_status
-      Batch ID: page_ui.f_batch_id
-    row: 74
+    row: 2
     col: 0
     width: 24
     height: 1
+    tab_name: downloads
   - name: strip_downloads
     title: strip_downloads
     model: karmayogi_kartavya_karyakram
@@ -1192,19 +1209,14 @@
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
     listen:
-      State: page_ui.f_state
       District: page_ui.f_district
       Department: page_ui.f_department
       Group: page_ui.f_group
-      District map shows: page_ui.f_district_map
-      Trend view: page_ui.f_trend_mode
-      Batch tab: page_ui.f_batch_tab
-      Batch status: page_ui.f_batch_status
-      Batch ID: page_ui.f_batch_id
-    row: 75
+    row: 3
     col: 0
     width: 24
     height: 2
+    tab_name: downloads
   - name: strip_smt_data
     title: strip_smt_data
     model: karmayogi_kartavya_karyakram
@@ -1219,20 +1231,11 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    listen:
-      State: page_ui.f_state
-      District: page_ui.f_district
-      Department: page_ui.f_department
-      Group: page_ui.f_group
-      District map shows: page_ui.f_district_map
-      Trend view: page_ui.f_trend_mode
-      Batch tab: page_ui.f_batch_tab
-      Batch status: page_ui.f_batch_status
-      Batch ID: page_ui.f_batch_id
-    row: 77
+    row: 5
     col: 0
     width: 24
     height: 1
+    tab_name: downloads
   - name: smt_data
     title: smt data
     model: karmayogi_kartavya_karyakram
@@ -1286,10 +1289,11 @@
       District: dim_district.district_name
       Department: people_roster.department_label
       Group: dim_group.group_name
-    row: 78
+    row: 6
     col: 0
     width: 24
     height: 6
+    tab_name: downloads
   - name: strip_slt_data
     title: strip_slt_data
     model: karmayogi_kartavya_karyakram
@@ -1304,20 +1308,11 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    listen:
-      State: page_ui.f_state
-      District: page_ui.f_district
-      Department: page_ui.f_department
-      Group: page_ui.f_group
-      District map shows: page_ui.f_district_map
-      Trend view: page_ui.f_trend_mode
-      Batch tab: page_ui.f_batch_tab
-      Batch status: page_ui.f_batch_status
-      Batch ID: page_ui.f_batch_id
-    row: 84
+    row: 12
     col: 0
     width: 24
     height: 1
+    tab_name: downloads
   - name: slt_data
     title: slt data
     model: karmayogi_kartavya_karyakram
@@ -1365,10 +1360,11 @@
     show_row_totals: false
     title_hidden: true
     listen: *id004
-    row: 85
+    row: 13
     col: 0
     width: 24
     height: 6
+    tab_name: downloads
   - name: strip_one_day_data
     title: strip_one_day_data
     model: karmayogi_kartavya_karyakram
@@ -1383,20 +1379,11 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    listen:
-      State: page_ui.f_state
-      District: page_ui.f_district
-      Department: page_ui.f_department
-      Group: page_ui.f_group
-      District map shows: page_ui.f_district_map
-      Trend view: page_ui.f_trend_mode
-      Batch tab: page_ui.f_batch_tab
-      Batch status: page_ui.f_batch_status
-      Batch ID: page_ui.f_batch_id
-    row: 91
+    row: 19
     col: 0
     width: 24
     height: 1
+    tab_name: downloads
   - name: one_day_data
     title: one day data
     model: karmayogi_kartavya_karyakram
@@ -1443,12 +1430,13 @@
     series_labels: *id005
     title_hidden: true
     listen: *id004
-    row: 92
+    row: 20
     col: 0
     width: 24
     height: 6
-  - name: footer
-    title: footer
+    tab_name: downloads
+  - name: footer_downloads
+    title: footer_downloads
     model: karmayogi_kartavya_karyakram
     explore: page_ui
     type: single_value
@@ -1461,17 +1449,8 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    listen:
-      State: page_ui.f_state
-      District: page_ui.f_district
-      Department: page_ui.f_department
-      Group: page_ui.f_group
-      District map shows: page_ui.f_district_map
-      Trend view: page_ui.f_trend_mode
-      Batch tab: page_ui.f_batch_tab
-      Batch status: page_ui.f_batch_status
-      Batch ID: page_ui.f_batch_id
-    row: 98
+    row: 26
     col: 0
     width: 24
     height: 1
+    tab_name: downloads
