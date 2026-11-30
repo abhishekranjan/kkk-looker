@@ -386,46 +386,29 @@
   - name: state_map
     title: India map
     model: karmayogi_kartavya_karyakram
-    explore: geo
-    type: looker_google_map
+    explore: india_map
+    type: looker_geo_choropleth
     fields:
-    - dim_state.state_map_name
-    - fact_state_snapshot.state_map_value
-    - people_roster.smt_count
-    - people_roster.slt_count
-    - people_roster.one_day_count
+    - map_region.region
+    - map_region.status_colour
     limit: 5000
-    map_plot_mode: points
-    heatmap_gridlines: false
-    heatmap_gridlines_empty: false
-    heatmap_opacity: 0.85
-    show_region_field: true
-    draw_map_labels_above_data: true
-    map_tile_provider: light
-    map_position: fit_data
-    map_scale_indicator: 'off'
-    map_pannable: true
-    map_zoomable: true
-    map_marker_type: circle
-    map_marker_icon_name: default
-    map_marker_radius_mode: proportional_value
-    map_marker_units: meters
-    map_marker_proportional_scale_type: linear
-    map_marker_color_mode: fixed
+    map: auto
+    map_projection: mercator
     show_view_names: false
-    reverse_map_value_colors: false
-    show_legend: false
-    quantize_map_value_colors: true
-    map_value_colors:
+    quantize_colors: true
+    colors:
     - '#E53935'
     - '#FDD835'
     - '#43A047'
-    map_value_scale_clamp_min: 1
-    map_value_scale_clamp_max: 3
+    empty_color: '#E0E0E0'
+    outer_border_color: '#FFFFFF'
+    inner_border_color: '#FFFFFF'
+    outer_border_width: 0
+    inner_border_width: 0.8
     title_hidden: true
     listen:
-      Zone: dim_state.zone
-      State: dim_state.state_name
+      Zone: map_region.zone_scope
+      State: map_region.state_scope
       State map shows: fact_state_snapshot.state_map_metric
     row: 11
     col: 0
@@ -1599,44 +1582,30 @@
   - name: target_map
     title: Target status by State/UT
     model: karmayogi_kartavya_karyakram
-    explore: targets
-    type: looker_google_map
+    explore: india_map
+    type: looker_geo_choropleth
     fields:
-    - dim_state.state_map_name
-    - target_tracking.map_value
-    - target_tracking.target_total
-    - target_tracking.actual_total
+    - map_region.region
+    - map_region.target_colour
     limit: 5000
-    map_plot_mode: points
-    heatmap_gridlines: false
-    heatmap_gridlines_empty: false
-    heatmap_opacity: 0.85
-    show_region_field: true
-    draw_map_labels_above_data: true
-    map_tile_provider: light
-    map_position: fit_data
-    map_scale_indicator: 'off'
-    map_pannable: true
-    map_zoomable: true
-    map_marker_type: circle
-    map_marker_icon_name: default
-    map_marker_radius_mode: proportional_value
-    map_marker_units: meters
-    map_marker_proportional_scale_type: linear
-    map_marker_color_mode: fixed
+    map: auto
+    map_projection: mercator
     show_view_names: false
-    reverse_map_value_colors: false
-    show_legend: false
-    quantize_map_value_colors: true
-    map_value_colors:
+    quantize_colors: true
+    colors:
     - '#E53935'
     - '#FDD835'
     - '#43A047'
-    - '#BDBDBD'
-    map_value_scale_clamp_min: 1
-    map_value_scale_clamp_max: 4
+    empty_color: '#E0E0E0'
+    outer_border_color: '#FFFFFF'
+    inner_border_color: '#FFFFFF'
+    outer_border_width: 0
+    inner_border_width: 0.8
     title_hidden: true
-    listen: *id005
+    listen:
+      Zone: map_region.zone_scope
+      State: map_region.state_scope
+      Target month: target_tracking.target_month
     row: 26
     col: 0
     width: 11

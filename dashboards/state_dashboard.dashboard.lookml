@@ -314,11 +314,11 @@
   - name: district_map
     title: District map
     model: karmayogi_kartavya_karyakram
-    explore: geo
+    explore: district_map
     type: looker_google_map
     fields:
-    - dim_district.district_map_key
-    - people_roster.district_map_value
+    - district_region.map_key
+    - people_roster.district_map_count
     - people_roster.smt_count
     - people_roster.slt_count
     - people_roster.one_day_count
@@ -345,9 +345,11 @@
     show_legend: true
     quantize_map_value_colors: false
     map_value_colors:
-    - '#DEEBF7'
+    - '#EEEEEE'
+    - '#C6DBEF'
     - '#6BAED6'
     - '#08519C'
+    map_value_scale_clamp_min: 0
     title_hidden: true
     listen:
       State: dim_state.state_name
