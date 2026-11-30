@@ -58,12 +58,11 @@ map_layer: india_states {
   format: topojson
 }
 
-# District boundaries for the State Dashboard map. The spec leaves the
-# boundary source to the technical team, so maps/india_districts.topojson
-# ships as an EMPTY placeholder: the district map draws no shapes until it
-# is replaced with the official boundary file. Each district feature must
-# carry a property map_key = "<District name> (<State/UT name>)", using the
-# names in dim_district / dim_state (see README, section 6).
+# District boundaries for the State Dashboard map (726 districts). Built by
+# scripts/build_maps.py from maps/source/india_districts_source.geojson,
+# whose State/UT outlines match india_states.topojson (official depiction of
+# Jammu and Kashmir and Ladakh). Property map_key = "<District> (<State/UT>)",
+# using the dim_district name where the district is in the master.
 map_layer: india_districts {
   file: "/maps/india_districts.topojson"
   property_key: "map_key"
@@ -303,6 +302,69 @@ explore: targets {
     type: inner
     relationship: one_to_one
     sql_on: ${dim_state.state_id} = ${target_tracking.state_id} ;;
+  }
+}
+
+# ---------------------------------------------------------------------
+# india_map - the static India maps of the CBC Central Dashboard: 36
+# States/UTs plus two scale anchors that keep the status colours fixed.
+# ---------------------------------------------------------------------
+explore: india_map {
+  view_name: map_region
+  label: "India map (status colours)"
+  group_label: "Karmayogi Kartavya Karyakram"
+  sql_always_where: (${map_region.is_anchor} OR ${dim_state.is_accessible}) ;;
+
+  join: dim_state {
+    type: left_outer
+    relationship: one_to_one
+    sql_on: ${dim_state.state_id} = ${map_region.state_id} ;;
+  }
+  join: fact_state_snapshot {
+    type: left_outer
+    relationship: one_to_one
+    sql_on: ${fact_state_snapshot.state_id} = ${map_region.state_id} ;;
+  }
+  join: people_roster {
+    type: left_outer
+    relationship: one_to_many
+    sql_on: ${people_roster.state_id} = ${map_region.state_id} ;;
+  }
+  join: target_tracking {
+    type: left_outer
+    relationship: one_to_one
+    sql_on: ${target_tracking.state_id} = ${map_region.state_id} ;;
+  }
+  join: viewer {
+    type: cross
+    relationship: many_to_one
+  }
+}
+
+# ---------------------------------------------------------------------
+# district_map - every official district of a State (from the boundary
+# file), so the State Dashboard map fills the whole State; districts with
+# nobody yet, or not in dim_district, are drawn in the lightest shade.
+# ---------------------------------------------------------------------
+explore: district_map {
+  view_name: district_region
+  label: "District map"
+  group_label: "Karmayogi Kartavya Karyakram"
+  sql_always_where: ${dim_state.is_accessible} ;;
+
+  join: dim_state {
+    type: inner
+    relationship: many_to_one
+    sql_on: ${dim_state.state_id} = ${district_region.state_id} ;;
+  }
+  join: people_roster {
+    type: left_outer
+    relationship: one_to_many
+    sql_on: ${people_roster.district_id} = ${district_region.district_id} ;;
+  }
+  join: viewer {
+    type: cross
+    relationship: many_to_one
   }
 }
 

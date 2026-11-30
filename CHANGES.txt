@@ -1,12 +1,24 @@
-Mask participant mobile numbers and e-mails - changes since your last deployment (tabbed dashboards)
+Maps - changes since your last deployment (masking)
 
-REPLACE these 3 files (same paths in your project):
-  manifest.lkml                    new switch mask_contact_details = TRUE
-  views/people_roster.view.lkml    Mobile and Email fields masked (Download data lists, click-through lists)
-  views/dim_person.view.lkml       Mobile and Email fields masked (batch participant lists)
+REPLACE (same paths in your project):
+  maps/india_districts.topojson                     real district boundaries (726 districts) instead of the empty placeholder
+  maps/india_states.topojson                        same official boundaries + 2 invisible scale-anchor shapes
+  karmayogi_kartavya_karyakram.model.lkml           new explores india_map and district_map
+  views/people_roster.view.lkml                     district map count (zero kept, so every district is drawn)
+  views/ui/page_ui.view.lkml                        district map legend
+  dashboards/cbc_central_dashboard.dashboard.lookml India map and target map -> Static Map (Regions): clean India, no background map
+  dashboards/state_dashboard.dashboard.lookml       district map now draws every official district of the State
 
-Masked:  9876543210 -> XXXXXX3210      asha.rao@example.gov.in -> as****@example.gov.in
-Masking happens in the field SQL, so downloads and Explores get the masked values too.
-To show full values later: set mask_contact_details to "FALSE" in manifest.lkml.
+ADD (new files):
+  views/map_region.view.lkml                        States + scale anchors for the static India maps
+  views/district_region.view.lkml                   all district shapes with State and dim_district id (generated)
 
-No other file changed. After deploying: dashboard menu -> Clear cache and refresh.
+Nothing to delete. After deploying: dashboard menu -> Clear cache and refresh.
+
+Notes
+- District boundaries: public repo udit-001/india-maps-data. Its State/UT outlines match the official
+  india_states.topojson (0.999 overlap, incl. Jammu and Kashmir and Ladakh). No licence is stated, so the technical team should
+  confirm the source or swap in the official file, then run scripts/build_maps.py (full project zip) to rebuild.
+- 145 of 211 dim_district rows have a district shape. Office names (Uttarakhand, Tripura departments, Punjab "Chd"),
+  MH-D001 "Srinagar" and districts created recently (AP 2022, Maihar, Mauganj, Saitual, Chumoukedima) still appear in the
+  district table but not on the map.
