@@ -253,7 +253,7 @@ view: page_ui {
   measure: strip_district_map {
     type: max
     sql: ${TABLE}.one ;;
-    html: <table style='@{strip_table}'><tr><td style='@{strip_title}'>District map<span style='@{strip_note}'>Colour by the District map shows filter. SMT and Eligible SLT districts come from the iGOT profile; One-Day Participant districts from the batch geotag. Click a district to show only that district.</span></td></tr><tr><td style='@{strip_row2}'><span style='@{swatch}background:#DEEBF7;'></span><span style='@{legend_text}'>Fewer</span><span style='@{swatch}background:#6BAED6;'></span><span style='@{legend_text}'></span><span style='@{swatch}background:#08519C;'></span><span style='@{legend_text}'>More</span><span style='@{swatch}background:#E0E0E0;'></span><span style='@{legend_text}'>None yet</span></td></tr></table> ;;
+    html: <table style='@{strip_table}'><tr><td style='@{strip_title}'>District map<span style='@{strip_note}'>Colour by the District map shows filter; hover for all three counts. SMT and Eligible SLT districts come from the iGOT profile; One-Day Participant districts from the batch geotag. Districts not in the district master stay in the lightest shade. Click a district to show only that district.</span></td></tr><tr><td style='@{strip_row2}'><span style='@{swatch}background:#EEEEEE;'></span><span style='@{legend_text}'>None yet</span><span style='@{swatch}background:#C6DBEF;'></span><span style='@{legend_text}'>Fewer</span><span style='@{swatch}background:#6BAED6;'></span><span style='@{legend_text}'></span><span style='@{swatch}background:#08519C;'></span><span style='@{legend_text}'>More</span></td></tr></table> ;;
   }
 
   measure: strip_district_table {
