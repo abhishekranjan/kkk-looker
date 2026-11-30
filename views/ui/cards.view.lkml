@@ -141,21 +141,6 @@ view: +people_roster {
     fields: [department_label, smt_count, slt_count, one_day_count]
   }
 
-  # ---- Department tables: Download reloads the dashboard with the Department
-  # filter set, which narrows the Downloads section (individual data).
-  dimension: department_download_state {
-    label: "Download"
-    type: string
-    sql: ${TABLE}.department_label ;;
-    html: <a href='/dashboards/karmayogi_kartavya_karyakram::state_dashboard?State={{ _filters['dim_state.state_name'] | url_encode }}&Department={{ value | replace: '^', '^^' | replace: ',', '^,' | replace: '_', '^_' | replace: '%', '^%' | url_encode }}&theme=@{ui_theme}' target='_self' style='@{cell_link}'>Download</a> ;;
-  }
-  dimension: department_download_central {
-    label: "Download"
-    type: string
-    sql: ${TABLE}.department_label ;;
-    html: <a href='/dashboards/karmayogi_kartavya_karyakram::cbc_central_dashboard?Zone={{ _filters['dim_state.zone'] | url_encode }}&State={{ _filters['dim_state.state_name'] | url_encode }}&Department={{ value | replace: '^', '^^' | replace: ',', '^,' | replace: '_', '^_' | replace: '%', '^%' | url_encode }}&theme=@{ui_theme}' target='_self' style='@{cell_link}'>Download</a> ;;
-  }
-
   # ---- Data-quality note, shown to CBC admins only (State Total must
   # equal the header tiles). Tile fields: [people_roster.dq_note, viewer.is_cbc_admin_flag]
   measure: dq_note {
@@ -200,59 +185,6 @@ view: +dim_state {
   }
 }
 
-view: +dim_district {
-  # District table: Download shows only that district in the table and in Downloads.
-  dimension: district_download {
-    label: "Download"
-    type: string
-    sql: ${district_and_state} ;;
-    html: {% assign parts = value | split: '|' %}<a href='/dashboards/karmayogi_kartavya_karyakram::state_dashboard?State={{ parts[1] | url_encode }}&District={{ parts[0] | replace: '^', '^^' | replace: ',', '^,' | replace: '_', '^_' | replace: '%', '^%' | url_encode }}&theme=@{ui_theme}' target='_self' style='@{cell_link}'>Download</a> ;;
-  }
-}
-
-view: +dim_group {
-  # Group tables: Download narrows the Downloads section to that Group.
-  dimension: group_download_state {
-    label: "Download"
-    type: string
-    sql: ${TABLE}.group_name ;;
-    html: <a href='/dashboards/karmayogi_kartavya_karyakram::state_dashboard?State={{ _filters['dim_state.state_name'] | url_encode }}&Group={{ value | replace: '^', '^^' | replace: ',', '^,' | replace: '_', '^_' | replace: '%', '^%' | url_encode }}&theme=@{ui_theme}' target='_self' style='@{cell_link}'>Download</a> ;;
-  }
-  dimension: group_download_central {
-    label: "Download"
-    type: string
-    sql: ${TABLE}.group_name ;;
-    html: <a href='/dashboards/karmayogi_kartavya_karyakram::cbc_central_dashboard?Zone={{ _filters['dim_state.zone'] | url_encode }}&State={{ _filters['dim_state.state_name'] | url_encode }}&Group={{ value | replace: '^', '^^' | replace: ',', '^,' | replace: '_', '^_' | replace: '%', '^%' | url_encode }}&theme=@{ui_theme}' target='_self' style='@{cell_link}'>Download</a> ;;
-  }
-}
-
-
-view: +batch_register {
-  # "List of participants": reloads the dashboard with Batch ID set, so the
-  # participant table under the batch list shows that batch.
-  dimension: participants_link_state {
-    label: "List of participants"
-    type: string
-    sql: ${TABLE}.batch_id ;;
-    html: <a href='/dashboards/karmayogi_kartavya_karyakram::state_dashboard?State={{ _filters['dim_state.state_name'] | url_encode }}&Batch+tab={{ _filters['batch_register.batch_type_label'] | url_encode }}&Batch+status={{ _filters['batch_register.status'] | url_encode }}&Batch+ID={{ value | replace: '^', '^^' | replace: ',', '^,' | replace: '_', '^_' | replace: '%', '^%' | url_encode }}&theme=@{ui_theme}' target='_self' style='@{cell_link}'>List of participants</a> ;;
-  }
-  dimension: participants_link_central {
-    label: "List of participants"
-    type: string
-    sql: ${TABLE}.batch_id ;;
-    html: <a href='/dashboards/karmayogi_kartavya_karyakram::cbc_central_dashboard?Zone={{ _filters['dim_state.zone'] | url_encode }}&State={{ _filters['dim_state.state_name'] | url_encode }}&Batch+tab={{ _filters['batch_register.batch_type_label'] | url_encode }}&Batch+status={{ _filters['batch_register.status'] | url_encode }}&Batch+ID={{ value | replace: '^', '^^' | replace: ',', '^,' | replace: '_', '^_' | replace: '%', '^%' | url_encode }}&theme=@{ui_theme}' target='_self' style='@{cell_link}'>List of participants</a> ;;
-  }
-}
-
-view: +state_batch_pipeline {
-  # Level 1 "View batches": sets the State (and tab) so Level 2 lists that State's batches.
-  dimension: view_batches_link {
-    label: "View batches"
-    type: string
-    sql: ${batch_type_label} ;;
-    html: <a href='/dashboards/karmayogi_kartavya_karyakram::cbc_central_dashboard?Zone={{ _filters['dim_state.zone'] | url_encode }}&State={{ dim_state.state_name._value | url_encode }}&Batch+tab={{ value | url_encode }}&Batch+status=Ongoing%2CFuture&theme=@{ui_theme}' target='_self' style='@{cell_link}'>View batches</a> ;;
-  }
-}
 
 
 view: +target_tracking {
