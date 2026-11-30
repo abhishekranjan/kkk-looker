@@ -1,20 +1,12 @@
-Tabbed dashboards - changes since your last deployment (two dashboards, open access)
+Mask participant mobile numbers and e-mails - changes since your last deployment (tabbed dashboards)
 
-Needs Looker 26.4 or later (native dashboard tabs). Each dashboard has 5 tabs (Looker's default maximum).
+REPLACE these 3 files (same paths in your project):
+  manifest.lkml                    new switch mask_contact_details = TRUE
+  views/people_roster.view.lkml    Mobile and Email fields masked (Download data lists, click-through lists)
+  views/dim_person.view.lkml       Mobile and Email fields masked (batch participant lists)
 
-Two separate links:
-  CBC Central Dashboard: /dashboards/karmayogi_kartavya_karyakram::cbc_central_dashboard
-     Tabs: Overview | Batches | Departments and Groups | Trend and targets | Download data
-  State Dashboard:       /dashboards/karmayogi_kartavya_karyakram::state_dashboard
-     Tabs: Overview | Departments and Groups | Activity trend | Batches | Download data
+Masked:  9876543210 -> XXXXXX3210      asha.rao@example.gov.in -> as****@example.gov.in
+Masking happens in the field SQL, so downloads and Explores get the masked values too.
+To show full values later: set mask_contact_details to "FALSE" in manifest.lkml.
 
-REPLACE these 7 files (same paths in your project):
-  karmayogi_kartavya_karyakram.model.lkml           batches explore joins participants; batch_pipeline joins batches (for click-to-list)
-  views/batch_register.view.lkml                    Ongoing / Future counts list their batches when clicked
-  views/fact_batch_participant.view.lkml            "List of participants" count lists the people of a batch when clicked
-  views/ui/page_ui.view.lkml                        header per dashboard (no cross-links); notes and legends instead of reload buttons
-  views/ui/cards.view.lkml                          reload link columns removed (counts are clickable instead)
-  dashboards/cbc_central_dashboard.dashboard.lookml 5 tabs
-  dashboards/state_dashboard.dashboard.lookml       5 tabs
-
-No other file changed and nothing to delete. After deploying: dashboard menu -> Clear cache and refresh.
+No other file changed. After deploying: dashboard menu -> Clear cache and refresh.

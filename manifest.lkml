@@ -42,6 +42,16 @@ constant: restrict_by_email {
 }
 
 
+# ---- Contact details --------------------------------------------------
+# TRUE : mobile and e-mail of participants are masked everywhere (tables,
+#        click-through lists, downloads, Explores): 9876543210 -> XXXXXX3210,
+#        asha.rao@example.gov.in -> as****@example.gov.in
+# FALSE: shown in full.
+constant: mask_contact_details {
+  value: "TRUE"
+}
+
+
 # ---- 2. Eligible State Lead Trainer (SLT) rule -----------------------
 # An SMT becomes an Eligible SLT after conducting slt_min_batches one-day
 # batches (Roadmap as amended by the corrigendum). "Conducted" = a one-day
