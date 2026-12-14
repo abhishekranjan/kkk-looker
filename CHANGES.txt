@@ -1,24 +1,47 @@
-Maps - changes since your last deployment (masking)
+Dashboard enhancements (December 2026) - changes since your last deployment
+
+Both dashboards now have 3 tabs: Overview, Batches (with SMTs / feedback) and Download data.
 
 REPLACE (same paths in your project):
-  maps/india_districts.topojson                     real district boundaries (726 districts) instead of the empty placeholder
-  maps/india_states.topojson                        same official boundaries + 2 invisible scale-anchor shapes
-  karmayogi_kartavya_karyakram.model.lkml           new explores india_map and district_map
-  views/people_roster.view.lkml                     district map count (zero kept, so every district is drawn)
-  views/ui/page_ui.view.lkml                        district map legend
-  dashboards/cbc_central_dashboard.dashboard.lookml India map and target map -> Static Map (Regions): clean India, no background map
-  dashboards/state_dashboard.dashboard.lookml       district map now draws every official district of the State
+  dashboards/state_dashboard.dashboard.lookml        3 tabs; All States/UTs block; Batch type filter (all types by
+                                                     default) + SMT name and NLT name filters; Batch type column in
+                                                     the participant list; SMT-wise table and summary
+  dashboards/cbc_central_dashboard.dashboard.lookml  3 tabs; Course feedback block (latest written reviews and
+                                                     recommendations) on the Batches and feedback tab
+  karmayogi_kartavya_karyakram.model.lkml            new explores all_states, smt_trainers, feedback; trainer joins
+                                                     (smt_trainer, nlt_trainer) in batches and batch_participants
+  views/people_roster.view.lkml                      Eligible SLT status (slt_progress) for the SMT table
+  views/ui/page_ui.view.lkml                         section bars and notes for the new blocks; batch note updated
+  dataset_design/upload_kkk_new_dataset.py           new optional table fact_course_feedback (empty table loaded if
+                                                     the CSV is missing); rating must be 1-5
+  dataset_design/kkk_dataset_v2.csv                  + fact_course_feedback (regenerated)
+  dataset_design/dataset_changes.csv                 + fact_course_feedback (regenerated)
+  dataset_design/bigquery_ddl.sql                    + CREATE TABLE fact_course_feedback (regenerated)
+  scripts/generator/gen_dataset.py                   describes fact_course_feedback
+  scripts/validate_lookml.py                         understands join aliases (join: x { from: y })
+  scripts/check_sql.py                               renders Liquid inside referenced fields
+  tests/harness.py, tests/mock_data.py, tests/run_all.py   mock feedback rows; new derived tables built
+  README.md                                          section 3 (tabs and new blocks), data contract, to confirm
+  CHANGES.txt                                        this file
 
 ADD (new files):
-  views/map_region.view.lkml                        States + scale anchors for the static India maps
-  views/district_region.view.lkml                   all district shapes with State and dim_district id (generated)
+  views/state_summary.view.lkml                      one row per State/UT: counts, ranks, All-India cards
+  views/batch_trainer.view.lkml                      one row per batch per trainer (SMT / NLT)
+  views/smt_activity.view.lkml                       one row per SMT: batches, officials trained, districts
+  views/course_feedback.view.lkml                    reviews and recommendations from officials who completed
+  tests/test_enhancements.py                         SQL tests for the four new views
 
-Nothing to delete. After deploying: dashboard menu -> Clear cache and refresh.
+Nothing to delete.
+
+Before deploying
+  1. Create the feedback table, otherwise the Course feedback table shows a "table not found" error:
+     run the fact_course_feedback block of dataset_design/bigquery_ddl.sql, or re-run the upload script
+     (it loads an empty table when fact_course_feedback.csv is missing).
+  2. Validate in the Looker IDE, deploy, then dashboard menu -> Clear cache and refresh.
 
 Notes
-- District boundaries: public repo udit-001/india-maps-data. Its State/UT outlines match the official
-  india_states.topojson (0.999 overlap, incl. Jammu and Kashmir and Ladakh). No licence is stated, so the technical team should
-  confirm the source or swap in the official file, then run scripts/build_maps.py (full project zip) to rebuild.
-- 145 of 211 dim_district rows have a district shape. Office names (Uttarakhand, Tripura departments, Punjab "Chd"),
-  MH-D001 "Srinagar" and districts created recently (AP 2022, Maihar, Mauganj, Saitual, Chumoukedima) still appear in the
-  district table but not on the map.
+- The All States/UTs block (State Dashboard) is intentionally visible to every user, even when
+  restrict_by_email is TRUE: it shows counts per State only, no names or contact details.
+- SMT = trainer of a One-Day batch; NLT = trainer of an SMT batch.
+- The SMT-wise table has no total row: an official trained by two co-trainers counts for both.
+- scripts/build_all.py must not be run: its page_ui / cards / dashboard generators predate the tabs.

@@ -69,7 +69,7 @@ Each dashboard has three tabs.
 | Tab | State Dashboard | CBC Central Dashboard |
 |---|---|---|
 | Overview | Header tiles of the State; **All States/UTs at a glance** (All-India SMTs and One-Day Participants, the State's share and rank, State-wise table of all 36 with the chosen State marked); District-wise; Department-wise; Group-wise; Activity trend | Header tiles; State-wise and Zone-wise; Department-wise; Group-wise; Activity trend; Target tracking |
-| Batches | **Batches and SMTs**: batch table (Batch type column; filters Batch type, Batch status, **SMT name**, **NLT name**), list of participants (with Batch type), **SMT-wise table** (batches completed / ongoing / scheduled, as lead / co-trainer, officials trained and enrolled, districts covered, Eligible SLT status) | **Batches and feedback**: Level 1 State summary, Level 2 batch list, list of participants, **Course feedback** (4 tiles, ratings chart, feedback by State/UT, latest written reviews and recommendations) |
+| Batches | **Batches and SMTs**: batch table (Batch type column; filters Batch type, Batch status, **SMT name**, **NLT name**), list of participants (with Batch type), **SMT-wise table** (batches completed / ongoing / scheduled, as lead / co-trainer, officials trained and enrolled, districts covered, Eligible SLT status) | **Batches and feedback**: Level 1 State summary, Level 2 batch list, list of participants, **Course feedback** (latest written reviews and recommendations) |
 | Download data | Unchanged | Unchanged |
 
 New views: `state_summary` (explore `all_states`), `batch_trainer` (joined as `smt_trainer` / `nlt_trainer` in `batches` and `batch_participants`), `smt_activity` (explore `smt_trainers`), `course_feedback` (explore `feedback`).
