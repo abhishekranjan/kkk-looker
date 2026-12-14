@@ -55,7 +55,9 @@ for f in files:
     for v in parsed.get(f, {}).get('views', []):
         if v['name'].startswith('+'): add_view(v, refinement=True)
 
+ALIASES = {}     # join alias (join: x { from: y }) -> view name
 def has_field(view, field):
+    view = ALIASES.get(view, view)
     return view in VIEWS and field in VIEWS[view]['fields']
 
 # ---------------------------------------------------------------- reference extraction
@@ -161,6 +163,9 @@ for e in model.get('explores', []):
     for j in e.get('joins', []):
         jv = j.get('from', j['name'])
         if jv not in VIEWS: err(f"explore {e['name']}: unknown join view {jv}")
+        if jv != j['name']:
+            if ALIASES.get(j['name'], jv) != jv: err(f"join alias {j['name']} points at two views")
+            ALIASES[j['name']] = jv
         views.add(j['name'])
         if j.get('type') == 'cross':
             if 'sql_on' in j: err(f"explore {e['name']}: cross join {j['name']} must not have sql_on")
@@ -212,7 +217,8 @@ for dn, d in DASH.items():
         for l in flt.get('listens_to_filters', []):
             if l not in fnames: err(f"{dn}: filter {flt['name']} listens to unknown filter {l}")
         a, b = flt['field'].split('.')
-        kind, fobj = VIEWS[a]['fields'][b]
+        if not has_field(a, b): continue
+        kind, fobj = VIEWS[ALIASES.get(a, a)]['fields'][b]
         if kind == 'parameter':
             allowed = [av['value'] for av in fobj.get('allowed_value', fobj.get('allowed_values', []))] if isinstance(fobj.get('allowed_value', fobj.get('allowed_values')), list) else []
             if not allowed:

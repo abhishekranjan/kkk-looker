@@ -16,15 +16,19 @@ for f in glob.glob(f'{ROOT}/views/*.view.lkml') + glob.glob(f'{ROOT}/views/ui/*.
 
 AGG = {'sum': 'SUM({})', 'count_distinct': 'COUNT(DISTINCT {})', 'max': 'MAX({})', 'min': 'MIN({})',
        'average': 'AVG({})', 'count': 'COUNT(*)'}
-def expand(vn, sql, depth=0):
-    """Replace ${...} refs with realistic SQL so the whole expression can be parsed."""
+def expand(vn, sql, depth=0, ctx=None):
+    """Replace ${...} refs with realistic SQL so the whole expression can be parsed.
+    Liquid inside a referenced field is rendered with the same context."""
     def rep(m):
         r = m.group(1)
         if r == 'TABLE': return vn
         if r.endswith('.SQL_TABLE_NAME'): return 'some_table'
         a, b = r.split('.') if '.' in r else (vn, r)
         kind, fld = FIELDS.get((a, b), ('dim', {'sql': f'{a}.{b}'}))
-        inner = expand(a, fld.get('sql', f'{a}.{b}'), depth + 1) if depth < 6 else f'{a}.{b}'
+        raw = fld.get('sql', f'{a}.{b}')
+        if ctx is not None and '{%' in raw:
+            raw = env.parse(prep(raw)).render(ctx)
+        inner = expand(a, raw, depth + 1, ctx) if depth < 6 else f'{a}.{b}'
         if kind == 'measure' and fld.get('type') in AGG:
             return '(' + AGG[fld['type']].format(inner) + ')'
         return '(' + inner + ')'
@@ -49,7 +53,7 @@ checked = bad = 0
 for (vn, name), (kind, fld) in sorted(FIELDS.items()):
     if 'sql' not in fld: continue
     for ctx in contexts(fld['sql']):
-        body = expand(vn, env.parse(prep(fld['sql'])).render(ctx))
+        body = expand(vn, env.parse(prep(fld['sql'])).render(ctx), ctx=ctx)
         typ = fld.get('type', 'string')
         if kind == 'measure' and typ in AGG:
             q = f"SELECT {AGG[typ].format(body)} FROM t AS {vn}"
