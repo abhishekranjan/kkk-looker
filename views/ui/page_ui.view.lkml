@@ -403,28 +403,13 @@ view: page_ui {
     html: <table style='@{qbar_table}'><tr><td style='@{qbar_td}'>Course feedback: reviews and recommendations</td><td style='@{qbar_stamp}'>Data as on {{ value | default: 'not available' }}</td></tr></table> ;;
   }
 
-  measure: strip_feedback {
-    type: max
-    sql: ${TABLE}.one ;;
-    html: <table style='@{strip_table}'><tr><td style='@{strip_title}'>Feedback from officials who completed a course<span style='@{strip_note}'>From iGOT course ratings and reviews (table fact_course_feedback). Only officials who completed the course are counted: attendance marked present in the batch, or an SMT or One-Day Participant. Follows the Zone and State filters; the State/UT is that of the batch reviewed.</span></td></tr></table> ;;
-  }
 
-  measure: strip_rating_chart {
-    type: max
-    sql: ${TABLE}.one ;;
-    html: <table style='@{strip_table}'><tr><td style='@{strip_title}'>Ratings received<span style='@{strip_note}'>Number of reviews by star rating.</span></td></tr></table> ;;
-  }
 
-  measure: strip_feedback_states {
-    type: max
-    sql: ${TABLE}.one ;;
-    html: <table style='@{strip_table}'><tr><td style='@{strip_title}'>Feedback by State/UT<span style='@{strip_note}'>Click a number to read the reviews behind it.</span></td></tr></table> ;;
-  }
 
   measure: strip_feedback_reviews {
     type: max
     sql: ${TABLE}.one ;;
-    html: <table style='@{strip_table}'><tr><td style='@{strip_title}'>Latest written reviews and recommendations<span style='@{strip_note}'>Newest first. Download the full list from the &#8942; menu of this table (Excel or CSV, All results).</span></td></tr></table> ;;
+    html: <table style='@{strip_table}'><tr><td style='@{strip_title}'>Latest written reviews and recommendations<span style='@{strip_note}'>From officials who completed the course (attendance marked present in the batch, or an SMT or One-Day Participant); source: iGOT course ratings and reviews (table fact_course_feedback). Newest first. Follows the Zone and State filters; the State/UT is that of the batch reviewed. Download the full list from the &#8942; menu of this table (Excel or CSV, All results).</span></td></tr></table> ;;
   }
 
   # ==================================================================
