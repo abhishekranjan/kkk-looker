@@ -9,11 +9,7 @@
   - name: overview
     label: Overview
   - name: batches
-    label: Batches
-  - name: departments_groups
-    label: Departments and Groups
-  - name: trend_targets
-    label: Trend and targets
+    label: Batches and feedback
   - name: downloads
     label: Download data
   filters:
@@ -518,6 +514,891 @@
     width: 24
     height: 4
     tab_name: overview
+  - name: bar_department
+    title: bar_department
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.qbar_department
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 26
+    col: 0
+    width: 24
+    height: 1
+    tab_name: overview
+  - name: strip_department_table
+    title: strip_department_table
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.strip_dept_table_central
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 27
+    col: 0
+    width: 12
+    height: 1
+    tab_name: overview
+  - name: strip_department_chart
+    title: strip_department_chart
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.strip_dept_chart
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 27
+    col: 12
+    width: 12
+    height: 1
+    tab_name: overview
+  - name: department_table
+    title: Department-wise table
+    model: karmayogi_kartavya_karyakram
+    explore: participants
+    type: looker_grid
+    fields:
+    - people_roster.department_label
+    - people_roster.smt_count
+    - people_roster.slt_count
+    - people_roster.one_day_count
+    - people_roster.states_count
+    sorts:
+    - people_roster.one_day_count desc
+    limit: 500
+    total: true
+    dynamic_fields:
+    - table_calculation: smt_share
+      label: SMT share
+      expression: ${people_roster.smt_count} / ${people_roster.smt_count:total}
+      value_format_name: percent_1
+      _kind_hint: measure
+      _type_hint: number
+    - table_calculation: slt_share
+      label: Eligible SLT share
+      expression: ${people_roster.slt_count} / ${people_roster.slt_count:total}
+      value_format_name: percent_1
+      _kind_hint: measure
+      _type_hint: number
+    - table_calculation: one_day_share
+      label: One-Day share
+      expression: ${people_roster.one_day_count} / ${people_roster.one_day_count:total}
+      value_format_name: percent_1
+      _kind_hint: measure
+      _type_hint: number
+    show_view_names: false
+    show_row_numbers: false
+    transpose: false
+    truncate_text: true
+    hide_totals: false
+    hide_row_totals: false
+    size_to_fit: true
+    table_theme: white
+    limit_displayed_rows: false
+    enable_conditional_formatting: false
+    header_text_alignment: center
+    header_font_size: '13'
+    rows_font_size: '12'
+    header_font_color: '#0B3A75'
+    header_background_color: '#E3F2FD'
+    show_totals: true
+    show_row_totals: false
+    column_order:
+    - people_roster.department_label
+    - people_roster.smt_count
+    - smt_share
+    - people_roster.slt_count
+    - slt_share
+    - people_roster.one_day_count
+    - one_day_share
+    - people_roster.states_count
+    title_hidden: true
+    listen: *id001
+    row: 28
+    col: 0
+    width: 12
+    height: 8
+    tab_name: overview
+  - name: department_chart
+    title: Top 10 departments
+    model: karmayogi_kartavya_karyakram
+    explore: participants
+    type: looker_bar
+    fields:
+    - department_rank.department_bucket
+    - people_roster.smt_by_department
+    - people_roster.slt_by_department
+    - people_roster.one_day_by_department
+    sorts:
+    - department_rank.department_bucket
+    limit: 500
+    x_axis_gridlines: false
+    y_axis_gridlines: false
+    show_view_names: false
+    show_y_axis_labels: true
+    show_y_axis_ticks: true
+    show_x_axis_label: false
+    show_x_axis_ticks: true
+    y_axis_scale_mode: linear
+    x_axis_reversed: false
+    y_axis_reversed: false
+    plot_size_by_field: false
+    trellis: ''
+    stacking: ''
+    limit_displayed_rows: false
+    legend_position: center
+    show_legend: true
+    label_density: 25
+    x_axis_scale: auto
+    y_axis_combined: true
+    ordering: none
+    show_null_labels: false
+    show_totals_labels: false
+    show_silhouette: false
+    totals_color: '#808080'
+    font_size: '12'
+    series_colors:
+      people_roster.smt_by_department: '#0B3A75'
+      people_roster.slt_by_department: '#F0961E'
+      people_roster.one_day_by_department: '#00897B'
+    show_value_labels: true
+    column_spacing_ratio: 0.3
+    title_hidden: true
+    listen:
+      Zone: department_rank.scope_zone
+      State: department_rank.scope_state
+    row: 28
+    col: 12
+    width: 12
+    height: 8
+    tab_name: overview
+  - name: bar_group
+    title: bar_group
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.qbar_group
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 36
+    col: 0
+    width: 24
+    height: 1
+    tab_name: overview
+  - name: strip_group_table
+    title: strip_group_table
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.strip_group_table
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 37
+    col: 0
+    width: 12
+    height: 1
+    tab_name: overview
+  - name: strip_group_chart
+    title: strip_group_chart
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.strip_group_chart
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 37
+    col: 12
+    width: 12
+    height: 1
+    tab_name: overview
+  - name: group_table
+    title: Group-wise table
+    model: karmayogi_kartavya_karyakram
+    explore: groups
+    type: looker_grid
+    fields:
+    - dim_group.group_name
+    - people_roster.smt_count
+    - people_roster.slt_count
+    - people_roster.one_day_count
+    sorts:
+    - dim_group.group_name
+    limit: 500
+    total: true
+    show_view_names: false
+    show_row_numbers: false
+    transpose: false
+    truncate_text: true
+    hide_totals: false
+    hide_row_totals: false
+    size_to_fit: true
+    table_theme: white
+    limit_displayed_rows: false
+    enable_conditional_formatting: false
+    header_text_alignment: center
+    header_font_size: '13'
+    rows_font_size: '12'
+    header_font_color: '#0B3A75'
+    header_background_color: '#E3F2FD'
+    show_totals: true
+    show_row_totals: false
+    title_hidden: true
+    listen: *id001
+    row: 38
+    col: 0
+    width: 12
+    height: 6
+    tab_name: overview
+  - name: group_chart
+    title: Group-wise chart
+    model: karmayogi_kartavya_karyakram
+    explore: groups
+    type: looker_column
+    fields:
+    - dim_group.group_name
+    - people_roster.smt_count
+    - people_roster.slt_count
+    - people_roster.one_day_count
+    sorts:
+    - dim_group.group_name
+    limit: 500
+    x_axis_gridlines: false
+    y_axis_gridlines: false
+    show_view_names: false
+    show_y_axis_labels: true
+    show_y_axis_ticks: true
+    show_x_axis_label: false
+    show_x_axis_ticks: true
+    y_axis_scale_mode: linear
+    x_axis_reversed: false
+    y_axis_reversed: false
+    plot_size_by_field: false
+    trellis: ''
+    stacking: ''
+    limit_displayed_rows: false
+    legend_position: center
+    show_legend: true
+    label_density: 25
+    x_axis_scale: auto
+    y_axis_combined: true
+    ordering: none
+    show_null_labels: false
+    show_totals_labels: false
+    show_silhouette: false
+    totals_color: '#808080'
+    font_size: '12'
+    series_colors:
+      people_roster.smt_count: '#0B3A75'
+      people_roster.slt_count: '#F0961E'
+      people_roster.one_day_count: '#00897B'
+    series_labels:
+      people_roster.smt_count: SMTs
+      people_roster.slt_count: Eligible SLTs
+      people_roster.one_day_count: One-Day Participants
+    show_value_labels: true
+    column_spacing_ratio: 0.3
+    title_hidden: true
+    listen: *id001
+    row: 38
+    col: 12
+    width: 12
+    height: 6
+    tab_name: overview
+  - name: bar_trend
+    title: bar_trend
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.qbar_trend
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 44
+    col: 0
+    width: 24
+    height: 1
+    tab_name: overview
+  - name: strip_trend
+    title: strip_trend
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.strip_trend_central
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 45
+    col: 0
+    width: 24
+    height: 1
+    tab_name: overview
+  - name: trend_chart
+    title: Month-wise activity
+    model: karmayogi_kartavya_karyakram
+    explore: activity_trend
+    type: looker_line
+    fields: &id002
+    - monthly_activity.month_month
+    - monthly_activity.smt_trend
+    - monthly_activity.one_day_trend
+    sorts:
+    - monthly_activity.month_month
+    limit: 500
+    x_axis_gridlines: false
+    y_axis_gridlines: true
+    show_view_names: false
+    show_y_axis_labels: true
+    show_y_axis_ticks: true
+    show_x_axis_label: false
+    show_x_axis_ticks: true
+    y_axis_scale_mode: linear
+    x_axis_reversed: false
+    y_axis_reversed: false
+    plot_size_by_field: false
+    trellis: ''
+    stacking: ''
+    limit_displayed_rows: false
+    legend_position: center
+    show_legend: true
+    label_density: 25
+    x_axis_scale: ordinal
+    y_axis_combined: true
+    ordering: none
+    show_null_labels: false
+    show_totals_labels: false
+    show_silhouette: false
+    totals_color: '#808080'
+    font_size: '12'
+    series_colors:
+      monthly_activity.smt_trend: '#0B3A75'
+      monthly_activity.one_day_trend: '#00897B'
+    point_style: circle
+    show_value_labels: false
+    interpolation: linear
+    show_null_points: true
+    title_hidden: true
+    listen: &id003
+      Zone: dim_state.zone
+      State: dim_state.state_name
+      Trend view: monthly_activity.trend_mode
+    row: 46
+    col: 0
+    width: 24
+    height: 7
+    tab_name: overview
+  - name: strip_trend_table
+    title: strip_trend_table
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.strip_trend_table
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 53
+    col: 0
+    width: 10
+    height: 1
+    tab_name: overview
+  - name: strip_state_lines
+    title: strip_state_lines
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.strip_state_lines
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 53
+    col: 10
+    width: 14
+    height: 1
+    tab_name: overview
+  - name: trend_table
+    title: Month-wise table
+    model: karmayogi_kartavya_karyakram
+    explore: activity_trend
+    type: looker_grid
+    fields: *id002
+    sorts:
+    - monthly_activity.month_month
+    limit: 500
+    show_view_names: false
+    show_row_numbers: false
+    transpose: false
+    truncate_text: true
+    hide_totals: false
+    hide_row_totals: false
+    size_to_fit: true
+    table_theme: white
+    limit_displayed_rows: false
+    enable_conditional_formatting: false
+    header_text_alignment: center
+    header_font_size: '13'
+    rows_font_size: '12'
+    header_font_color: '#0B3A75'
+    header_background_color: '#E3F2FD'
+    show_totals: false
+    show_row_totals: false
+    series_labels:
+      monthly_activity.month_month: Month
+    title_hidden: true
+    listen: *id003
+    row: 54
+    col: 0
+    width: 10
+    height: 7
+    tab_name: overview
+  - name: state_lines_chart
+    title: One line per State/UT
+    model: karmayogi_kartavya_karyakram
+    explore: activity_trend
+    type: looker_line
+    fields:
+    - monthly_activity.month_month
+    - dim_state.state_name
+    - monthly_activity.state_line_value
+    pivots:
+    - dim_state.state_name
+    sorts:
+    - monthly_activity.month_month
+    - dim_state.state_name
+    limit: 500
+    x_axis_gridlines: false
+    y_axis_gridlines: true
+    show_view_names: false
+    show_y_axis_labels: true
+    show_y_axis_ticks: true
+    show_x_axis_label: false
+    show_x_axis_ticks: true
+    y_axis_scale_mode: linear
+    x_axis_reversed: false
+    y_axis_reversed: false
+    plot_size_by_field: false
+    trellis: ''
+    stacking: ''
+    limit_displayed_rows: false
+    legend_position: right
+    show_legend: true
+    label_density: 25
+    x_axis_scale: ordinal
+    y_axis_combined: true
+    ordering: none
+    show_null_labels: false
+    show_totals_labels: false
+    show_silhouette: false
+    totals_color: '#808080'
+    font_size: '12'
+    point_style: circle
+    show_value_labels: false
+    interpolation: linear
+    show_null_points: true
+    title_hidden: true
+    listen:
+      Zone: dim_state.zone
+      State: dim_state.state_name
+      Trend view: monthly_activity.trend_mode
+      State lines show: monthly_activity.trend_metric
+    row: 54
+    col: 10
+    width: 14
+    height: 7
+    tab_name: overview
+  - name: bar_target
+    title: bar_target
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.qbar_target
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 61
+    col: 0
+    width: 24
+    height: 1
+    tab_name: overview
+  - name: strip_target
+    title: strip_target
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.strip_target
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 62
+    col: 0
+    width: 24
+    height: 2
+    tab_name: overview
+  - name: tile_target
+    title: tile_target
+    model: karmayogi_kartavya_karyakram
+    explore: targets
+    type: single_value
+    fields:
+    - target_tracking.target_card
+    - target_tracking.selected_month
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    listen: &id004
+      Zone: dim_state.zone
+      State: dim_state.state_name
+      Target month: target_tracking.target_month
+    row: 64
+    col: 0
+    width: 6
+    height: 3
+    tab_name: overview
+  - name: tile_actual
+    title: tile_actual
+    model: karmayogi_kartavya_karyakram
+    explore: targets
+    type: single_value
+    fields:
+    - target_tracking.actual_card
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    listen: *id004
+    row: 64
+    col: 6
+    width: 6
+    height: 3
+    tab_name: overview
+  - name: tile_achievement
+    title: tile_achievement
+    model: karmayogi_kartavya_karyakram
+    explore: targets
+    type: single_value
+    fields:
+    - target_tracking.achievement_card
+    - target_tracking.gap_total
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    listen: *id004
+    row: 64
+    col: 12
+    width: 6
+    height: 3
+    tab_name: overview
+  - name: tile_target_status
+    title: tile_target_status
+    model: karmayogi_kartavya_karyakram
+    explore: targets
+    type: single_value
+    fields:
+    - target_tracking.status_counts_card
+    - target_tracking.states_not_achieved
+    - target_tracking.states_in_progress
+    - target_tracking.states_upcoming
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    listen: *id004
+    row: 64
+    col: 18
+    width: 6
+    height: 3
+    tab_name: overview
+  - name: strip_target_map
+    title: strip_target_map
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.strip_target_map
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 67
+    col: 0
+    width: 11
+    height: 1
+    tab_name: overview
+  - name: strip_target_table
+    title: strip_target_table
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.strip_target_table
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 67
+    col: 11
+    width: 13
+    height: 1
+    tab_name: overview
+  - name: target_map
+    title: Target status by State/UT
+    model: karmayogi_kartavya_karyakram
+    explore: india_map
+    type: looker_geo_choropleth
+    fields:
+    - map_region.region
+    - map_region.target_colour
+    limit: 5000
+    map: auto
+    map_projection: mercator
+    show_view_names: false
+    quantize_colors: true
+    colors:
+    - '#E53935'
+    - '#FDD835'
+    - '#43A047'
+    empty_color: '#E0E0E0'
+    outer_border_color: '#FFFFFF'
+    inner_border_color: '#FFFFFF'
+    outer_border_width: 0
+    inner_border_width: 0.8
+    title_hidden: true
+    listen:
+      Zone: map_region.zone_scope
+      State: map_region.state_scope
+      Target month: target_tracking.target_month
+    row: 68
+    col: 0
+    width: 11
+    height: 9
+    tab_name: overview
+  - name: target_table
+    title: State-wise target table
+    model: karmayogi_kartavya_karyakram
+    explore: targets
+    type: looker_grid
+    fields:
+    - dim_state.state_name
+    - dim_state.zone
+    - dim_state.annexure_label
+    - target_tracking.target_status
+    - target_tracking.target_total
+    - target_tracking.actual_total
+    - target_tracking.gap_total
+    sorts:
+    - target_tracking.target_status
+    - dim_state.state_name
+    limit: 500
+    total: true
+    show_view_names: false
+    show_row_numbers: false
+    transpose: false
+    truncate_text: true
+    hide_totals: false
+    hide_row_totals: false
+    size_to_fit: true
+    table_theme: white
+    limit_displayed_rows: false
+    enable_conditional_formatting: false
+    header_text_alignment: center
+    header_font_size: '13'
+    rows_font_size: '12'
+    header_font_color: '#0B3A75'
+    header_background_color: '#E3F2FD'
+    show_totals: true
+    show_row_totals: false
+    title_hidden: true
+    listen: *id004
+    row: 68
+    col: 11
+    width: 13
+    height: 9
+    tab_name: overview
+  - name: strip_zone_view
+    title: strip_zone_view
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.strip_zone_view
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 77
+    col: 0
+    width: 12
+    height: 1
+    tab_name: overview
+  - name: strip_destination
+    title: strip_destination
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.strip_destination
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 77
+    col: 12
+    width: 12
+    height: 1
+    tab_name: overview
+  - name: zone_view
+    title: Zone view
+    model: karmayogi_kartavya_karyakram
+    explore: targets
+    type: looker_grid
+    fields:
+    - dim_state.zone
+    - target_tracking.states_achieved
+    - target_tracking.states_not_achieved
+    - target_tracking.states_in_progress
+    - target_tracking.states_upcoming
+    sorts:
+    - dim_state.zone
+    limit: 500
+    total: true
+    show_view_names: false
+    show_row_numbers: false
+    transpose: false
+    truncate_text: true
+    hide_totals: false
+    hide_row_totals: false
+    size_to_fit: true
+    table_theme: white
+    limit_displayed_rows: false
+    enable_conditional_formatting: false
+    header_text_alignment: center
+    header_font_size: '13'
+    rows_font_size: '12'
+    header_font_color: '#0B3A75'
+    header_background_color: '#E3F2FD'
+    show_totals: true
+    show_row_totals: false
+    title_hidden: true
+    listen: *id004
+    row: 78
+    col: 0
+    width: 12
+    height: 4
+    tab_name: overview
+  - name: tile_destination
+    title: tile_destination
+    model: karmayogi_kartavya_karyakram
+    explore: targets
+    type: single_value
+    fields:
+    - target_tracking.destination_card
+    - target_tracking.slt_required_total
+    - target_tracking.frontline_total
+    - target_tracking.target_changed_on
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    listen: *id004
+    row: 78
+    col: 12
+    width: 12
+    height: 4
+    tab_name: overview
   - name: footer_overview
     title: footer_overview
     model: karmayogi_kartavya_karyakram
@@ -532,7 +1413,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 26
+    row: 82
     col: 0
     width: 24
     height: 1
@@ -599,7 +1480,7 @@
     model: karmayogi_kartavya_karyakram
     explore: batch_pipeline
     type: looker_grid
-    fields: &id002
+    fields: &id005
     - dim_state.state_name
     - dim_state.zone
     - batch_register.ongoing_batches
@@ -633,7 +1514,7 @@
     header_background_color: '#E3F2FD'
     show_totals: true
     show_row_totals: false
-    column_order: *id002
+    column_order: *id005
     title_hidden: true
     listen:
       Zone: dim_state.zone
@@ -792,13 +1673,13 @@
     width: 24
     height: 8
     tab_name: batches
-  - name: footer_batches
-    title: footer_batches
+  - name: bar_feedback
+    title: bar_feedback
     model: karmayogi_kartavya_karyakram
     explore: page_ui
     type: single_value
     fields:
-    - page_ui.footer
+    - page_ui.qbar_feedback
     title_hidden: true
     show_single_value_title: false
     show_comparison: false
@@ -811,13 +1692,13 @@
     width: 24
     height: 1
     tab_name: batches
-  - name: header_departments_groups
-    title: header_departments_groups
+  - name: strip_feedback
+    title: strip_feedback
     model: karmayogi_kartavya_karyakram
     explore: page_ui
     type: single_value
     fields:
-    - page_ui.header_cbc_central_dashboard
+    - page_ui.strip_feedback
     title_hidden: true
     show_single_value_title: false
     show_comparison: false
@@ -825,37 +1706,19 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 0
-    col: 0
-    width: 24
-    height: 2
-    tab_name: departments_groups
-  - name: bar_department
-    title: bar_department
-    model: karmayogi_kartavya_karyakram
-    explore: page_ui
-    type: single_value
-    fields:
-    - page_ui.qbar_department
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    row: 2
+    row: 33
     col: 0
     width: 24
     height: 1
-    tab_name: departments_groups
-  - name: strip_department_table
-    title: strip_department_table
+    tab_name: batches
+  - name: tile_feedback
+    title: tile_feedback
     model: karmayogi_kartavya_karyakram
-    explore: page_ui
+    explore: feedback
     type: single_value
     fields:
-    - page_ui.strip_dept_table_central
+    - course_feedback.feedback_card
+    - course_feedback.reviewer_count
     title_hidden: true
     show_single_value_title: false
     show_comparison: false
@@ -863,477 +1726,258 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 3
-    col: 0
-    width: 12
-    height: 1
-    tab_name: departments_groups
-  - name: strip_department_chart
-    title: strip_department_chart
-    model: karmayogi_kartavya_karyakram
-    explore: page_ui
-    type: single_value
-    fields:
-    - page_ui.strip_dept_chart
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    row: 3
-    col: 12
-    width: 12
-    height: 1
-    tab_name: departments_groups
-  - name: department_table
-    title: Department-wise table
-    model: karmayogi_kartavya_karyakram
-    explore: participants
-    type: looker_grid
-    fields:
-    - people_roster.department_label
-    - people_roster.smt_count
-    - people_roster.slt_count
-    - people_roster.one_day_count
-    - people_roster.states_count
-    sorts:
-    - people_roster.one_day_count desc
-    limit: 500
-    total: true
-    dynamic_fields:
-    - table_calculation: smt_share
-      label: SMT share
-      expression: ${people_roster.smt_count} / ${people_roster.smt_count:total}
-      value_format_name: percent_1
-      _kind_hint: measure
-      _type_hint: number
-    - table_calculation: slt_share
-      label: Eligible SLT share
-      expression: ${people_roster.slt_count} / ${people_roster.slt_count:total}
-      value_format_name: percent_1
-      _kind_hint: measure
-      _type_hint: number
-    - table_calculation: one_day_share
-      label: One-Day share
-      expression: ${people_roster.one_day_count} / ${people_roster.one_day_count:total}
-      value_format_name: percent_1
-      _kind_hint: measure
-      _type_hint: number
-    show_view_names: false
-    show_row_numbers: false
-    transpose: false
-    truncate_text: true
-    hide_totals: false
-    hide_row_totals: false
-    size_to_fit: true
-    table_theme: white
-    limit_displayed_rows: false
-    enable_conditional_formatting: false
-    header_text_alignment: center
-    header_font_size: '13'
-    rows_font_size: '12'
-    header_font_color: '#0B3A75'
-    header_background_color: '#E3F2FD'
-    show_totals: true
-    show_row_totals: false
-    column_order:
-    - people_roster.department_label
-    - people_roster.smt_count
-    - smt_share
-    - people_roster.slt_count
-    - slt_share
-    - people_roster.one_day_count
-    - one_day_share
-    - people_roster.states_count
-    title_hidden: true
-    listen: *id001
-    row: 4
-    col: 0
-    width: 12
-    height: 8
-    tab_name: departments_groups
-  - name: department_chart
-    title: Top 10 departments
-    model: karmayogi_kartavya_karyakram
-    explore: participants
-    type: looker_bar
-    fields:
-    - department_rank.department_bucket
-    - people_roster.smt_by_department
-    - people_roster.slt_by_department
-    - people_roster.one_day_by_department
-    sorts:
-    - department_rank.department_bucket
-    limit: 500
-    x_axis_gridlines: false
-    y_axis_gridlines: false
-    show_view_names: false
-    show_y_axis_labels: true
-    show_y_axis_ticks: true
-    show_x_axis_label: false
-    show_x_axis_ticks: true
-    y_axis_scale_mode: linear
-    x_axis_reversed: false
-    y_axis_reversed: false
-    plot_size_by_field: false
-    trellis: ''
-    stacking: ''
-    limit_displayed_rows: false
-    legend_position: center
-    show_legend: true
-    label_density: 25
-    x_axis_scale: auto
-    y_axis_combined: true
-    ordering: none
-    show_null_labels: false
-    show_totals_labels: false
-    show_silhouette: false
-    totals_color: '#808080'
-    font_size: '12'
-    series_colors:
-      people_roster.smt_by_department: '#0B3A75'
-      people_roster.slt_by_department: '#F0961E'
-      people_roster.one_day_by_department: '#00897B'
-    show_value_labels: true
-    column_spacing_ratio: 0.3
-    title_hidden: true
-    listen:
-      Zone: department_rank.scope_zone
-      State: department_rank.scope_state
-    row: 4
-    col: 12
-    width: 12
-    height: 8
-    tab_name: departments_groups
-  - name: bar_group
-    title: bar_group
-    model: karmayogi_kartavya_karyakram
-    explore: page_ui
-    type: single_value
-    fields:
-    - page_ui.qbar_group
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    row: 12
-    col: 0
-    width: 24
-    height: 1
-    tab_name: departments_groups
-  - name: strip_group_table
-    title: strip_group_table
-    model: karmayogi_kartavya_karyakram
-    explore: page_ui
-    type: single_value
-    fields:
-    - page_ui.strip_group_table
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    row: 13
-    col: 0
-    width: 12
-    height: 1
-    tab_name: departments_groups
-  - name: strip_group_chart
-    title: strip_group_chart
-    model: karmayogi_kartavya_karyakram
-    explore: page_ui
-    type: single_value
-    fields:
-    - page_ui.strip_group_chart
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    row: 13
-    col: 12
-    width: 12
-    height: 1
-    tab_name: departments_groups
-  - name: group_table
-    title: Group-wise table
-    model: karmayogi_kartavya_karyakram
-    explore: groups
-    type: looker_grid
-    fields:
-    - dim_group.group_name
-    - people_roster.smt_count
-    - people_roster.slt_count
-    - people_roster.one_day_count
-    sorts:
-    - dim_group.group_name
-    limit: 500
-    total: true
-    show_view_names: false
-    show_row_numbers: false
-    transpose: false
-    truncate_text: true
-    hide_totals: false
-    hide_row_totals: false
-    size_to_fit: true
-    table_theme: white
-    limit_displayed_rows: false
-    enable_conditional_formatting: false
-    header_text_alignment: center
-    header_font_size: '13'
-    rows_font_size: '12'
-    header_font_color: '#0B3A75'
-    header_background_color: '#E3F2FD'
-    show_totals: true
-    show_row_totals: false
-    title_hidden: true
-    listen: *id001
-    row: 14
-    col: 0
-    width: 12
-    height: 6
-    tab_name: departments_groups
-  - name: group_chart
-    title: Group-wise chart
-    model: karmayogi_kartavya_karyakram
-    explore: groups
-    type: looker_column
-    fields:
-    - dim_group.group_name
-    - people_roster.smt_count
-    - people_roster.slt_count
-    - people_roster.one_day_count
-    sorts:
-    - dim_group.group_name
-    limit: 500
-    x_axis_gridlines: false
-    y_axis_gridlines: false
-    show_view_names: false
-    show_y_axis_labels: true
-    show_y_axis_ticks: true
-    show_x_axis_label: false
-    show_x_axis_ticks: true
-    y_axis_scale_mode: linear
-    x_axis_reversed: false
-    y_axis_reversed: false
-    plot_size_by_field: false
-    trellis: ''
-    stacking: ''
-    limit_displayed_rows: false
-    legend_position: center
-    show_legend: true
-    label_density: 25
-    x_axis_scale: auto
-    y_axis_combined: true
-    ordering: none
-    show_null_labels: false
-    show_totals_labels: false
-    show_silhouette: false
-    totals_color: '#808080'
-    font_size: '12'
-    series_colors:
-      people_roster.smt_count: '#0B3A75'
-      people_roster.slt_count: '#F0961E'
-      people_roster.one_day_count: '#00897B'
-    series_labels:
-      people_roster.smt_count: SMTs
-      people_roster.slt_count: Eligible SLTs
-      people_roster.one_day_count: One-Day Participants
-    show_value_labels: true
-    column_spacing_ratio: 0.3
-    title_hidden: true
-    listen: *id001
-    row: 14
-    col: 12
-    width: 12
-    height: 6
-    tab_name: departments_groups
-  - name: footer_departments_groups
-    title: footer_departments_groups
-    model: karmayogi_kartavya_karyakram
-    explore: page_ui
-    type: single_value
-    fields:
-    - page_ui.footer
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    row: 20
-    col: 0
-    width: 24
-    height: 1
-    tab_name: departments_groups
-  - name: header_trend_targets
-    title: header_trend_targets
-    model: karmayogi_kartavya_karyakram
-    explore: page_ui
-    type: single_value
-    fields:
-    - page_ui.header_cbc_central_dashboard
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    row: 0
-    col: 0
-    width: 24
-    height: 2
-    tab_name: trend_targets
-  - name: bar_trend
-    title: bar_trend
-    model: karmayogi_kartavya_karyakram
-    explore: page_ui
-    type: single_value
-    fields:
-    - page_ui.qbar_trend
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    row: 2
-    col: 0
-    width: 24
-    height: 1
-    tab_name: trend_targets
-  - name: strip_trend
-    title: strip_trend
-    model: karmayogi_kartavya_karyakram
-    explore: page_ui
-    type: single_value
-    fields:
-    - page_ui.strip_trend_central
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    row: 3
-    col: 0
-    width: 24
-    height: 1
-    tab_name: trend_targets
-  - name: trend_chart
-    title: Month-wise activity
-    model: karmayogi_kartavya_karyakram
-    explore: activity_trend
-    type: looker_line
-    fields: &id003
-    - monthly_activity.month_month
-    - monthly_activity.smt_trend
-    - monthly_activity.one_day_trend
-    sorts:
-    - monthly_activity.month_month
-    limit: 500
-    x_axis_gridlines: false
-    y_axis_gridlines: true
-    show_view_names: false
-    show_y_axis_labels: true
-    show_y_axis_ticks: true
-    show_x_axis_label: false
-    show_x_axis_ticks: true
-    y_axis_scale_mode: linear
-    x_axis_reversed: false
-    y_axis_reversed: false
-    plot_size_by_field: false
-    trellis: ''
-    stacking: ''
-    limit_displayed_rows: false
-    legend_position: center
-    show_legend: true
-    label_density: 25
-    x_axis_scale: ordinal
-    y_axis_combined: true
-    ordering: none
-    show_null_labels: false
-    show_totals_labels: false
-    show_silhouette: false
-    totals_color: '#808080'
-    font_size: '12'
-    series_colors:
-      monthly_activity.smt_trend: '#0B3A75'
-      monthly_activity.one_day_trend: '#00897B'
-    point_style: circle
-    show_value_labels: false
-    interpolation: linear
-    show_null_points: true
-    title_hidden: true
-    listen: &id004
+    listen: &id006
       Zone: dim_state.zone
       State: dim_state.state_name
-      Trend view: monthly_activity.trend_mode
-    row: 4
+    row: 34
+    col: 0
+    width: 6
+    height: 3
+    tab_name: batches
+    filters: &id007
+      course_feedback.has_completed: 'Yes'
+  - name: tile_rating
+    title: tile_rating
+    model: karmayogi_kartavya_karyakram
+    explore: feedback
+    type: single_value
+    fields:
+    - course_feedback.rating_card
+    - course_feedback.rated_count
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    listen: *id006
+    row: 34
+    col: 6
+    width: 6
+    height: 3
+    tab_name: batches
+    filters: *id007
+  - name: tile_recommend
+    title: tile_recommend
+    model: karmayogi_kartavya_karyakram
+    explore: feedback
+    type: single_value
+    fields:
+    - course_feedback.recommend_card
+    - course_feedback.recommend_answered
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    listen: *id006
+    row: 34
+    col: 12
+    width: 6
+    height: 3
+    tab_name: batches
+    filters: *id007
+  - name: tile_high_rating
+    title: tile_high_rating
+    model: karmayogi_kartavya_karyakram
+    explore: feedback
+    type: single_value
+    fields:
+    - course_feedback.high_rating_card
+    - course_feedback.written_count
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    listen: *id006
+    row: 34
+    col: 18
+    width: 6
+    height: 3
+    tab_name: batches
+    filters: *id007
+  - name: strip_rating_chart
+    title: strip_rating_chart
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.strip_rating_chart
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 37
+    col: 0
+    width: 9
+    height: 1
+    tab_name: batches
+  - name: strip_feedback_states
+    title: strip_feedback_states
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.strip_feedback_states
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 37
+    col: 9
+    width: 15
+    height: 1
+    tab_name: batches
+  - name: rating_chart
+    title: Ratings received
+    model: karmayogi_kartavya_karyakram
+    explore: feedback
+    type: looker_bar
+    fields:
+    - course_feedback.rating_label
+    - course_feedback.feedback_count
+    filters:
+      course_feedback.has_completed: 'Yes'
+      course_feedback.rating: NOT NULL
+    sorts:
+    - course_feedback.rating_label desc
+    limit: 500
+    x_axis_gridlines: false
+    y_axis_gridlines: false
+    show_view_names: false
+    show_y_axis_labels: true
+    show_y_axis_ticks: true
+    show_x_axis_label: false
+    show_x_axis_ticks: true
+    y_axis_scale_mode: linear
+    x_axis_reversed: false
+    y_axis_reversed: false
+    plot_size_by_field: false
+    trellis: ''
+    stacking: ''
+    limit_displayed_rows: false
+    legend_position: center
+    show_legend: false
+    label_density: 25
+    x_axis_scale: auto
+    y_axis_combined: true
+    ordering: none
+    show_null_labels: false
+    show_totals_labels: false
+    show_silhouette: false
+    totals_color: '#808080'
+    font_size: '12'
+    series_colors:
+      course_feedback.feedback_count: '#F0961E'
+    series_labels:
+      course_feedback.feedback_count: Reviews
+    show_value_labels: true
+    column_spacing_ratio: 0.3
+    title_hidden: true
+    listen: *id006
+    row: 38
+    col: 0
+    width: 9
+    height: 7
+    tab_name: batches
+  - name: feedback_state_table
+    title: Feedback by State/UT
+    model: karmayogi_kartavya_karyakram
+    explore: feedback
+    type: looker_grid
+    fields:
+    - dim_state.state_name
+    - dim_state.zone
+    - course_feedback.feedback_count
+    - course_feedback.reviewer_count
+    - course_feedback.avg_rating
+    - course_feedback.high_rating_share
+    - course_feedback.recommend_share
+    - course_feedback.written_count
+    filters: *id007
+    sorts:
+    - course_feedback.feedback_count desc
+    limit: 500
+    total: true
+    show_view_names: false
+    show_row_numbers: false
+    transpose: false
+    truncate_text: true
+    hide_totals: false
+    hide_row_totals: false
+    size_to_fit: true
+    table_theme: white
+    limit_displayed_rows: false
+    enable_conditional_formatting: false
+    header_text_alignment: center
+    header_font_size: '13'
+    rows_font_size: '12'
+    header_font_color: '#0B3A75'
+    header_background_color: '#E3F2FD'
+    show_totals: true
+    show_row_totals: false
+    title_hidden: true
+    listen: *id006
+    row: 38
+    col: 9
+    width: 15
+    height: 7
+    tab_name: batches
+  - name: strip_feedback_reviews
+    title: strip_feedback_reviews
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.strip_feedback_reviews
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 45
     col: 0
     width: 24
-    height: 7
-    tab_name: trend_targets
-  - name: strip_trend_table
-    title: strip_trend_table
-    model: karmayogi_kartavya_karyakram
-    explore: page_ui
-    type: single_value
-    fields:
-    - page_ui.strip_trend_table
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    row: 11
-    col: 0
-    width: 10
     height: 1
-    tab_name: trend_targets
-  - name: strip_state_lines
-    title: strip_state_lines
+    tab_name: batches
+  - name: reviews_table
+    title: Latest reviews and recommendations
     model: karmayogi_kartavya_karyakram
-    explore: page_ui
-    type: single_value
-    fields:
-    - page_ui.strip_state_lines
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    row: 11
-    col: 10
-    width: 14
-    height: 1
-    tab_name: trend_targets
-  - name: trend_table
-    title: Month-wise table
-    model: karmayogi_kartavya_karyakram
-    explore: activity_trend
+    explore: feedback
     type: looker_grid
-    fields: *id003
+    fields:
+    - course_feedback.submitted_date
+    - dim_state.state_name
+    - course_feedback.course_name
+    - course_feedback.programme
+    - course_feedback.batch_id
+    - course_feedback.reviewer_name
+    - course_feedback.designation
+    - course_feedback.department_label
+    - course_feedback.rating
+    - course_feedback.would_recommend
+    - course_feedback.review_text
+    - course_feedback.recommendation_text
+    filters:
+      course_feedback.has_completed: 'Yes'
+      course_feedback.has_text: 'Yes'
     sorts:
-    - monthly_activity.month_month
-    limit: 500
+    - course_feedback.submitted_date desc
+    limit: 5000
     show_view_names: false
     show_row_numbers: false
     transpose: false
@@ -1351,410 +1995,15 @@
     header_background_color: '#E3F2FD'
     show_totals: false
     show_row_totals: false
-    series_labels:
-      monthly_activity.month_month: Month
     title_hidden: true
-    listen: *id004
-    row: 12
-    col: 0
-    width: 10
-    height: 7
-    tab_name: trend_targets
-  - name: state_lines_chart
-    title: One line per State/UT
-    model: karmayogi_kartavya_karyakram
-    explore: activity_trend
-    type: looker_line
-    fields:
-    - monthly_activity.month_month
-    - dim_state.state_name
-    - monthly_activity.state_line_value
-    pivots:
-    - dim_state.state_name
-    sorts:
-    - monthly_activity.month_month
-    - dim_state.state_name
-    limit: 500
-    x_axis_gridlines: false
-    y_axis_gridlines: true
-    show_view_names: false
-    show_y_axis_labels: true
-    show_y_axis_ticks: true
-    show_x_axis_label: false
-    show_x_axis_ticks: true
-    y_axis_scale_mode: linear
-    x_axis_reversed: false
-    y_axis_reversed: false
-    plot_size_by_field: false
-    trellis: ''
-    stacking: ''
-    limit_displayed_rows: false
-    legend_position: right
-    show_legend: true
-    label_density: 25
-    x_axis_scale: ordinal
-    y_axis_combined: true
-    ordering: none
-    show_null_labels: false
-    show_totals_labels: false
-    show_silhouette: false
-    totals_color: '#808080'
-    font_size: '12'
-    point_style: circle
-    show_value_labels: false
-    interpolation: linear
-    show_null_points: true
-    title_hidden: true
-    listen:
-      Zone: dim_state.zone
-      State: dim_state.state_name
-      Trend view: monthly_activity.trend_mode
-      State lines show: monthly_activity.trend_metric
-    row: 12
-    col: 10
-    width: 14
-    height: 7
-    tab_name: trend_targets
-  - name: bar_target
-    title: bar_target
-    model: karmayogi_kartavya_karyakram
-    explore: page_ui
-    type: single_value
-    fields:
-    - page_ui.qbar_target
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    row: 19
+    listen: *id006
+    row: 46
     col: 0
     width: 24
-    height: 1
-    tab_name: trend_targets
-  - name: strip_target
-    title: strip_target
-    model: karmayogi_kartavya_karyakram
-    explore: page_ui
-    type: single_value
-    fields:
-    - page_ui.strip_target
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    row: 20
-    col: 0
-    width: 24
-    height: 2
-    tab_name: trend_targets
-  - name: tile_target
-    title: tile_target
-    model: karmayogi_kartavya_karyakram
-    explore: targets
-    type: single_value
-    fields:
-    - target_tracking.target_card
-    - target_tracking.selected_month
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    listen: &id005
-      Zone: dim_state.zone
-      State: dim_state.state_name
-      Target month: target_tracking.target_month
-    row: 22
-    col: 0
-    width: 6
-    height: 3
-    tab_name: trend_targets
-  - name: tile_actual
-    title: tile_actual
-    model: karmayogi_kartavya_karyakram
-    explore: targets
-    type: single_value
-    fields:
-    - target_tracking.actual_card
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    listen: *id005
-    row: 22
-    col: 6
-    width: 6
-    height: 3
-    tab_name: trend_targets
-  - name: tile_achievement
-    title: tile_achievement
-    model: karmayogi_kartavya_karyakram
-    explore: targets
-    type: single_value
-    fields:
-    - target_tracking.achievement_card
-    - target_tracking.gap_total
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    listen: *id005
-    row: 22
-    col: 12
-    width: 6
-    height: 3
-    tab_name: trend_targets
-  - name: tile_target_status
-    title: tile_target_status
-    model: karmayogi_kartavya_karyakram
-    explore: targets
-    type: single_value
-    fields:
-    - target_tracking.status_counts_card
-    - target_tracking.states_not_achieved
-    - target_tracking.states_in_progress
-    - target_tracking.states_upcoming
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    listen: *id005
-    row: 22
-    col: 18
-    width: 6
-    height: 3
-    tab_name: trend_targets
-  - name: strip_target_map
-    title: strip_target_map
-    model: karmayogi_kartavya_karyakram
-    explore: page_ui
-    type: single_value
-    fields:
-    - page_ui.strip_target_map
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    row: 25
-    col: 0
-    width: 11
-    height: 1
-    tab_name: trend_targets
-  - name: strip_target_table
-    title: strip_target_table
-    model: karmayogi_kartavya_karyakram
-    explore: page_ui
-    type: single_value
-    fields:
-    - page_ui.strip_target_table
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    row: 25
-    col: 11
-    width: 13
-    height: 1
-    tab_name: trend_targets
-  - name: target_map
-    title: Target status by State/UT
-    model: karmayogi_kartavya_karyakram
-    explore: india_map
-    type: looker_geo_choropleth
-    fields:
-    - map_region.region
-    - map_region.target_colour
-    limit: 5000
-    map: auto
-    map_projection: mercator
-    show_view_names: false
-    quantize_colors: true
-    colors:
-    - '#E53935'
-    - '#FDD835'
-    - '#43A047'
-    empty_color: '#E0E0E0'
-    outer_border_color: '#FFFFFF'
-    inner_border_color: '#FFFFFF'
-    outer_border_width: 0
-    inner_border_width: 0.8
-    title_hidden: true
-    listen:
-      Zone: map_region.zone_scope
-      State: map_region.state_scope
-      Target month: target_tracking.target_month
-    row: 26
-    col: 0
-    width: 11
     height: 9
-    tab_name: trend_targets
-  - name: target_table
-    title: State-wise target table
-    model: karmayogi_kartavya_karyakram
-    explore: targets
-    type: looker_grid
-    fields:
-    - dim_state.state_name
-    - dim_state.zone
-    - dim_state.annexure_label
-    - target_tracking.target_status
-    - target_tracking.target_total
-    - target_tracking.actual_total
-    - target_tracking.gap_total
-    sorts:
-    - target_tracking.target_status
-    - dim_state.state_name
-    limit: 500
-    total: true
-    show_view_names: false
-    show_row_numbers: false
-    transpose: false
-    truncate_text: true
-    hide_totals: false
-    hide_row_totals: false
-    size_to_fit: true
-    table_theme: white
-    limit_displayed_rows: false
-    enable_conditional_formatting: false
-    header_text_alignment: center
-    header_font_size: '13'
-    rows_font_size: '12'
-    header_font_color: '#0B3A75'
-    header_background_color: '#E3F2FD'
-    show_totals: true
-    show_row_totals: false
-    title_hidden: true
-    listen: *id005
-    row: 26
-    col: 11
-    width: 13
-    height: 9
-    tab_name: trend_targets
-  - name: strip_zone_view
-    title: strip_zone_view
-    model: karmayogi_kartavya_karyakram
-    explore: page_ui
-    type: single_value
-    fields:
-    - page_ui.strip_zone_view
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    row: 35
-    col: 0
-    width: 12
-    height: 1
-    tab_name: trend_targets
-  - name: strip_destination
-    title: strip_destination
-    model: karmayogi_kartavya_karyakram
-    explore: page_ui
-    type: single_value
-    fields:
-    - page_ui.strip_destination
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    row: 35
-    col: 12
-    width: 12
-    height: 1
-    tab_name: trend_targets
-  - name: zone_view
-    title: Zone view
-    model: karmayogi_kartavya_karyakram
-    explore: targets
-    type: looker_grid
-    fields:
-    - dim_state.zone
-    - target_tracking.states_achieved
-    - target_tracking.states_not_achieved
-    - target_tracking.states_in_progress
-    - target_tracking.states_upcoming
-    sorts:
-    - dim_state.zone
-    limit: 500
-    total: true
-    show_view_names: false
-    show_row_numbers: false
-    transpose: false
-    truncate_text: true
-    hide_totals: false
-    hide_row_totals: false
-    size_to_fit: true
-    table_theme: white
-    limit_displayed_rows: false
-    enable_conditional_formatting: false
-    header_text_alignment: center
-    header_font_size: '13'
-    rows_font_size: '12'
-    header_font_color: '#0B3A75'
-    header_background_color: '#E3F2FD'
-    show_totals: true
-    show_row_totals: false
-    title_hidden: true
-    listen: *id005
-    row: 36
-    col: 0
-    width: 12
-    height: 4
-    tab_name: trend_targets
-  - name: tile_destination
-    title: tile_destination
-    model: karmayogi_kartavya_karyakram
-    explore: targets
-    type: single_value
-    fields:
-    - target_tracking.destination_card
-    - target_tracking.slt_required_total
-    - target_tracking.frontline_total
-    - target_tracking.target_changed_on
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    listen: *id005
-    row: 36
-    col: 12
-    width: 12
-    height: 4
-    tab_name: trend_targets
-  - name: footer_trend_targets
-    title: footer_trend_targets
+    tab_name: batches
+  - name: footer_batches
+    title: footer_batches
     model: karmayogi_kartavya_karyakram
     explore: page_ui
     type: single_value
@@ -1767,11 +2016,11 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 40
+    row: 55
     col: 0
     width: 24
     height: 1
-    tab_name: trend_targets
+    tab_name: batches
   - name: header_downloads
     title: header_downloads
     model: karmayogi_kartavya_karyakram
@@ -1896,10 +2145,10 @@
     header_background_color: '#E3F2FD'
     show_totals: false
     show_row_totals: false
-    series_labels: &id007
+    series_labels: &id009
       people_roster.activity_date: Training date
     title_hidden: true
-    listen: &id006
+    listen: &id008
       Zone: dim_state.zone
       State: dim_state.state_name
       Department: people_roster.department_label
@@ -1974,7 +2223,7 @@
     show_totals: false
     show_row_totals: false
     title_hidden: true
-    listen: *id006
+    listen: *id008
     row: 13
     col: 0
     width: 24
@@ -2042,9 +2291,9 @@
     header_background_color: '#E3F2FD'
     show_totals: false
     show_row_totals: false
-    series_labels: *id007
+    series_labels: *id009
     title_hidden: true
-    listen: *id006
+    listen: *id008
     row: 20
     col: 0
     width: 24
