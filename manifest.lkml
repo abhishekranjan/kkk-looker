@@ -17,10 +17,11 @@
 # ---- 1. Data location and the as-on date -----------------------------
 
 # BigQuery project.dataset that holds the tables listed in
-# dataset_design/kkk_dataset_v2.csv. Same value as DATASET_ID in
-# upload_kkk_new_dataset.py - change both together.
+# dataset_design/kkk_dataset_v2.csv. Filled by load_kkk_workbook.py
+# (KKK_DATASET) from the client workbook; upload_kkk_new_dataset.py
+# (DATASET_ID) is the older CSV route. Keep them the same.
 constant: bq_dataset {
-  value: "prj-kb-prd-looker-gcp-1014.kkk_v2"
+  value: "prj-kb-prd-looker-gcp-1014.kkk_dataset"
 }
 
 # "Today" for every status rule (Ongoing / Future / Completed batches,

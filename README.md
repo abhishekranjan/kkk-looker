@@ -81,6 +81,16 @@ New views: `state_summary` (explore `all_states`), `batch_trainer` (joined as `s
 
 The generators in `scripts/generator/` (page_ui, cards, dashboards) predate the tabbed dashboards and are out of date: edit `views/ui/page_ui.view.lkml` and the two `.dashboard.lookml` files directly, and do not run `build_all.py` (it would overwrite them). `gen_dataset.py` is current.
 
+## 3b. Loading the client workbook into kkk_dataset (December 2026)
+
+`dataset_design/load_kkk_workbook.py` fills `prj-kb-prd-looker-gcp-1014.kkk_dataset` (now the `bq_dataset` constant) from the client workbook "Karmayogi Kartavya Karyakram (1).xlsx":
+
+- People are matched to iGOT `kb_prod_dataset.user_detail` by phone and e-mail (iGOT user ID, Group, organisation from `L_org_hierarchy`). Unmatched people get a stable `KKK-xxxxxxxxxx` ID.
+- It replaces `dim_person`, `fact_smt_role`, `fact_one_day_reported`, `dim_district`, `map_district_alias` and empties `fact_batch`, `fact_batch_trainer`, `fact_batch_participant` (after a `_bak_<date>` copy). It adds the missing columns to `dim_state`, `dim_role` and `fact_monthly_target` and keeps their rows, `sec_user_state_access`, `fact_state_snapshot` and `fact_course_feedback`. It logs the load in `etl_refresh_log`.
+- The workbook has no batch records, so: One-Day Participants come from `fact_one_day_reported` (State list, no batch), Eligible SLTs from `fact_smt_role.is_slt_confirmed` (State's SLT list), and the Batches tab stays empty until batch data is loaded.
+- `dim_district` is the official district list (the district map's 724 districts; ids `<State>-M<nnn>` for districts that were not in the old master) plus any other rows of the old table.
+- SMT trained dates are not in the workbook. Set `KKK_CONTENT_IDS` to take them from iGOT certificates; otherwise SMTs show in the current month of the trend.
+
 ## 3a. Spec coverage (original specification)
 
 | Spec block | State Dashboard | CBC Central Dashboard |

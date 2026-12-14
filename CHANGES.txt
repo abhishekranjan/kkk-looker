@@ -1,3 +1,24 @@
+Client workbook -> kkk_dataset (14 Dec 2026) - changes since the previous zip
+
+REPLACE:
+  manifest.lkml                                bq_dataset = prj-kb-prd-looker-gcp-1014.kkk_dataset
+  views/people_roster.view.lkml                One-Day Participants also from fact_one_day_reported (State lists without
+                                               batches); Eligible SLTs also from fact_smt_role.is_slt_confirmed
+  views/district_region.view.lkml              every official district has an id (new ones <State>-M<nnn>)
+  dataset_design/upload_kkk_new_dataset.py     + fact_one_day_reported (optional), + is_slt_confirmed; optional
+                                               columns may be missing from a CSV
+  dataset_design/kkk_dataset_v2.csv, dataset_changes.csv, bigquery_ddl.sql   regenerated
+  scripts/generator/gen_dataset.py             describes the new table and column
+  tests/mock_data.py, tests/test_enhancements.py   tests for State lists and confirmed SLTs
+  README.md (section 3b), CHANGES.txt
+ADD:
+  dataset_design/load_kkk_workbook.py          loads the client workbook into kkk_dataset
+
+Order: 1) run load_kkk_workbook.py with CHECK_ONLY = True, read the summary; 2) run it with CHECK_ONLY = False;
+3) push these files, deploy in Looker; 4) dashboard menu -> Clear cache and refresh.
+Deploying the LookML before step 2 breaks the dashboards (fact_one_day_reported and is_slt_confirmed do not exist yet).
+
+======================================================================
 Dashboard enhancements (December 2026) - changes since your last deployment
 
 Both dashboards now have 3 tabs: Overview, Batches (with SMTs / feedback) and Download data.
