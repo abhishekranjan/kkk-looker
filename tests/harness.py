@@ -40,7 +40,8 @@ def to_duck(sql):
 
 ORDER = ['access_scope', 'viewer', 'dim_district', 'dim_group', 'dim_person', 'fact_batch_participant',
          'fact_state_snapshot', 'people_roster', 'department_rank', 'monthly_activity', 'batch_register',
-         'state_batch_pipeline', 'target_tracking']
+         'state_batch_pipeline', 'target_tracking', 'batch_trainer', 'smt_activity', 'state_summary',
+         'course_feedback']
 
 def build_all(con, email='cbc.admin@gov.in', overrides=None, target_month='current', verbose=False):
     views = load_views()

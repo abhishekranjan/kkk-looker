@@ -127,3 +127,15 @@ def build(con):
       ('r1',TIMESTAMP '2026-11-16 20:00:00',TIMESTAMP '2026-11-16 20:30:00','SUCCESS'),
       ('r2',TIMESTAMP '2026-11-17 20:00:00',TIMESTAMP '2026-11-17 20:10:00','FAILED'))
       t(run_id,started_at,finished_at,status)""")
+    con.execute("ALTER TABLE ds.dim_person ADD COLUMN IF NOT EXISTS profile_state_id VARCHAR")
+    # course feedback: F1 attended D02 (completed), F2 enrolled in D02 but absent (not completed),
+    # F3 online course by an SMT (completed via roster), F4 rating out of range, F5 explicit flag wins,
+    # F6 MP batch
+    con.execute("""CREATE OR REPLACE TABLE ds.fact_course_feedback AS SELECT * FROM (VALUES
+      ('F1','P20','D02','C1','Karmayogi Kartavya',CAST(NULL AS VARCHAR),5,TRUE,'Very useful','More examples',CAST(NULL AS BOOLEAN),TIMESTAMP '2026-09-13 10:00:00'),
+      ('F2','P21','D02','C1','Karmayogi Kartavya',NULL,2,FALSE,'Could not attend',NULL,NULL,TIMESTAMP '2026-09-13 11:00:00'),
+      ('F3','P01',NULL,'C2','Trainer toolkit',NULL,4,TRUE,'  ',NULL,NULL,TIMESTAMP '2026-09-01 09:00:00'),
+      ('F4','P22','D03','C1','Karmayogi Kartavya',NULL,9,NULL,NULL,'Shorter sessions',NULL,TIMESTAMP '2026-09-21 09:00:00'),
+      ('F5','P23',NULL,'C1','Karmayogi Kartavya','GA',3,TRUE,'ok',NULL,TRUE,TIMESTAMP '2026-10-01 09:00:00'),
+      ('F6','P24','D09','C1','Karmayogi Kartavya',NULL,4,FALSE,'Good',NULL,NULL,TIMESTAMP '2026-10-11 09:00:00'))
+      t(feedback_id,person_id,batch_id,course_id,course_name,state_id,rating,would_recommend,review_text,recommendation_text,is_course_completed,submitted_at)""")
