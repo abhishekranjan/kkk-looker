@@ -277,7 +277,7 @@ view: page_ui {
   measure: strip_batches_state {
     type: max
     sql: ${TABLE}.one ;;
-    html: <table style='@{strip_table}'><tr><td style='@{strip_title}'>Ongoing and future batches (iGOT Karmayogi blended programme)<span style='@{strip_note}'>Use the Batch tab filter for State Master Trainer or One-Day batches, and tick Completed in Batch status to include completed batches. For One-Day batches the district is the geotag district. Click the number under List of participants to see the people of a batch.</span></td></tr></table> ;;
+    html: <table style='@{strip_table}'><tr><td style='@{strip_title}'>Batches of the iGOT Karmayogi blended programme<span style='@{strip_note}'>Batch type column: State Master Trainer batch or One-Day batch. Narrow the list with the filters above: <b>Batch type</b>, <b>Batch status</b> (tick Completed to include completed batches), <b>SMT name</b> (trainers of One-Day batches) and <b>NLT name</b> (National Lead Trainers of SMT batches). For One-Day batches the district is the geotag district. Click the number under List of participants to see the people of a batch.</span></td></tr></table> ;;
   }
 
   measure: strip_batch_people {
@@ -367,7 +367,64 @@ view: page_ui {
   measure: strip_downloads_central {
     type: max
     sql: ${TABLE}.one ;;
-    html: {% assign dep = _filters['page_ui.f_department'] | default: '' %}{% assign grp = _filters['page_ui.f_group'] | default: '' %}<table style='@{strip_table}'><tr><td style='@{strip_title}'>Individual data: SMT, Eligible SLT and One-Day Participant lists<span style='@{strip_note}'>For the scope chosen with the Zone and State filters. Use the Department and Group filters to narrow the lists. Batch data: Batches tab (Level 2 list and List of participants).</span></td></tr><tr><td style='@{strip_row2}'><span style='@{chip_label}'>Showing:</span>{% if dep == '' and grp == '' %}<span style='@{legend_text}'>everyone in the scope</span>{% endif %}{% if dep != '' %}<span style='@{chip_label}'>Department: {{ dep }}</span>{% endif %}{% if grp != '' %}<span style='@{chip_label}'>Group: {{ grp }}</span>{% endif %}<br><span style='@{legend_text}'>Download a list: &#8942; on the table &#8594; Download &#8594; Excel or CSV (choose All results). Everything on this tab: &#8942; at the top right &#8594; Download &#8594; CSV.</span></td></tr></table> ;;
+    html: {% assign dep = _filters['page_ui.f_department'] | default: '' %}{% assign grp = _filters['page_ui.f_group'] | default: '' %}<table style='@{strip_table}'><tr><td style='@{strip_title}'>Individual data: SMT, Eligible SLT and One-Day Participant lists<span style='@{strip_note}'>For the scope chosen with the Zone and State filters. Use the Department and Group filters to narrow the lists. Batch data: Batches and feedback tab (Level 2 list and List of participants).</span></td></tr><tr><td style='@{strip_row2}'><span style='@{chip_label}'>Showing:</span>{% if dep == '' and grp == '' %}<span style='@{legend_text}'>everyone in the scope</span>{% endif %}{% if dep != '' %}<span style='@{chip_label}'>Department: {{ dep }}</span>{% endif %}{% if grp != '' %}<span style='@{chip_label}'>Group: {{ grp }}</span>{% endif %}<br><span style='@{legend_text}'>Download a list: &#8942; on the table &#8594; Download &#8594; Excel or CSV (choose All results). Everything on this tab: &#8942; at the top right &#8594; Download &#8594; CSV.</span></td></tr></table> ;;
+  }
+
+  # ---- State Dashboard, Overview tab: All States/UTs block
+  measure: qbar_all_states {
+    type: string
+    sql: MAX(${TABLE}.data_as_on) ;;
+    html: <table style='@{qbar_table}'><tr><td style='@{qbar_td}'>All States/UTs at a glance</td><td style='@{qbar_stamp}'>Data as on {{ value | default: 'not available' }}</td></tr></table> ;;
+  }
+
+  measure: strip_all_states_table {
+    type: max
+    sql: ${TABLE}.one ;;
+    html: <table style='@{strip_table}'><tr><td style='@{strip_title}'>State-wise table (all 36 States/UTs)<span style='@{strip_note}'>Counts for every State/UT, whatever State is chosen above; the chosen State/UT is marked &#9654;. Sorted by SMTs trained. Rank 1 = highest. The India Total row equals the CBC Central Dashboard header tiles. Click a State/UT name to open its State Dashboard.</span></td></tr></table> ;;
+  }
+
+  # ---- State Dashboard, Batches and SMTs tab: SMT block
+  measure: qbar_smt {
+    type: string
+    sql: MAX(${TABLE}.data_as_on) ;;
+    html: <table style='@{qbar_table}'><tr><td style='@{qbar_td}'>SMT-wise data: One-Day batches conducted and officials trained</td><td style='@{qbar_stamp}'>Data as on {{ value | default: 'not available' }}</td></tr></table> ;;
+  }
+
+  measure: strip_smt_table {
+    type: max
+    sql: ${TABLE}.one ;;
+    html: <table style='@{strip_table}'><tr><td style='@{strip_title}'>One row per State Master Trainer<span style='@{strip_note}'>Batches: One-Day batches where the SMT is lead or co-trainer (cancelled batches left out). Officials trained: distinct officials marked present in the SMT's completed and ongoing batches; an official trained by two co-trainers counts for both, so there is no total row. Sorted by officials trained. Follows the District, Department, Group and SMT name filters. To see an SMT's batches, choose the name in the SMT name filter: the batch table above follows it.</span></td></tr></table> ;;
+  }
+
+  # ---- CBC Central Dashboard, Batches and feedback tab: Course feedback block
+  measure: qbar_feedback {
+    type: string
+    sql: MAX(${TABLE}.data_as_on) ;;
+    html: <table style='@{qbar_table}'><tr><td style='@{qbar_td}'>Course feedback: reviews and recommendations</td><td style='@{qbar_stamp}'>Data as on {{ value | default: 'not available' }}</td></tr></table> ;;
+  }
+
+  measure: strip_feedback {
+    type: max
+    sql: ${TABLE}.one ;;
+    html: <table style='@{strip_table}'><tr><td style='@{strip_title}'>Feedback from officials who completed a course<span style='@{strip_note}'>From iGOT course ratings and reviews (table fact_course_feedback). Only officials who completed the course are counted: attendance marked present in the batch, or an SMT or One-Day Participant. Follows the Zone and State filters; the State/UT is that of the batch reviewed.</span></td></tr></table> ;;
+  }
+
+  measure: strip_rating_chart {
+    type: max
+    sql: ${TABLE}.one ;;
+    html: <table style='@{strip_table}'><tr><td style='@{strip_title}'>Ratings received<span style='@{strip_note}'>Number of reviews by star rating.</span></td></tr></table> ;;
+  }
+
+  measure: strip_feedback_states {
+    type: max
+    sql: ${TABLE}.one ;;
+    html: <table style='@{strip_table}'><tr><td style='@{strip_title}'>Feedback by State/UT<span style='@{strip_note}'>Click a number to read the reviews behind it.</span></td></tr></table> ;;
+  }
+
+  measure: strip_feedback_reviews {
+    type: max
+    sql: ${TABLE}.one ;;
+    html: <table style='@{strip_table}'><tr><td style='@{strip_title}'>Latest written reviews and recommendations<span style='@{strip_note}'>Newest first. Download the full list from the &#8942; menu of this table (Excel or CSV, All results).</span></td></tr></table> ;;
   }
 
   # ==================================================================
