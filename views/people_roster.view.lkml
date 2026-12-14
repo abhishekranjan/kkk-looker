@@ -332,6 +332,22 @@ view: people_roster {
     convert_tz: no
     sql: ${TABLE}.eligibility_met_date ;;
   }
+  # SMT table (State Dashboard): where the SMT stands against the Eligible
+  # SLT rule. Meaningful on SMT and SLT rows only.
+  dimension: slt_progress {
+    label: "Eligible SLT status"
+    type: string
+    sql: CASE WHEN ${TABLE}.category_code NOT IN ('SMT', 'SLT') THEN NULL
+              WHEN ${TABLE}.eligibility_met_date IS NOT NULL THEN 'Eligible SLT'
+              ELSE CONCAT(CAST(GREATEST(@{slt_min_batches} - COALESCE(${TABLE}.batches_conducted, 0), 0) AS STRING),
+                          ' more batch(es) needed') END ;;
+  }
+  measure: slt_progress_eligible {
+    label: "Eligible SLTs (among SMTs listed)"
+    type: count_distinct
+    sql: IF(${TABLE}.eligibility_met_date IS NOT NULL, ${person_id}, NULL) ;;
+    value_format_name: indian_number
+  }
   dimension: one_day_batch_ids {
     label: "One-day batch ID attended"
     type: string
