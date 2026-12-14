@@ -5,8 +5,11 @@
 #   SMT       person holding the SMT role on iGOT (fact_smt_role)
 #   SLT       SMT meeting the Eligible SLT rule (constants in manifest):
 #             >= slt_min_batches one-day batches conducted; optionally
-#             >= slt_precorrigendum_min_batches before the corrigendum
-#   ONE_DAY   official whose attendance is recorded in >= 1 one-day batch
+#             >= slt_precorrigendum_min_batches before the corrigendum;
+#             or confirmed as SLT by the State (fact_smt_role.is_slt_confirmed)
+#   ONE_DAY   official whose attendance is recorded in >= 1 one-day batch,
+#             or who is on a State's One-Day participant list
+#             (fact_one_day_reported: lists without batch records)
 #
 # Attribution (as defined in both specs):
 #   SMT / SLT  State   = State of the SMT (fact_smt_role.state_id)
@@ -65,10 +68,11 @@ view: people_roster {
 
       -- SMTs: one row per person (latest training record wins)
       smt AS (
-        SELECT person_id, state_id, trained_date, role_assigned_date, mt_batch_id, mt_batch_date
+        SELECT person_id, state_id, trained_date, role_assigned_date, mt_batch_id, mt_batch_date, is_slt_confirmed
         FROM (
           SELECT CAST(r.person_id AS STRING) AS person_id, r.state_id, r.trained_date,
                  r.role_assigned_date, CAST(r.mt_batch_id AS STRING) AS mt_batch_id, r.mt_batch_date,
+                 COALESCE(r.is_slt_confirmed, FALSE) AS is_slt_confirmed,
                  ROW_NUMBER() OVER (PARTITION BY r.person_id
                                     ORDER BY r.trained_date DESC, r.role_assigned_date DESC) AS rn
           FROM `@{bq_dataset}.fact_smt_role` AS r
@@ -106,6 +110,7 @@ view: people_roster {
       ),
       smt_final AS (
         SELECT s.person_id, s.state_id, s.trained_date, s.role_assigned_date, s.mt_batch_id, s.mt_batch_date,
+               s.is_slt_confirmed,
                COALESCE(c.batches_conducted, 0) AS batches_conducted,
                c.batch_ids_conducted,
                CASE
@@ -117,18 +122,29 @@ view: people_roster {
         LEFT JOIN conducted_agg AS c ON c.person_id = s.person_id
       ),
 
-      -- One-day participants: attendance recorded; first batch decides State/District
-      attended AS (
+      -- One-day participants: attendance recorded in a batch, or on a State's
+      -- reported list (no batch). The earliest (batch first on equal dates)
+      -- decides State/District.
+      attended_all AS (
         SELECT CAST(bp.person_id AS STRING) AS person_id, b.batch_id, b.state_id, b.district_id,
-               COALESCE(bp.attendance_date, b.start_date) AS attended_date,
-               ROW_NUMBER() OVER (PARTITION BY bp.person_id
-                                  ORDER BY COALESCE(bp.attendance_date, b.start_date), b.batch_id) AS rn
+               COALESCE(bp.attendance_date, b.start_date) AS attended_date, 0 AS src
         FROM `@{bq_dataset}.fact_batch_participant` AS bp
         JOIN batch AS b ON b.batch_id = CAST(bp.batch_id AS STRING)
         WHERE b.batch_type = 'ONE_DAY'
           AND COALESCE(bp.is_attended, FALSE)
           AND bp.person_id IS NOT NULL
-          AND b.state_id IN (SELECT state_id FROM valid_state)
+        UNION ALL
+        SELECT CAST(person_id AS STRING), CAST(NULL AS STRING), state_id, CAST(district_id AS STRING),
+               training_date, 1
+        FROM `@{bq_dataset}.fact_one_day_reported`
+        WHERE person_id IS NOT NULL
+      ),
+      attended AS (
+        SELECT person_id, batch_id, state_id, district_id, attended_date,
+               ROW_NUMBER() OVER (PARTITION BY person_id
+                                  ORDER BY attended_date IS NULL, attended_date, src, batch_id) AS rn
+        FROM attended_all
+        WHERE state_id IN (SELECT state_id FROM valid_state)
       ),
       attended_agg AS (
         SELECT person_id,
@@ -156,19 +172,19 @@ view: people_roster {
         SELECT person_id, 'SMT' AS category_code, state_id, CAST(NULL AS STRING) AS geo_district_id,
                COALESCE(trained_date, mt_batch_date, role_assigned_date) AS activity_date,
                trained_date, mt_batch_id, mt_batch_date, batches_conducted, batch_ids_conducted,
-               eligibility_met_date,
+               eligibility_met_date, is_slt_confirmed,
                CAST(NULL AS INT64) AS one_day_batches_attended, CAST(NULL AS STRING) AS one_day_batch_ids,
                CAST(NULL AS STRING) AS one_day_first_batch_id, CAST(NULL AS DATE) AS one_day_training_date
         FROM smt_final
         UNION ALL
         SELECT person_id, 'SLT', state_id, NULL, eligibility_met_date,
                trained_date, mt_batch_id, mt_batch_date, batches_conducted, batch_ids_conducted,
-               eligibility_met_date, NULL, NULL, NULL, NULL
+               eligibility_met_date, is_slt_confirmed, NULL, NULL, NULL, NULL
         FROM smt_final
-        WHERE eligibility_met_date IS NOT NULL
+        WHERE eligibility_met_date IS NOT NULL OR is_slt_confirmed
         UNION ALL
         SELECT person_id, 'ONE_DAY', state_id, geo_district_id, attended_date,
-               NULL, NULL, NULL, NULL, NULL, NULL,
+               NULL, NULL, NULL, NULL, NULL, NULL, FALSE,
                one_day_batches_attended, one_day_batch_ids, first_batch_id, attended_date
         FROM one_day
       )
@@ -194,6 +210,7 @@ view: people_roster {
         r.batches_conducted,
         r.batch_ids_conducted,
         r.eligibility_met_date,
+        r.is_slt_confirmed,
         r.one_day_batches_attended,
         r.one_day_batch_ids,
         r.one_day_training_date,
@@ -339,13 +356,14 @@ view: people_roster {
     type: string
     sql: CASE WHEN ${TABLE}.category_code NOT IN ('SMT', 'SLT') THEN NULL
               WHEN ${TABLE}.eligibility_met_date IS NOT NULL THEN 'Eligible SLT'
+              WHEN ${TABLE}.is_slt_confirmed THEN 'Eligible SLT (confirmed by State)'
               ELSE CONCAT(CAST(GREATEST(@{slt_min_batches} - COALESCE(${TABLE}.batches_conducted, 0), 0) AS STRING),
                           ' more batch(es) needed') END ;;
   }
   measure: slt_progress_eligible {
     label: "Eligible SLTs (among SMTs listed)"
     type: count_distinct
-    sql: IF(${TABLE}.eligibility_met_date IS NOT NULL, ${person_id}, NULL) ;;
+    sql: IF(${TABLE}.eligibility_met_date IS NOT NULL OR ${TABLE}.is_slt_confirmed, ${person_id}, NULL) ;;
     value_format_name: indian_number
   }
   dimension: one_day_batch_ids {
