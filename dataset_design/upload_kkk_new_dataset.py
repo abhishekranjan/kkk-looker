@@ -146,6 +146,13 @@ SCHEMA = {
         ("source_system", "STRING", True), ("state_id", "STRING", True), ("raw_district_name", "STRING", True),
         ("district_id", "STRING", False), ("mapped_by", "STRING", False), ("mapped_on", "DATE", False),
     ],
+    "fact_course_feedback": [
+        ("feedback_id", "STRING", True), ("person_id", "STRING", True), ("batch_id", "STRING", False),
+        ("course_id", "STRING", False), ("course_name", "STRING", False), ("state_id", "STRING", False),
+        ("rating", "INT64", False), ("would_recommend", "BOOL", False), ("review_text", "STRING", False),
+        ("recommendation_text", "STRING", False), ("is_course_completed", "BOOL", False),
+        ("submitted_at", "TIMESTAMP", False),
+    ],
     "etl_refresh_log": [
         ("run_id", "STRING", True), ("started_at", "TIMESTAMP", False), ("finished_at", "TIMESTAMP", False),
         ("status", "STRING", True), ("message", "STRING", False),
@@ -159,7 +166,11 @@ UNIQUE_KEYS = {
     "dim_person": ["person_id"], "fact_smt_role": ["person_id"], "fact_batch": ["batch_id"],
     "fact_batch_trainer": ["batch_id", "person_id", "trainer_role"],
     "fact_batch_participant": ["batch_id", "person_id"], "etl_refresh_log": ["run_id"],
+    "fact_course_feedback": ["feedback_id"],
 }
+# Tables whose CSV may be missing: an empty table is loaded instead, so the
+# dashboard blocks that read them show "No results" rather than an error.
+OPTIONAL_TABLES = {"fact_course_feedback"}
 ALLOWED = {
     ("dim_state", "zone"): {"North", "South", "East", "West"},
     ("dim_state", "annexure"): {"A", "B"},
@@ -167,6 +178,10 @@ ALLOWED = {
     ("fact_batch_trainer", "trainer_role"): {"LEAD", "CO"},
     ("etl_refresh_log", "status"): {"SUCCESS", "FAILED"},
     ("map_district_alias", "source_system"): {"IGOT_PROFILE", "GEOTAG"},
+}
+# (table, column) -> (lowest, highest) for whole numbers; empty values are allowed.
+RANGES = {
+    ("fact_course_feedback", "rating"): (1, 5),
 }
 # (table, column) -> (parent table, parent column); empty values are allowed.
 REFERENCES = {
@@ -186,6 +201,9 @@ REFERENCES = {
     ("fact_state_snapshot", "state_id"): ("dim_state", "state_id"),
     ("sec_user_state_access", "role_id"): ("dim_role", "role_id"),
     ("map_district_alias", "district_id"): ("dim_district", "district_id"),
+    ("fact_course_feedback", "person_id"): ("dim_person", "person_id"),
+    ("fact_course_feedback", "batch_id"): ("fact_batch", "batch_id"),
+    ("fact_course_feedback", "state_id"): ("dim_state", "state_id"),
 }
 TRUE_TEXT = {"true", "t", "1", "y", "yes"}
 FALSE_TEXT = {"false", "f", "0", "n", "no"}
@@ -258,9 +276,14 @@ def check_all():
     for table in SCHEMA:
         path = os.path.join(DATA_DIR, f"{table}.csv")
         if not os.path.exists(path):
-            problems.append(f"{table}: file not found ({path})")
-            continue
-        df = read_csv(table)
+            if table in OPTIONAL_TABLES:
+                warnings.append(f"{table}: file not found ({path}); an empty table will be loaded.")
+                df = pd.DataFrame({c: pd.Series(dtype=object) for c, _, _ in SCHEMA[table]})
+            else:
+                problems.append(f"{table}: file not found ({path})")
+                continue
+        else:
+            df = read_csv(table)
         if table == "sec_user_state_access":
             df = add_national_users(df)
         expected = [c for c, _, _ in SCHEMA[table]]
@@ -283,6 +306,12 @@ def check_all():
             vals = set(raw[table][col].dropna()) - allowed
             if vals:
                 problems.append(f"{table}.{col}: values {sorted(vals)[:5]} not in {sorted(allowed)}")
+    for (table, col), (lo, hi) in RANGES.items():
+        if table in typed:
+            v = typed[table][col]
+            out = v.notna() & ((v < lo) | (v > hi))
+            if out.any():
+                problems.append(f"{table}.{col}: {int(out.sum())} value(s) outside {lo}-{hi}")
     for (table, col), (ptable, pcol) in REFERENCES.items():
         if table in raw and ptable in raw:
             orphan = set(raw[table][col].dropna()) - set(raw[ptable][pcol].dropna())

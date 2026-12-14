@@ -77,6 +77,22 @@ CREATE TABLE IF NOT EXISTS `prj-kb-prd-looker-gcp-1014.kkk_v2.map_district_alias
   mapped_on DATE
 );
 
+-- Course reviews and recommendations from officials (iGOT course ratings and reviews). One row per feedback. Optional: if the CSV is missing the upload script loads an empty table. Read by the Course feedback block of the CBC Central Dashboard.
+CREATE TABLE IF NOT EXISTS `prj-kb-prd-looker-gcp-1014.kkk_v2.fact_course_feedback` (
+  feedback_id STRING NOT NULL,
+  person_id STRING NOT NULL,
+  batch_id STRING,
+  course_id STRING,
+  course_name STRING,
+  state_id STRING,
+  rating INT64,
+  would_recommend BOOL,
+  review_text STRING,
+  recommendation_text STRING,
+  is_course_completed BOOL,
+  submitted_at TIMESTAMP
+);
+
 -- "Data as on" = latest finished_at with status SUCCESS; also resets the Looker cache. The upload script adds a row per upload.
 CREATE TABLE IF NOT EXISTS `prj-kb-prd-looker-gcp-1014.kkk_v2.etl_refresh_log` (
   run_id STRING NOT NULL,

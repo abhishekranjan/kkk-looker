@@ -165,6 +165,19 @@ map_district_alias,NEW,raw_district_name,STRING,NEW,
 map_district_alias,NEW,district_id,STRING,NEW,
 map_district_alias,NEW,mapped_by,STRING,NEW,
 map_district_alias,NEW,mapped_on,DATE,NEW,
+fact_course_feedback,NEW,(table),,,Course reviews and recommendations from officials (iGOT course ratings and reviews). One row per feedback. Optional: if the CSV is missing the upload script loads an empty table. Read by the Course feedback block of the CBC Central Dashboard.
+fact_course_feedback,NEW,feedback_id,STRING,NEW,
+fact_course_feedback,NEW,person_id,STRING,NEW,
+fact_course_feedback,NEW,batch_id,STRING,NEW,Batch the course was taken in (SMT or One-Day batch); empty for an online course. Decides the State/UT shown.
+fact_course_feedback,NEW,course_id,STRING,NEW,
+fact_course_feedback,NEW,course_name,STRING,NEW,
+fact_course_feedback,NEW,state_id,STRING,NEW,"Optional State/UT code, used when there is no batch_id."
+fact_course_feedback,NEW,rating,INT64,NEW,Star rating 1-5; other values are rejected by the upload script.
+fact_course_feedback,NEW,would_recommend,BOOL,NEW,TRUE / FALSE: would recommend the course; empty = not asked or not answered.
+fact_course_feedback,NEW,review_text,STRING,NEW,Free-text review.
+fact_course_feedback,NEW,recommendation_text,STRING,NEW,Free-text recommendation / suggestion to improve the course.
+fact_course_feedback,NEW,is_course_completed,BOOL,NEW,"TRUE when the official completed the course (from iGOT). Empty: attendance in batch_id is used instead, else whether the official is an SMT or One-Day Participant."
+fact_course_feedback,NEW,submitted_at,TIMESTAMP,NEW,
 etl_refresh_log,NEW,(table),,,"""Data as on"" = latest finished_at with status SUCCESS; also resets the Looker cache. The upload script adds a row per upload."
 etl_refresh_log,NEW,run_id,STRING,NEW,
 etl_refresh_log,NEW,started_at,TIMESTAMP,NEW,
