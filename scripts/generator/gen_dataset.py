@@ -32,6 +32,7 @@ TABLES = {  # table: (status, purpose)
     'fact_batch_trainer': ('NEW', 'Batch-conduct records (LEAD / CO): trainer names and the Eligible SLT rule.'),
     'fact_batch_participant': ('NEW', 'One row per person enrolled in a batch, with attendance. One-Day Participants = attendance recorded in a One-Day batch.'),
     'map_district_alias': ('NEW', 'Name matching: iGOT profile and geotag district names -> master district (used upstream when filling district_id).'),
+    'fact_one_day_reported': ('NEW', 'One-Day participants on a State list that has no batch records (client workbook). Counted as One-Day Participants with this State and district; training_date feeds the trend. Optional: an empty table is loaded if the CSV is missing. Filled by load_kkk_workbook.py.'),
     'fact_course_feedback': ('NEW', 'Course reviews and recommendations from officials (iGOT course ratings and reviews). One row per feedback. Optional: if the CSV is missing the upload script loads an empty table. Read by the Course feedback block of the CBC Central Dashboard.'),
     'etl_refresh_log': ('NEW', '"Data as on" = latest finished_at with status SUCCESS; also resets the Looker cache. The upload script adds a row per upload.'),
 }
@@ -57,6 +58,7 @@ NOTES = {  # (table, column): (change, note)
     ('fact_smt_role', 'is_active'): ('NEW', 'FALSE = role withdrawn (not counted).'),
     ('fact_batch_participant', 'is_attended'): ('NEW', 'TRUE present, FALSE absent, empty = not marked yet.'),
     ('etl_refresh_log', 'status'): ('NEW', "'SUCCESS' | 'FAILED'"),
+    ('fact_smt_role', 'is_slt_confirmed'): ('NEW', 'TRUE = Eligible SLT as confirmed by the State (client SLT list), whatever the batch count.'),
     ('fact_course_feedback', 'batch_id'): ('NEW', 'Batch the course was taken in (SMT or One-Day batch); empty for an online course. Decides the State/UT shown.'),
     ('fact_course_feedback', 'state_id'): ('NEW', 'Optional State/UT code, used when there is no batch_id.'),
     ('fact_course_feedback', 'rating'): ('NEW', 'Star rating 1-5; other values are rejected by the upload script.'),
