@@ -32,6 +32,7 @@ TABLES = {  # table: (status, purpose)
     'fact_batch_trainer': ('NEW', 'Batch-conduct records (LEAD / CO): trainer names and the Eligible SLT rule.'),
     'fact_batch_participant': ('NEW', 'One row per person enrolled in a batch, with attendance. One-Day Participants = attendance recorded in a One-Day batch.'),
     'map_district_alias': ('NEW', 'Name matching: iGOT profile and geotag district names -> master district (used upstream when filling district_id).'),
+    'fact_course_feedback': ('NEW', 'Course reviews and recommendations from officials (iGOT course ratings and reviews). One row per feedback. Optional: if the CSV is missing the upload script loads an empty table. Read by the Course feedback block of the CBC Central Dashboard.'),
     'etl_refresh_log': ('NEW', '"Data as on" = latest finished_at with status SUCCESS; also resets the Looker cache. The upload script adds a row per upload.'),
 }
 NOTES = {  # (table, column): (change, note)
@@ -56,6 +57,13 @@ NOTES = {  # (table, column): (change, note)
     ('fact_smt_role', 'is_active'): ('NEW', 'FALSE = role withdrawn (not counted).'),
     ('fact_batch_participant', 'is_attended'): ('NEW', 'TRUE present, FALSE absent, empty = not marked yet.'),
     ('etl_refresh_log', 'status'): ('NEW', "'SUCCESS' | 'FAILED'"),
+    ('fact_course_feedback', 'batch_id'): ('NEW', 'Batch the course was taken in (SMT or One-Day batch); empty for an online course. Decides the State/UT shown.'),
+    ('fact_course_feedback', 'state_id'): ('NEW', 'Optional State/UT code, used when there is no batch_id.'),
+    ('fact_course_feedback', 'rating'): ('NEW', 'Star rating 1-5; other values are rejected by the upload script.'),
+    ('fact_course_feedback', 'would_recommend'): ('NEW', 'TRUE / FALSE: would recommend the course; empty = not asked or not answered.'),
+    ('fact_course_feedback', 'review_text'): ('NEW', 'Free-text review.'),
+    ('fact_course_feedback', 'recommendation_text'): ('NEW', 'Free-text recommendation / suggestion to improve the course.'),
+    ('fact_course_feedback', 'is_course_completed'): ('NEW', 'TRUE when the official completed the course (from iGOT). Empty: attendance in batch_id is used instead, else whether the official is an SMT or One-Day Participant.'),
 }
 for k in NOTES:
     assert k[1] in [c for c, _, _ in SCHEMA[k[0]]], k
