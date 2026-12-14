@@ -133,6 +133,7 @@ fact_smt_role,NEW,trained_date,DATE,NEW,Trained date on iGOT (month-wise trend).
 fact_smt_role,NEW,mt_batch_id,STRING,NEW,
 fact_smt_role,NEW,mt_batch_date,DATE,NEW,
 fact_smt_role,NEW,is_active,BOOL,NEW,FALSE = role withdrawn (not counted).
+fact_smt_role,NEW,is_slt_confirmed,BOOL,NEW,"TRUE = Eligible SLT as confirmed by the State (client SLT list), whatever the batch count."
 fact_batch,NEW,(table),,,"One row per blended-programme batch: SMT = State Master Trainer batch, ONE_DAY = One-Day batch."
 fact_batch,NEW,batch_id,STRING,NEW,
 fact_batch,NEW,batch_name,STRING,NEW,
@@ -165,6 +166,13 @@ map_district_alias,NEW,raw_district_name,STRING,NEW,
 map_district_alias,NEW,district_id,STRING,NEW,
 map_district_alias,NEW,mapped_by,STRING,NEW,
 map_district_alias,NEW,mapped_on,DATE,NEW,
+fact_one_day_reported,NEW,(table),,,One-Day participants on a State list that has no batch records (client workbook). Counted as One-Day Participants with this State and district; training_date feeds the trend. Optional: an empty table is loaded if the CSV is missing. Filled by load_kkk_workbook.py.
+fact_one_day_reported,NEW,person_id,STRING,NEW,
+fact_one_day_reported,NEW,state_id,STRING,NEW,
+fact_one_day_reported,NEW,district_id,STRING,NEW,
+fact_one_day_reported,NEW,district_raw,STRING,NEW,
+fact_one_day_reported,NEW,training_date,DATE,NEW,
+fact_one_day_reported,NEW,source,STRING,NEW,
 fact_course_feedback,NEW,(table),,,Course reviews and recommendations from officials (iGOT course ratings and reviews). One row per feedback. Optional: if the CSV is missing the upload script loads an empty table. Read by the Course feedback block of the CBC Central Dashboard.
 fact_course_feedback,NEW,feedback_id,STRING,NEW,
 fact_course_feedback,NEW,person_id,STRING,NEW,

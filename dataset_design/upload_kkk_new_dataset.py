@@ -126,6 +126,7 @@ SCHEMA = {
         ("person_id", "STRING", True), ("state_id", "STRING", True), ("role_assigned_date", "DATE", False),
         ("trained_date", "DATE", False), ("mt_batch_id", "STRING", False), ("mt_batch_date", "DATE", False),
         ("is_active", "BOOL", False),
+        ("is_slt_confirmed", "BOOL", False),                            # NEW (Dec 2026): SLT confirmed by the State
     ],
     "fact_batch": [
         ("batch_id", "STRING", True), ("batch_name", "STRING", False), ("batch_type", "STRING", True),
@@ -145,6 +146,10 @@ SCHEMA = {
     "map_district_alias": [
         ("source_system", "STRING", True), ("state_id", "STRING", True), ("raw_district_name", "STRING", True),
         ("district_id", "STRING", False), ("mapped_by", "STRING", False), ("mapped_on", "DATE", False),
+    ],
+    "fact_one_day_reported": [
+        ("person_id", "STRING", True), ("state_id", "STRING", True), ("district_id", "STRING", False),
+        ("district_raw", "STRING", False), ("training_date", "DATE", False), ("source", "STRING", False),
     ],
     "fact_course_feedback": [
         ("feedback_id", "STRING", True), ("person_id", "STRING", True), ("batch_id", "STRING", False),
@@ -167,10 +172,11 @@ UNIQUE_KEYS = {
     "fact_batch_trainer": ["batch_id", "person_id", "trainer_role"],
     "fact_batch_participant": ["batch_id", "person_id"], "etl_refresh_log": ["run_id"],
     "fact_course_feedback": ["feedback_id"],
+    "fact_one_day_reported": ["person_id"],
 }
 # Tables whose CSV may be missing: an empty table is loaded instead, so the
 # dashboard blocks that read them show "No results" rather than an error.
-OPTIONAL_TABLES = {"fact_course_feedback"}
+OPTIONAL_TABLES = {"fact_course_feedback", "fact_one_day_reported"}
 ALLOWED = {
     ("dim_state", "zone"): {"North", "South", "East", "West"},
     ("dim_state", "annexure"): {"A", "B"},
@@ -202,6 +208,8 @@ REFERENCES = {
     ("sec_user_state_access", "role_id"): ("dim_role", "role_id"),
     ("map_district_alias", "district_id"): ("dim_district", "district_id"),
     ("fact_course_feedback", "person_id"): ("dim_person", "person_id"),
+    ("fact_one_day_reported", "person_id"): ("dim_person", "person_id"),
+    ("fact_one_day_reported", "state_id"): ("dim_state", "state_id"),
     ("fact_course_feedback", "batch_id"): ("fact_batch", "batch_id"),
     ("fact_course_feedback", "state_id"): ("dim_state", "state_id"),
 }
@@ -287,6 +295,9 @@ def check_all():
         if table == "sec_user_state_access":
             df = add_national_users(df)
         expected = [c for c, _, _ in SCHEMA[table]]
+        for c, _, req in SCHEMA[table]:      # optional columns may be absent: filled with empty values
+            if c not in df.columns and not req:
+                df[c] = None
         missing = [c for c in expected if c not in df.columns]
         extra = [c for c in df.columns if c not in expected]
         if missing or extra:

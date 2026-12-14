@@ -30,7 +30,8 @@ CREATE TABLE IF NOT EXISTS `prj-kb-prd-looker-gcp-1014.kkk_v2.fact_smt_role` (
   trained_date DATE,
   mt_batch_id STRING,
   mt_batch_date DATE,
-  is_active BOOL
+  is_active BOOL,
+  is_slt_confirmed BOOL
 );
 
 -- One row per blended-programme batch: SMT = State Master Trainer batch, ONE_DAY = One-Day batch.
@@ -75,6 +76,16 @@ CREATE TABLE IF NOT EXISTS `prj-kb-prd-looker-gcp-1014.kkk_v2.map_district_alias
   district_id STRING,
   mapped_by STRING,
   mapped_on DATE
+);
+
+-- One-Day participants on a State list that has no batch records (client workbook). Counted as One-Day Participants with this State and district; training_date feeds the trend. Optional: an empty table is loaded if the CSV is missing. Filled by load_kkk_workbook.py.
+CREATE TABLE IF NOT EXISTS `prj-kb-prd-looker-gcp-1014.kkk_v2.fact_one_day_reported` (
+  person_id STRING NOT NULL,
+  state_id STRING NOT NULL,
+  district_id STRING,
+  district_raw STRING,
+  training_date DATE,
+  source STRING
 );
 
 -- Course reviews and recommendations from officials (iGOT course ratings and reviews). One row per feedback. Optional: if the CSV is missing the upload script loads an empty table. Read by the Course feedback block of the CBC Central Dashboard.
