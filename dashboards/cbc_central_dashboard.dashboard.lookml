@@ -1692,249 +1692,6 @@
     width: 24
     height: 1
     tab_name: batches
-  - name: strip_feedback
-    title: strip_feedback
-    model: karmayogi_kartavya_karyakram
-    explore: page_ui
-    type: single_value
-    fields:
-    - page_ui.strip_feedback
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    row: 33
-    col: 0
-    width: 24
-    height: 1
-    tab_name: batches
-  - name: tile_feedback
-    title: tile_feedback
-    model: karmayogi_kartavya_karyakram
-    explore: feedback
-    type: single_value
-    fields:
-    - course_feedback.feedback_card
-    - course_feedback.reviewer_count
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    listen: &id006
-      Zone: dim_state.zone
-      State: dim_state.state_name
-    row: 34
-    col: 0
-    width: 6
-    height: 3
-    tab_name: batches
-    filters: &id007
-      course_feedback.has_completed: 'Yes'
-  - name: tile_rating
-    title: tile_rating
-    model: karmayogi_kartavya_karyakram
-    explore: feedback
-    type: single_value
-    fields:
-    - course_feedback.rating_card
-    - course_feedback.rated_count
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    listen: *id006
-    row: 34
-    col: 6
-    width: 6
-    height: 3
-    tab_name: batches
-    filters: *id007
-  - name: tile_recommend
-    title: tile_recommend
-    model: karmayogi_kartavya_karyakram
-    explore: feedback
-    type: single_value
-    fields:
-    - course_feedback.recommend_card
-    - course_feedback.recommend_answered
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    listen: *id006
-    row: 34
-    col: 12
-    width: 6
-    height: 3
-    tab_name: batches
-    filters: *id007
-  - name: tile_high_rating
-    title: tile_high_rating
-    model: karmayogi_kartavya_karyakram
-    explore: feedback
-    type: single_value
-    fields:
-    - course_feedback.high_rating_card
-    - course_feedback.written_count
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    listen: *id006
-    row: 34
-    col: 18
-    width: 6
-    height: 3
-    tab_name: batches
-    filters: *id007
-  - name: strip_rating_chart
-    title: strip_rating_chart
-    model: karmayogi_kartavya_karyakram
-    explore: page_ui
-    type: single_value
-    fields:
-    - page_ui.strip_rating_chart
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    row: 37
-    col: 0
-    width: 9
-    height: 1
-    tab_name: batches
-  - name: strip_feedback_states
-    title: strip_feedback_states
-    model: karmayogi_kartavya_karyakram
-    explore: page_ui
-    type: single_value
-    fields:
-    - page_ui.strip_feedback_states
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    row: 37
-    col: 9
-    width: 15
-    height: 1
-    tab_name: batches
-  - name: rating_chart
-    title: Ratings received
-    model: karmayogi_kartavya_karyakram
-    explore: feedback
-    type: looker_bar
-    fields:
-    - course_feedback.rating_label
-    - course_feedback.feedback_count
-    filters:
-      course_feedback.has_completed: 'Yes'
-      course_feedback.rating: NOT NULL
-    sorts:
-    - course_feedback.rating_label desc
-    limit: 500
-    x_axis_gridlines: false
-    y_axis_gridlines: false
-    show_view_names: false
-    show_y_axis_labels: true
-    show_y_axis_ticks: true
-    show_x_axis_label: false
-    show_x_axis_ticks: true
-    y_axis_scale_mode: linear
-    x_axis_reversed: false
-    y_axis_reversed: false
-    plot_size_by_field: false
-    trellis: ''
-    stacking: ''
-    limit_displayed_rows: false
-    legend_position: center
-    show_legend: false
-    label_density: 25
-    x_axis_scale: auto
-    y_axis_combined: true
-    ordering: none
-    show_null_labels: false
-    show_totals_labels: false
-    show_silhouette: false
-    totals_color: '#808080'
-    font_size: '12'
-    series_colors:
-      course_feedback.feedback_count: '#F0961E'
-    series_labels:
-      course_feedback.feedback_count: Reviews
-    show_value_labels: true
-    column_spacing_ratio: 0.3
-    title_hidden: true
-    listen: *id006
-    row: 38
-    col: 0
-    width: 9
-    height: 7
-    tab_name: batches
-  - name: feedback_state_table
-    title: Feedback by State/UT
-    model: karmayogi_kartavya_karyakram
-    explore: feedback
-    type: looker_grid
-    fields:
-    - dim_state.state_name
-    - dim_state.zone
-    - course_feedback.feedback_count
-    - course_feedback.reviewer_count
-    - course_feedback.avg_rating
-    - course_feedback.high_rating_share
-    - course_feedback.recommend_share
-    - course_feedback.written_count
-    filters: *id007
-    sorts:
-    - course_feedback.feedback_count desc
-    limit: 500
-    total: true
-    show_view_names: false
-    show_row_numbers: false
-    transpose: false
-    truncate_text: true
-    hide_totals: false
-    hide_row_totals: false
-    size_to_fit: true
-    table_theme: white
-    limit_displayed_rows: false
-    enable_conditional_formatting: false
-    header_text_alignment: center
-    header_font_size: '13'
-    rows_font_size: '12'
-    header_font_color: '#0B3A75'
-    header_background_color: '#E3F2FD'
-    show_totals: true
-    show_row_totals: false
-    title_hidden: true
-    listen: *id006
-    row: 38
-    col: 9
-    width: 15
-    height: 7
-    tab_name: batches
   - name: strip_feedback_reviews
     title: strip_feedback_reviews
     model: karmayogi_kartavya_karyakram
@@ -1949,7 +1706,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 45
+    row: 33
     col: 0
     width: 24
     height: 1
@@ -1996,8 +1753,10 @@
     show_totals: false
     show_row_totals: false
     title_hidden: true
-    listen: *id006
-    row: 46
+    listen:
+      Zone: dim_state.zone
+      State: dim_state.state_name
+    row: 34
     col: 0
     width: 24
     height: 9
@@ -2016,7 +1775,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 55
+    row: 43
     col: 0
     width: 24
     height: 1
@@ -2145,10 +1904,10 @@
     header_background_color: '#E3F2FD'
     show_totals: false
     show_row_totals: false
-    series_labels: &id009
+    series_labels: &id007
       people_roster.activity_date: Training date
     title_hidden: true
-    listen: &id008
+    listen: &id006
       Zone: dim_state.zone
       State: dim_state.state_name
       Department: people_roster.department_label
@@ -2223,7 +1982,7 @@
     show_totals: false
     show_row_totals: false
     title_hidden: true
-    listen: *id008
+    listen: *id006
     row: 13
     col: 0
     width: 24
@@ -2291,9 +2050,9 @@
     header_background_color: '#E3F2FD'
     show_totals: false
     show_row_totals: false
-    series_labels: *id009
+    series_labels: *id007
     title_hidden: true
-    listen: *id008
+    listen: *id006
     row: 20
     col: 0
     width: 24
