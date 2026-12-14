@@ -62,7 +62,26 @@ Because every row has exactly one State and one district, district rows add up t
 
 **Access.** Every explore keeps only the States in `sec_user_state_access` for the signed-in e-mail. `state_id = 'ALL'`, or a role with scope `ALL_STATES` or `NATIONAL`, gives all 36. A State Nodal Officer only ever sees their own State, and the State dropdown lists only that State.
 
-## 3. Spec coverage
+## 3. Dashboard tabs (December 2026)
+
+Each dashboard has three tabs.
+
+| Tab | State Dashboard | CBC Central Dashboard |
+|---|---|---|
+| Overview | Header tiles of the State; **All States/UTs at a glance** (All-India SMTs and One-Day Participants, the State's share and rank, State-wise table of all 36 with the chosen State marked); District-wise; Department-wise; Group-wise; Activity trend | Header tiles; State-wise and Zone-wise; Department-wise; Group-wise; Activity trend; Target tracking |
+| Batches | **Batches and SMTs**: batch table (Batch type column; filters Batch type, Batch status, **SMT name**, **NLT name**), list of participants (with Batch type), **SMT-wise table** (batches completed / ongoing / scheduled, as lead / co-trainer, officials trained and enrolled, districts covered, Eligible SLT status) | **Batches and feedback**: Level 1 State summary, Level 2 batch list, list of participants, **Course feedback** (4 tiles, ratings chart, feedback by State/UT, latest written reviews and recommendations) |
+| Download data | Unchanged | Unchanged |
+
+New views: `state_summary` (explore `all_states`), `batch_trainer` (joined as `smt_trainer` / `nlt_trainer` in `batches` and `batch_participants`), `smt_activity` (explore `smt_trainers`), `course_feedback` (explore `feedback`).
+
+- **All States/UTs block.** Explore `all_states` is not limited by `sec_user_state_access` on purpose: it holds counts per State only, with no names, contact details or drill to people, so every State can compare itself with the others. The State filter only marks the chosen State.
+- **SMT / NLT.** Trainers of One-Day batches are SMTs; trainers of SMT batches are NLTs (National Lead Trainers).
+- **SMT-wise table.** An official trained by two co-trainers counts for each of them, so the table has no total row.
+- **Course feedback** reads `fact_course_feedback` and counts only officials who completed the course (`is_course_completed`, else attendance in the batch, else SMT or One-Day Participant).
+
+The generators in `scripts/generator/` (page_ui, cards, dashboards) predate the tabbed dashboards and are out of date: edit `views/ui/page_ui.view.lkml` and the two `.dashboard.lookml` files directly, and do not run `build_all.py` (it would overwrite them). `gen_dataset.py` is current.
+
+## 3a. Spec coverage (original specification)
 
 | Spec block | State Dashboard | CBC Central Dashboard |
 |---|---|---|
@@ -108,6 +127,8 @@ The switches sit in the strip above each block. Each switch is a link that reloa
 | `etl_refresh_log.status` | `SUCCESS`, `FAILED` |
 | `fact_monthly_target.month_start_date` | First day of the month; the target block uses `2026-11-01` … `2027-03-01` |
 | `fact_monthly_target.smt_target_cumulative` | Cumulative SMT headcount target (spec section 10) |
+| `fact_course_feedback.rating` | Whole number 1 to 5 (anything else is ignored) |
+| `fact_course_feedback.would_recommend`, `is_course_completed` | TRUE / FALSE / empty |
 
 Canonical `dim_state.state_name` values match the India map: Andaman and Nicobar Islands, Andhra Pradesh, Arunachal Pradesh, Assam, Bihar, Chandigarh, Chhattisgarh, Dadra and Nagar Haveli and Daman and Diu, Delhi, Goa, Gujarat, Haryana, Himachal Pradesh, Jammu and Kashmir, Jharkhand, Karnataka, Kerala, Ladakh, Lakshadweep, Madhya Pradesh, Maharashtra, Manipur, Meghalaya, Mizoram, Nagaland, Odisha, Puducherry, Punjab, Rajasthan, Sikkim, Tamil Nadu, Telangana, Tripura, Uttar Pradesh, Uttarakhand, West Bengal.
 
@@ -127,13 +148,16 @@ Canonical `dim_state.state_name` values match the India map: Andaman and Nicobar
 - **Target formula:** that the `smt_target_cumulative` formula (section 2) reads the Annexure plan correctly, in particular the baseline `smt_trained_till_aug` and balance batches `smt_batches_required − smt_batches`.
 - **District master:** the official district list and boundary source.
 - **Roadmap link:** the URL of the Roadmap view.
+- **Course feedback source:** the iGOT extract that fills `fact_course_feedback` (ratings, reviews, "would recommend", completion flag). Until it is loaded, the upload script loads an empty table and the feedback block shows no results.
+- **NLT definition:** that trainers of SMT batches are the National Lead Trainers to filter by.
 
 ## 8. Changing the project
 
 ```bash
 pip install lkml sqlglot pyyaml python-liquid duckdb
-python3 scripts/build_all.py   # regenerate page_ui, cards, dashboards, dataset design + run all static checks
+python3 scripts/generator/gen_dataset.py   # dataset design (schema CSV, change log, DDL) from the upload script
+python3 scripts/validate_lookml.py && python3 scripts/check_liquid.py && python3 scripts/check_sql.py   # static checks
 python3 tests/run_all.py       # run the derived-table SQL on mock data and check the business rules
 ```
 
-Edit `scripts/generator/*.py` rather than the generated files. The checks parse every file, cross-check every field, join, filter, sort and link, render every Liquid template and parse every SQL expression as BigQuery. The tests transpile the shipped BigQuery SQL to DuckDB and assert the rules above, including that district and Group totals equal the header tiles.
+Do not run `scripts/build_all.py`: its page_ui, cards and dashboard generators are out of date (section 3) and would overwrite the current files. The checks parse every file, cross-check every field, join, filter, sort and link, render every Liquid template and parse every SQL expression as BigQuery. The tests transpile the shipped BigQuery SQL to DuckDB and assert the rules above, including that district and Group totals equal the header tiles.

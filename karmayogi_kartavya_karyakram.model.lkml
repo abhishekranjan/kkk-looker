@@ -2,7 +2,8 @@
 # karmayogi_kartavya_karyakram.model.lkml
 #
 # Two dashboards built from one set of data, as the spec requires, each at
-# its own link and each organised in native dashboard tabs (Looker 26.4+):
+# its own link and each organised in three native dashboard tabs (Looker
+# 26.4+): Overview, Batches (with SMTs / feedback) and Download data:
 #   - CBC Central Dashboard  /dashboards/karmayogi_kartavya_karyakram::cbc_central_dashboard
 #   - State Dashboard        /dashboards/karmayogi_kartavya_karyakram::state_dashboard
 # Lists behind a number open by clicking it (drill); full lists are on
@@ -224,6 +225,25 @@ explore: batches {
     relationship: many_to_one
     sql_on: ${dim_group.group_id} = ${dim_person.group_id} ;;
   }
+  # Batches filtered by trainer name (State Dashboard: SMT name, NLT name).
+  # Two copies of batch_trainer, one per trainer type, so both filters can
+  # be used together. Joined only when a trainer field or filter is used.
+  join: smt_trainer {
+    from: batch_trainer
+    view_label: "Trainer: SMT"
+    type: left_outer
+    relationship: one_to_many
+    sql_on: ${smt_trainer.batch_id} = ${batch_register.batch_id}
+        AND ${smt_trainer.trainer_type_code} = 'SMT' ;;
+  }
+  join: nlt_trainer {
+    from: batch_trainer
+    view_label: "Trainer: NLT"
+    type: left_outer
+    relationship: one_to_many
+    sql_on: ${nlt_trainer.batch_id} = ${batch_register.batch_id}
+        AND ${nlt_trainer.trainer_type_code} = 'NLT' ;;
+  }
 }
 
 # ---------------------------------------------------------------------
@@ -260,6 +280,25 @@ explore: batch_participants {
     type: left_outer
     relationship: many_to_one
     sql_on: ${dim_group.group_id} = ${dim_person.group_id} ;;
+  }
+  # Batches filtered by trainer name (State Dashboard: SMT name, NLT name).
+  # Two copies of batch_trainer, one per trainer type, so both filters can
+  # be used together. Joined only when a trainer field or filter is used.
+  join: smt_trainer {
+    from: batch_trainer
+    view_label: "Trainer: SMT"
+    type: left_outer
+    relationship: one_to_many
+    sql_on: ${smt_trainer.batch_id} = ${batch_register.batch_id}
+        AND ${smt_trainer.trainer_type_code} = 'SMT' ;;
+  }
+  join: nlt_trainer {
+    from: batch_trainer
+    view_label: "Trainer: NLT"
+    type: left_outer
+    relationship: one_to_many
+    sql_on: ${nlt_trainer.batch_id} = ${batch_register.batch_id}
+        AND ${nlt_trainer.trainer_type_code} = 'NLT' ;;
   }
 }
 
@@ -365,6 +404,82 @@ explore: district_map {
   join: viewer {
     type: cross
     relationship: many_to_one
+  }
+}
+
+# ---------------------------------------------------------------------
+# all_states - one row per State/UT with its headline counts: the "All
+# States/UTs" block of the State Dashboard (All-India totals, State-wise
+# table with ranks, share of the chosen State).
+# NOT limited by sec_user_state_access on purpose: counts per State only,
+# no names, no contact details, no drill to people, so every State can
+# compare itself with the others.
+# ---------------------------------------------------------------------
+explore: all_states {
+  view_name: dim_state
+  label: "All States/UTs summary (counts only)"
+  group_label: "Karmayogi Kartavya Karyakram"
+
+  join: state_summary {
+    type: inner
+    relationship: one_to_one
+    sql_on: ${state_summary.state_id} = ${dim_state.state_id} ;;
+  }
+}
+
+# ---------------------------------------------------------------------
+# smt_trainers - one row per SMT (people_roster SMT rows) with what each
+# has done: One-Day batches completed / ongoing / scheduled, as lead or
+# co-trainer, officials trained, districts covered, Eligible SLT status.
+# SMT table on the Batches and SMTs tab of the State Dashboard.
+# ---------------------------------------------------------------------
+explore: smt_trainers {
+  view_name: people_roster
+  label: "SMT performance"
+  group_label: "Karmayogi Kartavya Karyakram"
+  sql_always_where: ${dim_state.is_accessible} AND ${people_roster.category_code} = 'SMT' ;;
+
+  join: dim_state {
+    type: inner
+    relationship: many_to_one
+    sql_on: ${dim_state.state_id} = ${people_roster.state_id} ;;
+  }
+  join: dim_district {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${dim_district.district_id} = ${people_roster.district_id} ;;
+  }
+  join: dim_group {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${dim_group.group_id} = ${people_roster.group_id} ;;
+  }
+  join: smt_activity {
+    type: left_outer
+    relationship: one_to_one
+    sql_on: ${smt_activity.person_id} = ${people_roster.person_id} ;;
+  }
+  join: viewer {
+    type: cross
+    relationship: many_to_one
+  }
+}
+
+# ---------------------------------------------------------------------
+# feedback - reviews and recommendations from officials who completed a
+# course (fact_course_feedback). Course feedback block on the Batches and
+# feedback tab of the CBC Central Dashboard.
+# ---------------------------------------------------------------------
+explore: feedback {
+  view_name: course_feedback
+  label: "Course feedback (reviews and recommendations)"
+  group_label: "Karmayogi Kartavya Karyakram"
+  sql_always_where: ${dim_state.is_accessible} ;;
+
+  join: dim_state {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${dim_state.state_id} = ${course_feedback.state_id} ;;
   }
 }
 
