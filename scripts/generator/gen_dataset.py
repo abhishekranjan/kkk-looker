@@ -32,6 +32,7 @@ TABLES = {  # table: (status, purpose)
     'fact_batch_trainer': ('NEW', 'Batch-conduct records (LEAD / CO): trainer names and the Eligible SLT rule.'),
     'fact_batch_participant': ('NEW', 'One row per person enrolled in a batch, with attendance. One-Day Participants = attendance recorded in a One-Day batch.'),
     'map_district_alias': ('NEW', 'Name matching: iGOT profile and geotag district names -> master district (used upstream when filling district_id).'),
+    'fact_online_enrolment': ('NEW', 'KKK online courses on iGOT: one row per official per course (SMT, ONE_DAY, MT_PROGRAMME), copied from kb_prod_dataset.user_enrolments_custom by load_kkk_online.py. Completing the SMT / One-Day course counts the official as SMT / One-Day Participant. Optional: empty table if the CSV is missing.'),
     'fact_one_day_reported': ('NEW', 'One-Day participants on a State list that has no batch records (client workbook). Counted as One-Day Participants with this State and district; training_date feeds the trend. Optional: an empty table is loaded if the CSV is missing. Filled by load_kkk_workbook.py.'),
     'fact_course_feedback': ('NEW', 'Course reviews and recommendations from officials (iGOT course ratings and reviews). One row per feedback. Optional: if the CSV is missing the upload script loads an empty table. Read by the Course feedback block of the CBC Central Dashboard.'),
     'etl_refresh_log': ('NEW', '"Data as on" = latest finished_at with status SUCCESS; also resets the Looker cache. The upload script adds a row per upload.'),
