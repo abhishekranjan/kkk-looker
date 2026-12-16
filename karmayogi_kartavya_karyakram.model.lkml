@@ -484,6 +484,34 @@ explore: feedback {
 }
 
 # ---------------------------------------------------------------------
+# online_courses - one row per official per KKK online course on iGOT
+# (fact_online_enrolment, loaded by load_kkk_online.py). Online courses
+# tab of the State Dashboard. Officials whose State is not identified
+# appear only when no State is chosen.
+# ---------------------------------------------------------------------
+explore: online_courses {
+  view_name: online_enrolment
+  label: "Online courses (iGOT)"
+  group_label: "Karmayogi Kartavya Karyakram"
+  sql_always_where: ${dim_state.is_accessible} ;;
+
+  join: dim_state {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${dim_state.state_id} = ${online_enrolment.state_id} ;;
+  }
+  join: dim_group {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${dim_group.group_id} = ${online_enrolment.group_id} ;;
+  }
+  join: viewer {
+    type: cross
+    relationship: many_to_one
+  }
+}
+
+# ---------------------------------------------------------------------
 # page_ui - static HTML (header band, page bars, section bars, switches,
 # legends, download panels, footer). Hidden; used only by dashboard tiles.
 # ---------------------------------------------------------------------

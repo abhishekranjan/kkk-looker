@@ -1,3 +1,19 @@
+Online courses on iGOT (16 Dec 2026) - changes since KKK_github_update_ALL.zip
+
+FIRST run dataset_design/load_kkk_online.py (CHECK_ONLY = False). Deploying the LookML before the table
+fact_online_enrolment exists breaks every tile.
+
+ADD:      views/online_enrolment.view.lkml, dataset_design/load_kkk_online.py
+REPLACE:  views/people_roster.view.lkml        SMT / One-Day = State records OR completed online course; source flags
+          dashboards/state_dashboard.dashboard.lookml   Batches tab -> Online courses (iGOT); filters Online course,
+                                               Course status; batch filters removed; "Counted from" in downloads
+          karmayogi_kartavya_karyakram.model.lkml   + explore online_courses
+          views/ui/page_ui.view.lkml           notes for the Online courses tab
+          dataset_design/upload_kkk_new_dataset.py, kkk_dataset_v2.csv, dataset_changes.csv, bigquery_ddl.sql,
+          scripts/generator/gen_dataset.py     + fact_online_enrolment (optional)
+          tests/harness.py, tests/mock_data.py, tests/test_enhancements.py, README.md (3c), CHANGES.txt
+
+======================================================================
 Client workbook -> kkk_dataset (14 Dec 2026) - changes since the previous zip
 
 REPLACE:

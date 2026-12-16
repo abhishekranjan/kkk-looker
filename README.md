@@ -91,6 +91,22 @@ The generators in `scripts/generator/` (page_ui, cards, dashboards) predate the 
 - `dim_district` is the official district list (the district map's 724 districts; ids `<State>-M<nnn>` for districts that were not in the old master) plus any other rows of the old table.
 - SMT trained dates are not in the workbook. Set `KKK_CONTENT_IDS` to take them from iGOT certificates; otherwise SMTs show in the current month of the trend.
 
+## 3c. Online courses on iGOT (December 2026)
+
+`dataset_design/load_kkk_online.py` copies the three KKK courses from `kb_prod_dataset.user_enrolments_custom` into `kkk_dataset.fact_online_enrolment` (one row per official per course). Re-run it whenever fresh online numbers are needed; it does not touch the offline data.
+
+| content_id | Course | Counts as |
+|---|---|---|
+| do_114703217707188224131 | State Master Trainer course | SMT, when Completed |
+| do_1146196573293445121655 | One-Day Participants course | One-Day Participant, when Completed |
+| do_114542450702696448111 | Master Trainers Training Programme | Shown on the Online courses tab only |
+
+- **Combined counts.** SMT = on a State's SMT list OR completed the SMT course; One-Day = on a State's records OR completed the One-Day course; each person once. `people_roster.source_label` (Counted from: Offline only / Online only / Offline and online) is on the Online courses tab and in the downloads.
+- **Completed** = certificate issued or completed status on iGOT. The completion date fills missing training dates in the trend.
+- **State/UT** of an online official: the State on the KKK lists, else the State named in their iGOT State Government organisation; otherwise not identified (All India only).
+- **State Dashboard tabs:** Overview, Online courses (iGOT), Download data. The batch table, SMT/NLT filters and SMT-wise batch table are off the dashboard until batch data exists; their views and explores remain.
+- Deploy order: run `load_kkk_online.py` before deploying this LookML (people_roster reads `fact_online_enrolment`).
+
 ## 3a. Spec coverage (original specification)
 
 | Spec block | State Dashboard | CBC Central Dashboard |
