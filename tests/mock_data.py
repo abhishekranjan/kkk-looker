@@ -128,6 +128,17 @@ def build(con):
       ('r2',TIMESTAMP '2026-11-17 20:00:00',TIMESTAMP '2026-11-17 20:10:00','FAILED'))
       t(run_id,started_at,finished_at,status)""")
     con.execute("ALTER TABLE ds.dim_person ADD COLUMN IF NOT EXISTS profile_state_id VARCHAR")
+    # State-confirmed SLTs and State-reported One-Day lists (empty here; test_enhancements fills them)
+    con.execute("ALTER TABLE ds.fact_smt_role ADD COLUMN IF NOT EXISTS is_slt_confirmed BOOLEAN")
+    con.execute("""CREATE OR REPLACE TABLE ds.fact_one_day_reported (person_id VARCHAR, state_id VARCHAR,
+                   district_id VARCHAR, district_raw VARCHAR, training_date DATE, source VARCHAR)""")
+    # Online iGOT courses (empty here; test_enhancements fills it)
+    con.execute("""CREATE OR REPLACE TABLE ds.fact_online_enrolment (user_id VARCHAR, content_id VARCHAR,
+                   course_code VARCHAR, course_name VARCHAR, igot_course_name VARCHAR, full_name VARCHAR,
+                   designation VARCHAR, organisation VARCHAR, group_id VARCHAR, mobile VARCHAR, email VARCHAR,
+                   state_id VARCHAR, state_source VARCHAR, enrolled_date DATE, status VARCHAR, status_raw VARCHAR,
+                   progress_pct DOUBLE, completed_date DATE, has_certificate BOOLEAN, certificate_date DATE,
+                   assessment_result VARCHAR, score_pct DOUBLE, rating DOUBLE)""")
     # course feedback: F1 attended D02 (completed), F2 enrolled in D02 but absent (not completed),
     # F3 online course by an SMT (completed via roster), F4 rating out of range, F5 explicit flag wins,
     # F6 MP batch

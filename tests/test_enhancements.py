@@ -59,4 +59,55 @@ assert F['F3'][4] is True and F['F3'][1] == 'OD' and F['F3'][5] is None, "SMT ->
 assert F['F4'][3] is None, "rating outside 1-5 ignored"
 assert F['F5'][4] is True and F['F5'][1] == 'GA', "explicit completion flag; batch-less row: State given in the feedback row first"
 assert F['F6'][1] == 'MP' and F['F6'][2] == 'ONE_DAY'
+print("\n== State lists without batch records (KKK workbook)")
+con2 = duckdb.connect(); mock.build(con2)
+con2.execute("UPDATE ds.fact_smt_role SET is_slt_confirmed = TRUE WHERE person_id = 'P06'")
+con2.execute("""INSERT INTO ds.fact_one_day_reported VALUES
+  ('P40', 'OD', 'OD_PUR', 'Puri', DATE '2026-08-14', 'list'),
+  ('P41', 'OD', NULL, 'Unknown', NULL, 'list'),
+  ('P20', 'MP', 'MP_BHO', 'Bhopal', DATE '2026-12-01', 'list'),
+  ('P42', 'XX', NULL, NULL, NULL, 'list')""")
+harness.build_all(con2)
+R = {(r[0], r[1]): r for r in q(con2, "select person_id, category_code, state_id, district_id, activity_date from dt_people_roster")}
+assert ('P06', 'SLT') in R and R[('P06', 'SLT')][4] is None, "State-confirmed SLT counted (no date)"
+assert R[('P40', 'ONE_DAY')][2:4] == ('OD', 'OD_PUR') and R[('P40', 'ONE_DAY')][4] == D(2026, 8, 14)
+assert R[('P41', 'ONE_DAY')][3] == 'OD_NA', "reported participant without district -> District not available"
+assert R[('P20', 'ONE_DAY')][2] == 'OD', "attended batch D01 (Sep) is earlier than the reported list row (Dec)"
+assert ('P42', 'ONE_DAY') not in R, "unknown State left out"
+n = q(con2, "select count(*) from dt_people_roster where category_code = 'ONE_DAY'")[0][0]
+assert n == 8, n   # 6 from batches + P40 + P41 (P20 already counted)
+assert q(con2, "select count(*) from dt_people_roster where category_code='SLT' and person_id='P06'")[0][0] == 1
+print("\n== Online (iGOT) courses combined with State records")
+con3 = duckdb.connect(); mock.build(con3)
+con3.execute("""INSERT INTO ds.fact_online_enrolment (user_id, course_code, course_name, full_name, designation,
+                organisation, group_id, state_id, state_source, enrolled_date, status, completed_date, has_certificate, rating)
+  VALUES
+  ('P01', 'SMT', 'State Master Trainer course', 'Asha Rao', 'x', 'iGOT org', 'A', 'OD', 'KKK list', DATE '2026-05-01', 'Completed', DATE '2026-05-20', TRUE, 4.0),
+  ('U90', 'SMT', 'State Master Trainer course', 'Online Smt', 'DS', 'Dept Health', 'B', 'OD', 'iGOT organisation', DATE '2026-06-01', 'Completed', DATE '2026-06-15', TRUE, 5.0),
+  ('U91', 'SMT', 'State Master Trainer course', 'Still Learning', 'DS', 'Dept', 'B', 'OD', 'iGOT organisation', DATE '2026-06-01', 'In progress', NULL, FALSE, NULL),
+  ('P20', 'ONE_DAY', 'One-Day Participants course', 'x', 'x', 'x', NULL, 'OD', 'KKK list', DATE '2026-08-01', 'Completed', DATE '2026-08-02', TRUE, NULL),
+  ('U92', 'ONE_DAY', 'One-Day Participants course', 'Online Only', 'SO', 'Collectorate', NULL, 'MP', 'iGOT organisation', DATE '2026-10-01', 'Completed', DATE '2026-10-05', TRUE, NULL),
+  ('U93', 'ONE_DAY', 'One-Day Participants course', 'No State', 'SO', 'Ministry', NULL, NULL, 'Not identified', DATE '2026-10-01', 'Completed', DATE '2026-10-05', TRUE, NULL),
+  ('U94', 'MT_PROGRAMME', 'Master Trainers Training Programme', 'Nlt', 'x', 'x', NULL, NULL, 'Not identified', DATE '2026-03-01', 'Completed', DATE '2026-03-05', TRUE, NULL)""")
+harness.build_all(con3)
+R = {(r[0], r[1]): r for r in q(con3, """select person_id, category_code, state_id, in_state_list, online_completed,
+                                         activity_date, full_name, group_id from dt_people_roster""")}
+assert R[('P01', 'SMT')][3:5] == (True, True), "listed SMT who also completed online"
+assert ('U90', 'SMT') in R and R[('U90', 'SMT')][3:5] == (False, True) and R[('U90', 'SMT')][5] == D(2026, 6, 15), \
+    "online-only SMT counted, dated by completion"
+assert R[('U90', 'SMT')][6] == 'Online Smt' and R[('U90', 'SMT')][7] == 'B', "iGOT profile used"
+assert ('U91', 'SMT') not in R, "in progress does not count"
+assert R[('P20', 'ONE_DAY')][3:5] == (True, True)
+assert R[('U92', 'ONE_DAY')][2] == 'MP' and R[('U92', 'ONE_DAY')][3:5] == (False, True)
+assert ('U93', 'ONE_DAY') not in R, "no State: not in State counts"
+assert not any(k[0] == 'U94' for k in R), "Master Trainers Programme does not make an SMT or One-Day participant"
+O = {(r[0], r[1]): r for r in q(con3, "select user_id, course_code, in_state_list from dt_online_enrolment")}
+assert O[('P01', 'SMT')][2] is True and O[('U90', 'SMT')][2] is False
+assert O[('P20', 'ONE_DAY')][2] is True and O[('U94', 'MT_PROGRAMME')][2] is None
+src = dict(q(con3, """select case when in_state_list and online_completed then 'both' when in_state_list then 'offline'
+                       else 'online' end, count(*) from dt_people_roster where category_code='SMT' group by 1"""))
+assert src.get('online') == 1 and src.get('both') == 1, src
+smt_before = q(con, "select count(*) from dt_people_roster where category_code='SMT'")[0][0]
+smt_after = q(con3, "select count(*) from dt_people_roster where category_code='SMT'")[0][0]
+assert smt_after == smt_before + 1, (smt_before, smt_after)
 print("\nALL ENHANCEMENT ASSERTIONS PASSED")
