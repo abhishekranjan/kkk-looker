@@ -9,7 +9,10 @@
 #             or confirmed as SLT by the State (fact_smt_role.is_slt_confirmed)
 #   ONE_DAY   official whose attendance is recorded in >= 1 one-day batch,
 #             or who is on a State's One-Day participant list
-#             (fact_one_day_reported: lists without batch records)
+#             (fact_one_day_reported: lists without batch records),
+#             or who completed the One-Day Participants online course
+#   (SMT also counts officials who completed the State Master Trainer
+#   online course; fact_online_enrolment, loaded by load_kkk_online.py)
 #
 # Attribution (as defined in both specs):
 #   SMT / SLT  State   = State of the SMT (fact_smt_role.state_id)
@@ -31,18 +34,37 @@ view: people_roster {
     # datagroup_trigger: daily_refresh
     sql:
       WITH
+      -- Profiles: dim_person (KKK lists) first; officials known only from the
+      -- online courses (fact_online_enrolment) take their iGOT profile.
       person AS (
         SELECT person_id, full_name, designation, department_name, organisation_name,
                group_id, profile_district_id, mobile, email
         FROM (
-          SELECT CAST(p.person_id AS STRING) AS person_id, p.full_name, p.designation,
-                 p.department_name, p.organisation_name, CAST(p.group_id AS STRING) AS group_id,
-                 CAST(p.profile_district_id AS STRING) AS profile_district_id, p.mobile, p.email,
-                 ROW_NUMBER() OVER (PARTITION BY p.person_id ORDER BY p.profile_updated_at DESC) AS rn
-          FROM `@{bq_dataset}.dim_person` AS p
-          WHERE p.person_id IS NOT NULL
+          SELECT u.*, ROW_NUMBER() OVER (PARTITION BY u.person_id ORDER BY u.src, u.updated DESC) AS rn
+          FROM (
+            SELECT CAST(p.person_id AS STRING) AS person_id, p.full_name, p.designation,
+                   p.department_name, p.organisation_name, CAST(p.group_id AS STRING) AS group_id,
+                   CAST(p.profile_district_id AS STRING) AS profile_district_id, p.mobile, p.email,
+                   0 AS src, p.profile_updated_at AS updated
+            FROM `@{bq_dataset}.dim_person` AS p
+            WHERE p.person_id IS NOT NULL
+            UNION ALL
+            SELECT CAST(o.user_id AS STRING), o.full_name, o.designation, o.organisation, CAST(NULL AS STRING),
+                   CAST(o.group_id AS STRING), CAST(NULL AS STRING), o.mobile, o.email,
+                   1, CAST(NULL AS TIMESTAMP)
+            FROM `@{bq_dataset}.fact_online_enrolment` AS o
+            WHERE o.user_id IS NOT NULL
+          ) AS u
         ) AS x
         WHERE rn = 1
+      ),
+      -- Online (iGOT) course completions that count towards SMT / One-Day
+      online_done AS (
+        SELECT CAST(user_id AS STRING) AS person_id, course_code, state_id,
+               MIN(completed_date) AS completed_date
+        FROM `@{bq_dataset}.fact_online_enrolment`
+        WHERE status = 'Completed' AND course_code IN ('SMT', 'ONE_DAY') AND user_id IS NOT NULL
+        GROUP BY 1, 2, 3
       ),
       valid_state AS (
         SELECT DISTINCT state_id FROM `@{bq_dataset}.dim_state` WHERE state_id IS NOT NULL
@@ -66,8 +88,10 @@ view: people_roster {
         WHERE batch_id IS NOT NULL AND NOT COALESCE(is_cancelled, FALSE)
       ),
 
-      -- SMTs: one row per person (latest training record wins)
-      smt AS (
+      -- SMTs: on a State's SMT list (latest record wins) OR completed the
+      -- State Master Trainer online course. Online completion date fills a
+      -- missing trained date.
+      smt_list AS (
         SELECT person_id, state_id, trained_date, role_assigned_date, mt_batch_id, mt_batch_date, is_slt_confirmed
         FROM (
           SELECT CAST(r.person_id AS STRING) AS person_id, r.state_id, r.trained_date,
@@ -79,6 +103,19 @@ view: people_roster {
           WHERE r.person_id IS NOT NULL AND COALESCE(r.is_active, TRUE)
         ) AS x
         WHERE rn = 1 AND state_id IN (SELECT state_id FROM valid_state)
+      ),
+      smt AS (
+        SELECT COALESCE(l.person_id, o.person_id) AS person_id,
+               COALESCE(l.state_id, o.state_id) AS state_id,
+               COALESCE(l.trained_date, o.completed_date) AS trained_date,
+               l.role_assigned_date, l.mt_batch_id, l.mt_batch_date,
+               COALESCE(l.is_slt_confirmed, FALSE) AS is_slt_confirmed,
+               l.person_id IS NOT NULL AS in_state_list,
+               o.person_id IS NOT NULL AS online_completed,
+               o.completed_date AS online_completed_date
+        FROM smt_list AS l
+        FULL OUTER JOIN (SELECT * FROM online_done WHERE course_code = 'SMT') AS o ON o.person_id = l.person_id
+        WHERE COALESCE(l.state_id, o.state_id) IN (SELECT state_id FROM valid_state)
       ),
 
       -- One-day batches conducted (batch over, not cancelled), per trainer
@@ -110,7 +147,7 @@ view: people_roster {
       ),
       smt_final AS (
         SELECT s.person_id, s.state_id, s.trained_date, s.role_assigned_date, s.mt_batch_id, s.mt_batch_date,
-               s.is_slt_confirmed,
+               s.is_slt_confirmed, s.in_state_list, s.online_completed, s.online_completed_date,
                COALESCE(c.batches_conducted, 0) AS batches_conducted,
                c.batch_ids_conducted,
                CASE
@@ -138,9 +175,14 @@ view: people_roster {
                training_date, 1
         FROM `@{bq_dataset}.fact_one_day_reported`
         WHERE person_id IS NOT NULL
+        UNION ALL
+        -- completed the One-Day Participants online course
+        SELECT person_id, CAST(NULL AS STRING), state_id, CAST(NULL AS STRING), completed_date, 2
+        FROM online_done
+        WHERE course_code = 'ONE_DAY'
       ),
       attended AS (
-        SELECT person_id, batch_id, state_id, district_id, attended_date,
+        SELECT person_id, batch_id, state_id, district_id, attended_date, src,
                ROW_NUMBER() OVER (PARTITION BY person_id
                                   ORDER BY attended_date IS NULL, attended_date, src, batch_id) AS rn
         FROM attended_all
@@ -149,13 +191,17 @@ view: people_roster {
       attended_agg AS (
         SELECT person_id,
                COUNT(DISTINCT batch_id) AS one_day_batches_attended,
-               STRING_AGG(DISTINCT batch_id, ', ' ORDER BY batch_id) AS one_day_batch_ids
+               STRING_AGG(DISTINCT batch_id, ', ' ORDER BY batch_id) AS one_day_batch_ids,
+               LOGICAL_OR(src IN (0, 1)) AS in_state_list,
+               LOGICAL_OR(src = 2) AS online_completed,
+               MIN(IF(src = 2, attended_date, NULL)) AS online_completed_date
         FROM attended
         GROUP BY person_id
       ),
       one_day AS (
         SELECT a.person_id, a.state_id, a.district_id AS geo_district_id, a.attended_date,
-               a.batch_id AS first_batch_id, g.one_day_batches_attended, g.one_day_batch_ids
+               a.batch_id AS first_batch_id, g.one_day_batches_attended, g.one_day_batch_ids,
+               g.in_state_list, g.online_completed, g.online_completed_date
         FROM attended AS a
         JOIN attended_agg AS g ON g.person_id = a.person_id
         WHERE a.rn = 1
@@ -174,18 +220,21 @@ view: people_roster {
                trained_date, mt_batch_id, mt_batch_date, batches_conducted, batch_ids_conducted,
                eligibility_met_date, is_slt_confirmed,
                CAST(NULL AS INT64) AS one_day_batches_attended, CAST(NULL AS STRING) AS one_day_batch_ids,
-               CAST(NULL AS STRING) AS one_day_first_batch_id, CAST(NULL AS DATE) AS one_day_training_date
+               CAST(NULL AS STRING) AS one_day_first_batch_id, CAST(NULL AS DATE) AS one_day_training_date,
+               in_state_list, online_completed, online_completed_date
         FROM smt_final
         UNION ALL
         SELECT person_id, 'SLT', state_id, NULL, eligibility_met_date,
                trained_date, mt_batch_id, mt_batch_date, batches_conducted, batch_ids_conducted,
-               eligibility_met_date, is_slt_confirmed, NULL, NULL, NULL, NULL
+               eligibility_met_date, is_slt_confirmed, NULL, NULL, NULL, NULL,
+               in_state_list, online_completed, online_completed_date
         FROM smt_final
         WHERE eligibility_met_date IS NOT NULL OR is_slt_confirmed
         UNION ALL
         SELECT person_id, 'ONE_DAY', state_id, geo_district_id, attended_date,
                NULL, NULL, NULL, NULL, NULL, NULL, FALSE,
-               one_day_batches_attended, one_day_batch_ids, first_batch_id, attended_date
+               one_day_batches_attended, one_day_batch_ids, first_batch_id, attended_date,
+               in_state_list, online_completed, online_completed_date
         FROM one_day
       )
 
@@ -214,7 +263,10 @@ view: people_roster {
         r.one_day_batches_attended,
         r.one_day_batch_ids,
         r.one_day_training_date,
-        bt.trainer_names AS one_day_trainer_names
+        bt.trainer_names AS one_day_trainer_names,
+        r.in_state_list,
+        r.online_completed,
+        r.online_completed_date
       FROM roster AS r
       LEFT JOIN person AS p          ON p.person_id = r.person_id
       LEFT JOIN valid_district AS pd ON pd.district_id = p.profile_district_id AND pd.state_id = r.state_id
@@ -349,6 +401,39 @@ view: people_roster {
     convert_tz: no
     sql: ${TABLE}.eligibility_met_date ;;
   }
+  # ---- Offline (State records) and online (iGOT course) -------------------
+  dimension: in_state_list {
+    label: "On State records (offline)"
+    type: yesno
+    sql: COALESCE(${TABLE}.in_state_list, FALSE) ;;
+  }
+  dimension: online_completed {
+    label: "Completed the online course"
+    type: yesno
+    sql: COALESCE(${TABLE}.online_completed, FALSE) ;;
+  }
+  dimension: online_completed_date {
+    label: "Online course completed on"
+    type: date
+    datatype: date
+    convert_tz: no
+    sql: ${TABLE}.online_completed_date ;;
+  }
+  dimension: source_label {
+    label: "Counted from"
+    description: "Offline = State records (lists or batch attendance); Online = completed the matching iGOT course."
+    type: string
+    sql: CASE WHEN ${in_state_list} AND ${online_completed} THEN 'Offline and online'
+              WHEN ${in_state_list} THEN 'Offline only'
+              WHEN ${online_completed} THEN 'Online only' END ;;
+    order_by_field: source_sort
+  }
+  dimension: source_sort {
+    hidden: yes
+    type: number
+    sql: CASE WHEN ${in_state_list} AND ${online_completed} THEN 2 WHEN ${in_state_list} THEN 1 ELSE 3 END ;;
+  }
+
   # SMT table (State Dashboard): where the SMT stands against the Eligible
   # SLT rule. Meaningful on SMT and SLT rows only.
   dimension: slt_progress {
