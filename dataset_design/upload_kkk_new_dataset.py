@@ -147,6 +147,31 @@ SCHEMA = {
         ("source_system", "STRING", True), ("state_id", "STRING", True), ("raw_district_name", "STRING", True),
         ("district_id", "STRING", False), ("mapped_by", "STRING", False), ("mapped_on", "DATE", False),
     ],
+    "fact_online_enrolment": [
+        ("user_id", "STRING", True),
+        ("content_id", "STRING", True),
+        ("course_code", "STRING", True),
+        ("course_name", "STRING", False),
+        ("igot_course_name", "STRING", False),
+        ("full_name", "STRING", False),
+        ("designation", "STRING", False),
+        ("organisation", "STRING", False),
+        ("group_id", "STRING", False),
+        ("mobile", "STRING", False),
+        ("email", "STRING", False),
+        ("state_id", "STRING", False),
+        ("state_source", "STRING", False),
+        ("enrolled_date", "DATE", False),
+        ("status", "STRING", False),
+        ("status_raw", "STRING", False),
+        ("progress_pct", "FLOAT64", False),
+        ("completed_date", "DATE", False),
+        ("has_certificate", "BOOL", False),
+        ("certificate_date", "DATE", False),
+        ("assessment_result", "STRING", False),
+        ("score_pct", "FLOAT64", False),
+        ("rating", "FLOAT64", False),
+    ],
     "fact_one_day_reported": [
         ("person_id", "STRING", True), ("state_id", "STRING", True), ("district_id", "STRING", False),
         ("district_raw", "STRING", False), ("training_date", "DATE", False), ("source", "STRING", False),
@@ -173,10 +198,11 @@ UNIQUE_KEYS = {
     "fact_batch_participant": ["batch_id", "person_id"], "etl_refresh_log": ["run_id"],
     "fact_course_feedback": ["feedback_id"],
     "fact_one_day_reported": ["person_id"],
+    "fact_online_enrolment": ["user_id", "course_code"],
 }
 # Tables whose CSV may be missing: an empty table is loaded instead, so the
 # dashboard blocks that read them show "No results" rather than an error.
-OPTIONAL_TABLES = {"fact_course_feedback", "fact_one_day_reported"}
+OPTIONAL_TABLES = {"fact_course_feedback", "fact_one_day_reported", "fact_online_enrolment"}
 ALLOWED = {
     ("dim_state", "zone"): {"North", "South", "East", "West"},
     ("dim_state", "annexure"): {"A", "B"},

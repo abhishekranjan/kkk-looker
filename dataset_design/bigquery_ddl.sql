@@ -78,6 +78,33 @@ CREATE TABLE IF NOT EXISTS `prj-kb-prd-looker-gcp-1014.kkk_v2.map_district_alias
   mapped_on DATE
 );
 
+-- KKK online courses on iGOT: one row per official per course (SMT, ONE_DAY, MT_PROGRAMME), copied from kb_prod_dataset.user_enrolments_custom by load_kkk_online.py. Completing the SMT / One-Day course counts the official as SMT / One-Day Participant. Optional: empty table if the CSV is missing.
+CREATE TABLE IF NOT EXISTS `prj-kb-prd-looker-gcp-1014.kkk_v2.fact_online_enrolment` (
+  user_id STRING NOT NULL,
+  content_id STRING NOT NULL,
+  course_code STRING NOT NULL,
+  course_name STRING,
+  igot_course_name STRING,
+  full_name STRING,
+  designation STRING,
+  organisation STRING,
+  group_id STRING,
+  mobile STRING,
+  email STRING,
+  state_id STRING,
+  state_source STRING,
+  enrolled_date DATE,
+  status STRING,
+  status_raw STRING,
+  progress_pct FLOAT64,
+  completed_date DATE,
+  has_certificate BOOL,
+  certificate_date DATE,
+  assessment_result STRING,
+  score_pct FLOAT64,
+  rating FLOAT64
+);
+
 -- One-Day participants on a State list that has no batch records (client workbook). Counted as One-Day Participants with this State and district; training_date feeds the trend. Optional: an empty table is loaded if the CSV is missing. Filled by load_kkk_workbook.py.
 CREATE TABLE IF NOT EXISTS `prj-kb-prd-looker-gcp-1014.kkk_v2.fact_one_day_reported` (
   person_id STRING NOT NULL,
