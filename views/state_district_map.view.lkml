@@ -4,11 +4,13 @@
 # in the same red / yellow / green as the CBC Central Dashboard map.
 #
 # Shapes: maps/india_states_districts.topojson (layer
-# india_states_districts): all districts first, then all States on top,
-# then two invisible scale anchors. Only the shapes given a colour are
+# india_states_districts): all districts first, then all States, then two
+# invisible scale anchors. Looker draws borders as one layer over all the
+# colours, so district shapes share no borders and are shrunk by a hair:
+# no district lines are drawn anywhere, and the chosen State's districts
+# are separated by thin white gaps. Only shapes given a colour are
 # painted; the rest are transparent (empty_color on the tile). So:
-#   no State chosen  -> every State on top of its districts: the
-#                       whole-India State map
+#   no State chosen  -> States only (districts get no colour)
 #   State chosen     -> its district rows + the other States' rows; the
 #                       chosen State's own outline is left transparent, so
 #                       its districts show through.
@@ -117,6 +119,8 @@ view: state_district_map {
     type: number
     sql: CASE
            WHEN LOGICAL_OR(${TABLE}.level = 'anchor') THEN MAX(${TABLE}.anchor_value)
+           -- no State chosen: districts get no colour (transparent), States only
+           WHEN LOGICAL_OR(${TABLE}.level = 'district') AND {% if focus_state._is_filtered %}FALSE{% else %}TRUE{% endif %} THEN NULL
          {% if map_metric._parameter_value == 'smt' %}
            WHEN LOGICAL_OR(${TABLE}.level = 'state') THEN IF(LOGICAL_OR(${TABLE}.smt_done), 1, 3)
            ELSE IF(SUM(${TABLE}.smt) > 0, 1, 3)
