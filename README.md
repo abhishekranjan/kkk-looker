@@ -93,13 +93,13 @@ The generators in `scripts/generator/` (page_ui, cards, dashboards) predate the 
 
 ## 3c. iGOT batches combined with the State lists (December 2026)
 
-The three KKK courses are blended programmes on iGOT. `dataset_design/load_kkk_igot.py` loads their batches and replaces the batch tables; `load_kkk_workbook.py` loads the State lists and no longer touches the batch tables.
+The KKK courses (SMT and the two One-Day courses) are blended programmes on iGOT. The Master Trainers Training Programme (do_114542450702696448111) is no longer loaded or counted. `dataset_design/load_kkk_igot.py` loads their batches and replaces the batch tables; `load_kkk_workbook.py` loads the State lists and no longer touches the batch tables.
 
 | content_id | Programme | Batch type |
 |---|---|---|
 | do_114703217707188224131 | SMT training | SMT |
 | do_1146196573293445121655 | One-Day training | ONE_DAY |
-| do_114542450702696448111 | Master Trainers Programme | MT_PROGRAMME |
+| do_1146933153763164161170 | One-Day training (second 1 Day Participants course) | ONE_DAY |
 
 - **Sources** (kb_prod_dataset): `content` (batches, dates), `bp_enrolments` (venue, session dates, offline attendance, instructors), `user_enrolments` (enrolment and completion per batch), `user_enrolments_custom` (profile, progress, score, rating).
 - **Targets** (kkk_dataset): `fact_batch`, `fact_batch_participant`, `fact_batch_trainer` (+`trainer_name`), `fact_online_enrolment`.
