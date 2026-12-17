@@ -1410,7 +1410,7 @@
   - name: batch_table
     title: Batches
     model: karmayogi_kartavya_karyakram
-    explore: batches
+    explore: state_batches
     type: looker_grid
     fields:
     - batch_register.batch_id_and_name
@@ -1421,6 +1421,7 @@
     - batch_register.district_and_venue
     - batch_register.enrolled_count
     - batch_register.attended_count
+    - batch_state_link.people_from_state
     - batch_register.main_department
     - batch_register.trainer_names
     - batch_register.co_trainer_names
@@ -1481,7 +1482,7 @@
   - name: batch_participants
     title: List of participants
     model: karmayogi_kartavya_karyakram
-    explore: batch_participants
+    explore: state_batch_participants
     type: looker_grid
     fields:
     - dim_state.state_name
