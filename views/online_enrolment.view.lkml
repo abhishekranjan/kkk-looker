@@ -3,16 +3,16 @@
 # iGOT (table fact_online_enrolment, copied from kb_prod_dataset.
 # user_enrolments_custom by dataset_design/load_kkk_igot.py).
 #
-#   Courses   SMT           State Master Trainer course
-#             ONE_DAY       One-Day Participants course
-#             MT_PROGRAMME  Master Trainers Training Programme
+#   Courses   SMT      State Master Trainer course
+#             ONE_DAY  1 Day Participants courses (two iGOT courses; an
+#                      official in both is one row, furthest status)
 #   Status    Completed (certificate or completed on iGOT) / In progress /
 #             Not started
 #   State/UT  from the KKK lists, else the official's iGOT State Government
 #             organisation; empty = State not identified (All India only)
 #   On State records  SMT course: on a State's SMT list; One-Day course:
 #             on a State's One-Day list or batch attendance (same rule as
-#             people_roster; not applicable to the MT programme)
+#             people_roster)
 #
 # Completing the SMT or One-Day course also counts the official as an SMT /
 # One-Day Participant in people_roster (combined with the State records).
@@ -101,7 +101,7 @@ view: online_enrolment {
   }
   dimension: in_state_list {
     label: "On State records"
-    description: "SMT course: on a State's SMT list. One-Day course: on a State's One-Day list. Blank for the Master Trainers Programme."
+    description: "SMT course: on a State's SMT list. One-Day course: on a State's One-Day list."
     type: string
     sql: CASE WHEN ${TABLE}.in_state_list THEN 'Yes' WHEN NOT ${TABLE}.in_state_list THEN 'No' END ;;
   }
