@@ -71,10 +71,10 @@
     explore: participants
     listens_to_filters: []
     field: dim_group.group_name
-  - name: District map shows
-    title: District map shows
+  - name: Map shows
+    title: Map shows
     type: field_filter
-    default_value: smt
+    default_value: overall
     allow_multiple_values: false
     required: false
     ui_config:
@@ -82,9 +82,9 @@
       display: inline
       options: []
     model: karmayogi_kartavya_karyakram
-    explore: geo
+    explore: state_district_map
     listens_to_filters: []
-    field: people_roster.district_map_metric
+    field: state_district_map.map_metric
   - name: Trend view
     title: Trend view
     type: field_filter
@@ -368,70 +368,6 @@
     width: 8
     height: 3
     tab_name: overview
-  - name: strip_all_states_table
-    title: strip_all_states_table
-    model: karmayogi_kartavya_karyakram
-    explore: page_ui
-    type: single_value
-    fields:
-    - page_ui.strip_all_states_table
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    row: 12
-    col: 0
-    width: 24
-    height: 1
-    tab_name: overview
-  - name: all_states_table
-    title: All States/UTs
-    model: karmayogi_kartavya_karyakram
-    explore: all_states
-    type: looker_grid
-    fields: &id003
-    - state_summary.state_label
-    - dim_state.zone
-    - state_summary.smt_total
-    - state_summary.smt_rank
-    - state_summary.slt_total
-    - state_summary.one_day_total
-    - state_summary.one_day_rank
-    - state_summary.one_day_batches_total
-    - state_summary.smt_batches_total
-    sorts:
-    - state_summary.smt_total desc
-    - state_summary.state_label
-    limit: 500
-    total: true
-    show_view_names: false
-    show_row_numbers: false
-    transpose: false
-    truncate_text: true
-    hide_totals: false
-    hide_row_totals: false
-    size_to_fit: true
-    table_theme: white
-    limit_displayed_rows: false
-    enable_conditional_formatting: false
-    header_text_alignment: center
-    header_font_size: '13'
-    rows_font_size: '12'
-    header_font_color: '#0B3A75'
-    header_background_color: '#E3F2FD'
-    show_totals: true
-    show_row_totals: false
-    column_order: *id003
-    title_hidden: true
-    listen: *id002
-    row: 13
-    col: 0
-    width: 24
-    height: 9
-    tab_name: overview
   - name: bar_district
     title: bar_district
     model: karmayogi_kartavya_karyakram
@@ -446,7 +382,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 22
+    row: 12
     col: 0
     width: 24
     height: 1
@@ -465,7 +401,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 23
+    row: 13
     col: 0
     width: 12
     height: 2
@@ -484,55 +420,42 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 23
+    row: 13
     col: 12
     width: 12
     height: 2
     tab_name: overview
   - name: district_map
-    title: District map
+    title: 'India map: chosen State by district'
     model: karmayogi_kartavya_karyakram
-    explore: district_map
-    type: looker_google_map
+    explore: state_district_map
+    type: looker_geo_choropleth
     fields:
-    - district_region.map_key
-    - people_roster.district_map_count
-    - people_roster.smt_count
-    - people_roster.slt_count
-    - people_roster.one_day_count
+    - state_district_map.region
+    - state_district_map.status_colour
+    - state_district_map.smt_total
+    - state_district_map.one_day_total
+    - state_district_map.slt_total
     limit: 5000
-    map_plot_mode: points
-    heatmap_gridlines: false
-    heatmap_gridlines_empty: false
-    heatmap_opacity: 0.85
-    show_region_field: true
-    draw_map_labels_above_data: true
-    map_tile_provider: light
-    map_position: fit_data
-    map_scale_indicator: 'off'
-    map_pannable: true
-    map_zoomable: true
-    map_marker_type: circle
-    map_marker_icon_name: default
-    map_marker_radius_mode: proportional_value
-    map_marker_units: meters
-    map_marker_proportional_scale_type: linear
-    map_marker_color_mode: fixed
+    map: auto
+    map_projection: mercator
     show_view_names: false
-    reverse_map_value_colors: false
-    show_legend: true
-    quantize_map_value_colors: false
-    map_value_colors:
-    - '#EEEEEE'
-    - '#C6DBEF'
-    - '#6BAED6'
-    - '#08519C'
-    map_value_scale_clamp_min: 0
+    quantize_colors: true
+    colors:
+    - '#E53935'
+    - '#FDD835'
+    - '#43A047'
+    - '#E0E0E0'
+    empty_color: transparent
+    outer_border_color: '#FFFFFF'
+    inner_border_color: '#FFFFFF'
+    outer_border_width: 0
+    inner_border_width: 0.8
     title_hidden: true
     listen:
-      State: dim_state.state_name
-      District map shows: people_roster.district_map_metric
-    row: 25
+      State: state_district_map.focus_state
+      Map shows: state_district_map.map_metric
+    row: 15
     col: 0
     width: 12
     height: 10
@@ -574,7 +497,7 @@
     listen:
       State: dim_state.state_name
       District: dim_district.district_name
-    row: 25
+    row: 15
     col: 12
     width: 12
     height: 9
@@ -595,7 +518,7 @@
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
     listen: *id001
-    row: 34
+    row: 24
     col: 12
     width: 12
     height: 1
@@ -614,7 +537,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 35
+    row: 25
     col: 0
     width: 24
     height: 1
@@ -633,7 +556,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 36
+    row: 26
     col: 0
     width: 12
     height: 1
@@ -652,7 +575,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 36
+    row: 26
     col: 12
     width: 12
     height: 1
@@ -690,7 +613,7 @@
     show_row_totals: false
     title_hidden: true
     listen: *id001
-    row: 37
+    row: 27
     col: 0
     width: 12
     height: 8
@@ -742,7 +665,7 @@
     title_hidden: true
     listen:
       State: department_rank.scope_state
-    row: 37
+    row: 27
     col: 12
     width: 12
     height: 8
@@ -761,7 +684,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 45
+    row: 35
     col: 0
     width: 24
     height: 1
@@ -780,7 +703,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 46
+    row: 36
     col: 0
     width: 12
     height: 1
@@ -799,7 +722,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 46
+    row: 36
     col: 12
     width: 12
     height: 1
@@ -837,7 +760,7 @@
     show_row_totals: false
     title_hidden: true
     listen: *id001
-    row: 47
+    row: 37
     col: 0
     width: 12
     height: 6
@@ -892,7 +815,7 @@
     column_spacing_ratio: 0.3
     title_hidden: true
     listen: *id001
-    row: 47
+    row: 37
     col: 12
     width: 12
     height: 6
@@ -911,7 +834,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 53
+    row: 43
     col: 0
     width: 24
     height: 1
@@ -930,7 +853,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 54
+    row: 44
     col: 0
     width: 24
     height: 1
@@ -940,7 +863,7 @@
     model: karmayogi_kartavya_karyakram
     explore: activity_trend
     type: looker_line
-    fields: &id004
+    fields: &id003
     - monthly_activity.month_month
     - monthly_activity.smt_trend
     - monthly_activity.slt_trend
@@ -982,10 +905,10 @@
     interpolation: linear
     show_null_points: true
     title_hidden: true
-    listen: &id005
+    listen: &id004
       State: dim_state.state_name
       Trend view: monthly_activity.trend_mode
-    row: 55
+    row: 45
     col: 0
     width: 24
     height: 7
@@ -1004,7 +927,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 62
+    row: 52
     col: 0
     width: 24
     height: 1
@@ -1014,7 +937,7 @@
     model: karmayogi_kartavya_karyakram
     explore: activity_trend
     type: looker_grid
-    fields: *id004
+    fields: *id003
     sorts:
     - monthly_activity.month_month
     limit: 500
@@ -1038,8 +961,8 @@
     series_labels:
       monthly_activity.month_month: Month
     title_hidden: true
-    listen: *id005
-    row: 63
+    listen: *id004
+    row: 53
     col: 0
     width: 24
     height: 6
@@ -1058,7 +981,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 69
+    row: 59
     col: 0
     width: 24
     height: 1
@@ -1189,10 +1112,10 @@
     header_background_color: '#E3F2FD'
     show_totals: false
     show_row_totals: false
-    series_labels: &id007
+    series_labels: &id006
       people_roster.activity_date: Training date
     title_hidden: true
-    listen: &id006
+    listen: &id005
       State: dim_state.state_name
       District: dim_district.district_name
       Department: people_roster.department_label
@@ -1268,7 +1191,7 @@
     show_totals: false
     show_row_totals: false
     title_hidden: true
-    listen: *id006
+    listen: *id005
     row: 13
     col: 0
     width: 24
@@ -1337,9 +1260,9 @@
     header_background_color: '#E3F2FD'
     show_totals: false
     show_row_totals: false
-    series_labels: *id007
+    series_labels: *id006
     title_hidden: true
-    listen: *id006
+    listen: *id005
     row: 20
     col: 0
     width: 24
@@ -1442,7 +1365,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    listen: &id008
+    listen: &id007
       State: dim_state.state_name
       Group: dim_group.group_name
     row: 5
@@ -1473,7 +1396,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    listen: *id008
+    listen: *id007
     row: 5
     col: 8
     width: 8
@@ -1502,7 +1425,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    listen: *id008
+    listen: *id007
     row: 5
     col: 16
     width: 8
@@ -1708,7 +1631,7 @@
     model: karmayogi_kartavya_karyakram
     explore: smt_trainers
     type: looker_grid
-    fields: &id009
+    fields: &id008
     - people_roster.full_name
     - people_roster.person_id
     - people_roster.designation
@@ -1753,7 +1676,7 @@
       people_roster.full_name: SMT name
       dim_district.district_name: District
       people_roster.mt_batch_date: Trained as SMT on
-    column_order: *id009
+    column_order: *id008
     title_hidden: true
     listen:
       State: dim_state.state_name
