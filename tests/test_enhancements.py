@@ -72,7 +72,8 @@ R = {(r[0], r[1]): r for r in q(con2, "select person_id, category_code, state_id
 assert ('P06', 'SLT') in R and R[('P06', 'SLT')][4] is None, "State-confirmed SLT counted (no date)"
 assert R[('P40', 'ONE_DAY')][2:4] == ('OD', 'OD_PUR') and R[('P40', 'ONE_DAY')][4] == D(2026, 8, 14)
 assert R[('P41', 'ONE_DAY')][3] == 'OD_NA', "reported participant without district -> District not available"
-assert R[('P20', 'ONE_DAY')][2] == 'OD', "attended batch D01 (Sep) is earlier than the reported list row (Dec)"
+assert R[('P20', 'ONE_DAY')][2:4] == ('MP', 'MP_NA'), \
+    "own State (MP One-Day list) wins over the batch's State (OD); the OD batch district is not in MP"
 assert ('P42', 'ONE_DAY') not in R, "unknown State left out"
 n = q(con2, "select count(*) from dt_people_roster where category_code = 'ONE_DAY'")[0][0]
 assert n == 8, n   # 6 from batches + P40 + P41 (P20 already counted)
@@ -125,3 +126,16 @@ assert 'Named Trainer' in co, co
 T4 = {r[0]: r for r in q(con4, "select person_id, trainer_type, trainer_name from dt_batch_trainer where batch_id = 'D01'")}
 assert T4['TRN-x'][1:] == ('SMT', 'Named Trainer')
 print("\nALL ENHANCEMENT ASSERTIONS PASSED")
+
+print("\n== Own State wins over the batch's State (official from one State in a batch run mostly for another)")
+con5 = duckdb.connect(); mock.build(con5)
+bid = q(con5, "select batch_id from ds.fact_batch where batch_type='ONE_DAY' and state_id='MP' order by batch_id limit 1")[0][0]
+con5.execute(f"INSERT INTO ds.fact_batch_participant (batch_id, person_id, is_attended, attendance_date) VALUES ('{bid}', 'TRP1', TRUE, DATE '2026-09-01'), ('{bid}', 'NOST', TRUE, DATE '2026-09-01')")
+con5.execute("""INSERT INTO ds.fact_online_enrolment (user_id, course_code, full_name, state_id, state_source, status, completed_date)
+  VALUES ('TRP1', 'ONE_DAY', 'Tripura Official', 'OD', 'iGOT organisation', 'Completed', DATE '2026-11-20'),
+         ('NOST', 'ONE_DAY', 'No State', NULL, 'Not identified', 'In progress', NULL)""")
+harness.build_all(con5)
+R = {r[0]: r for r in q(con5, "select person_id, state_id, district_id from dt_people_roster where category_code='ONE_DAY' and person_id in ('TRP1','NOST')")}
+assert R['TRP1'][1:] == ('OD', 'OD_NA'), R['TRP1']
+assert R['NOST'][1] == 'MP', "no own State: batch State used"
+print("own State: ok")
