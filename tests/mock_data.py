@@ -130,6 +130,7 @@ def build(con):
     con.execute("ALTER TABLE ds.dim_person ADD COLUMN IF NOT EXISTS profile_state_id VARCHAR")
     # State-confirmed SLTs and State-reported One-Day lists (empty here; test_enhancements fills them)
     con.execute("ALTER TABLE ds.fact_smt_role ADD COLUMN IF NOT EXISTS is_slt_confirmed BOOLEAN")
+    con.execute("ALTER TABLE ds.fact_batch_trainer ADD COLUMN IF NOT EXISTS trainer_name VARCHAR")
     con.execute("""CREATE OR REPLACE TABLE ds.fact_one_day_reported (person_id VARCHAR, state_id VARCHAR,
                    district_id VARCHAR, district_raw VARCHAR, training_date DATE, source VARCHAR)""")
     # Online iGOT courses (empty here; test_enhancements fills it)

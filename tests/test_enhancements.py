@@ -90,24 +90,38 @@ con3.execute("""INSERT INTO ds.fact_online_enrolment (user_id, course_code, cour
   ('U93', 'ONE_DAY', 'One-Day Participants course', 'No State', 'SO', 'Ministry', NULL, NULL, 'Not identified', DATE '2026-10-01', 'Completed', DATE '2026-10-05', TRUE, NULL),
   ('U94', 'MT_PROGRAMME', 'Master Trainers Training Programme', 'Nlt', 'x', 'x', NULL, NULL, 'Not identified', DATE '2026-03-01', 'Completed', DATE '2026-03-05', TRUE, NULL)""")
 harness.build_all(con3)
-R = {(r[0], r[1]): r for r in q(con3, """select person_id, category_code, state_id, in_state_list, online_completed,
+R = {(r[0], r[1]): r for r in q(con3, """select person_id, category_code, state_id, in_state_list, in_igot,
                                          activity_date, full_name, group_id from dt_people_roster""")}
 assert R[('P01', 'SMT')][3:5] == (True, True), "listed SMT who also completed online"
 assert ('U90', 'SMT') in R and R[('U90', 'SMT')][3:5] == (False, True) and R[('U90', 'SMT')][5] == D(2026, 6, 15), \
     "online-only SMT counted, dated by completion"
 assert R[('U90', 'SMT')][6] == 'Online Smt' and R[('U90', 'SMT')][7] == 'B', "iGOT profile used"
 assert ('U91', 'SMT') not in R, "in progress does not count"
-assert R[('P20', 'ONE_DAY')][3:5] == (True, True)
+assert R[('P20', 'ONE_DAY')][3:5] == (False, True), 'batch attendance and course completion are both iGOT'
 assert R[('U92', 'ONE_DAY')][2] == 'MP' and R[('U92', 'ONE_DAY')][3:5] == (False, True)
 assert ('U93', 'ONE_DAY') not in R, "no State: not in State counts"
 assert not any(k[0] == 'U94' for k in R), "Master Trainers Programme does not make an SMT or One-Day participant"
 O = {(r[0], r[1]): r for r in q(con3, "select user_id, course_code, in_state_list from dt_online_enrolment")}
 assert O[('P01', 'SMT')][2] is True and O[('U90', 'SMT')][2] is False
-assert O[('P20', 'ONE_DAY')][2] is True and O[('U94', 'MT_PROGRAMME')][2] is None
-src = dict(q(con3, """select case when in_state_list and online_completed then 'both' when in_state_list then 'offline'
+assert O[('P20', 'ONE_DAY')][2] is False and O[('U94', 'MT_PROGRAMME')][2] is None
+src = dict(q(con3, """select case when in_state_list and in_igot then 'both' when in_state_list then 'offline'
                        else 'online' end, count(*) from dt_people_roster where category_code='SMT' group by 1"""))
 assert src.get('online') == 1 and src.get('both') == 1, src
 smt_before = q(con, "select count(*) from dt_people_roster where category_code='SMT'")[0][0]
 smt_after = q(con3, "select count(*) from dt_people_roster where category_code='SMT'")[0][0]
 assert smt_after == smt_before + 1, (smt_before, smt_after)
+print("\n== person_all: iGOT-only officials and name-only trainers are shown by name")
+con4 = duckdb.connect(); mock.build(con4)
+con4.execute("INSERT INTO ds.fact_online_enrolment (user_id, course_code, full_name, designation, organisation, state_id, status) VALUES ('U77', 'ONE_DAY', 'Igot Only', 'SO', 'Collectorate', 'OD', 'In progress')")
+con4.execute("INSERT INTO ds.fact_batch_participant (batch_id, person_id, is_attended) VALUES ('D01', 'U77', TRUE)")
+con4.execute("INSERT INTO ds.fact_batch_trainer (batch_id, person_id, trainer_role, trainer_name) VALUES ('D01', 'TRN-x', 'CO', 'Named Trainer')")
+harness.build_all(con4)
+PA = dict(q(con4, "select person_id, full_name from dt_person_all"))
+assert PA['U77'] == 'Igot Only' and PA['TRN-x'] == 'Named Trainer' and PA['P01'] == 'Asha Rao'
+R4 = {(r[0], r[1]): r for r in q(con4, "select person_id, category_code, full_name, in_state_list, in_igot from dt_people_roster")}
+assert R4[('U77', 'ONE_DAY')][2:] == ('Igot Only', False, True), R4[('U77', 'ONE_DAY')]
+co = q(con4, "select co_trainer_names from dt_batch_register where batch_id = 'D01'")[0][0]
+assert 'Named Trainer' in co, co
+T4 = {r[0]: r for r in q(con4, "select person_id, trainer_type, trainer_name from dt_batch_trainer where batch_id = 'D01'")}
+assert T4['TRN-x'][1:] == ('SMT', 'Named Trainer')
 print("\nALL ENHANCEMENT ASSERTIONS PASSED")

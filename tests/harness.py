@@ -38,7 +38,7 @@ def to_duck(sql):
     assert len(out) == 1
     return out[0]
 
-ORDER = ['access_scope', 'viewer', 'dim_district', 'dim_group', 'dim_person', 'fact_batch_participant',
+ORDER = ['person_all', 'access_scope', 'viewer', 'dim_district', 'dim_group', 'dim_person', 'fact_batch_participant',
          'fact_state_snapshot', 'people_roster', 'department_rank', 'monthly_activity', 'batch_register',
          'state_batch_pipeline', 'target_tracking', 'batch_trainer', 'smt_activity', 'state_summary',
          'course_feedback', 'online_enrolment']
