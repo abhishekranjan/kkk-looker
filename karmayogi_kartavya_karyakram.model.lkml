@@ -311,6 +311,133 @@ explore: batch_participants {
 }
 
 # ---------------------------------------------------------------------
+# State Dashboard batch tables. Same as batches / batch_participants, but
+# a State also sees batches held elsewhere that its officials attended,
+# and the participant list shows the officials of the chosen State
+# (their own State, else the batch's State). The Central Dashboard keeps
+# one State per batch.
+# ---------------------------------------------------------------------
+explore: state_batches {
+  view_name: batch_register
+  label: "Batches by State (State Dashboard)"
+  hidden: yes
+  group_label: "Karmayogi Kartavya Karyakram"
+  sql_always_where: ${dim_state.is_accessible} ;;
+
+  # A State sees the batches run for it and the batches its officials
+  # attended elsewhere (batch_state_link).
+  join: batch_state_link {
+    type: inner
+    relationship: one_to_many
+    sql_on: ${batch_state_link.batch_id} = ${batch_register.batch_id} ;;
+  }
+  join: dim_state {
+    type: inner
+    relationship: many_to_one
+    sql_on: ${dim_state.state_id} = ${batch_state_link.state_id} ;;
+  }
+  join: dim_district {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${dim_district.district_id} = ${batch_register.district_id} ;;
+  }
+  join: fact_batch_participant {
+    type: left_outer
+    relationship: one_to_many
+    sql_on: ${fact_batch_participant.batch_id} = ${batch_register.batch_id} ;;
+  }
+  join: dim_person {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${dim_person.person_id} = ${fact_batch_participant.person_id} ;;
+  }
+  join: dim_group {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${dim_group.group_id} = ${dim_person.group_id} ;;
+  }
+  # Batches filtered by trainer name (State Dashboard: SMT name, NLT name).
+  # Two copies of batch_trainer, one per trainer type, so both filters can
+  # be used together. Joined only when a trainer field or filter is used.
+  join: smt_trainer {
+    from: batch_trainer
+    view_label: "Trainer: SMT"
+    type: left_outer
+    relationship: one_to_many
+    sql_on: ${smt_trainer.batch_id} = ${batch_register.batch_id}
+        AND ${smt_trainer.trainer_type_code} = 'SMT' ;;
+  }
+  join: nlt_trainer {
+    from: batch_trainer
+    view_label: "Trainer: NLT"
+    type: left_outer
+    relationship: one_to_many
+    sql_on: ${nlt_trainer.batch_id} = ${batch_register.batch_id}
+        AND ${nlt_trainer.trainer_type_code} = 'NLT' ;;
+  }
+}
+
+explore: state_batch_participants {
+  view_name: fact_batch_participant
+  label: "Batch Participant Lists by State (State Dashboard)"
+  hidden: yes
+  group_label: "Karmayogi Kartavya Karyakram"
+  sql_always_where: ${dim_state.is_accessible} ;;
+
+  join: batch_register {
+    type: inner
+    relationship: many_to_one
+    sql_on: ${batch_register.batch_id} = ${fact_batch_participant.batch_id} ;;
+  }
+  # State of a participant = their own State (person_state), else the
+  # batch's State: a State lists its own officials, wherever they trained.
+  join: person_state {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${person_state.person_id} = CAST(${fact_batch_participant.person_id} AS STRING) ;;
+  }
+  join: dim_state {
+    type: inner
+    relationship: many_to_one
+    sql_on: ${dim_state.state_id} = COALESCE(${person_state.state_id}, ${batch_register.state_id}) ;;
+  }
+  join: dim_district {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${dim_district.district_id} = ${batch_register.district_id} ;;
+  }
+  join: dim_person {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${dim_person.person_id} = ${fact_batch_participant.person_id} ;;
+  }
+  join: dim_group {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${dim_group.group_id} = ${dim_person.group_id} ;;
+  }
+  # Batches filtered by trainer name (State Dashboard: SMT name, NLT name).
+  # Two copies of batch_trainer, one per trainer type, so both filters can
+  # be used together. Joined only when a trainer field or filter is used.
+  join: smt_trainer {
+    from: batch_trainer
+    view_label: "Trainer: SMT"
+    type: left_outer
+    relationship: one_to_many
+    sql_on: ${smt_trainer.batch_id} = ${batch_register.batch_id}
+        AND ${smt_trainer.trainer_type_code} = 'SMT' ;;
+  }
+  join: nlt_trainer {
+    from: batch_trainer
+    view_label: "Trainer: NLT"
+    type: left_outer
+    relationship: one_to_many
+    sql_on: ${nlt_trainer.batch_id} = ${batch_register.batch_id}
+        AND ${nlt_trainer.trainer_type_code} = 'NLT' ;;
+  }
+}
+
+# ---------------------------------------------------------------------
 # batch_pipeline - every State x batch type (Level 1 State summary), so
 # States with no batch show as "No batch planned". The batches of each
 # State and type are joined so a click on an Ongoing or Future count lists
