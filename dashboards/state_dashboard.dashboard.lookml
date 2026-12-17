@@ -116,7 +116,7 @@
   - name: Batch status
     title: Batch status
     type: field_filter
-    default_value: Ongoing,Future
+    default_value: ''
     allow_multiple_values: true
     required: false
     ui_config:
