@@ -139,3 +139,16 @@ R = {r[0]: r for r in q(con5, "select person_id, state_id, district_id from dt_p
 assert R['TRP1'][1:] == ('OD', 'OD_NA'), R['TRP1']
 assert R['NOST'][1] == 'MP', "no own State: batch State used"
 print("own State: ok")
+
+print("\n== State Dashboard batch tables: batches its officials attended elsewhere")
+L = {(r[0], r[1]): r for r in q(con5, "select batch_id, state_id, is_batch_state, people_from_state from dt_batch_state_link")}
+assert L[(bid, 'OD')][2:] == (False, 1), L[(bid, 'OD')]
+assert L[(bid, 'MP')][2] is True
+n_mp_batches = q(con5, "select count(distinct batch_id) from ds.fact_batch where state_id = 'MP'")[0][0]
+assert q(con5, "select count(distinct batch_id) from dt_batch_state_link where state_id = 'MP'")[0][0] >= n_mp_batches
+# participant list for OD: own State, else batch State
+P = q(con5, f"""select bp.person_id from ds.fact_batch_participant bp join ds.fact_batch b on b.batch_id = bp.batch_id
+               left join dt_person_state ps on ps.person_id = bp.person_id
+               where b.batch_id = '{bid}' and coalesce(ps.state_id, b.state_id) = 'OD'""")
+assert [p[0] for p in P] == ['TRP1'], P
+print("batch tables by State: ok")
