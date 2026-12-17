@@ -1370,7 +1370,7 @@
       Group: dim_group.group_name
     row: 5
     col: 0
-    width: 8
+    width: 12
     height: 4
     tab_name: batches
     filters:
@@ -1398,41 +1398,12 @@
     conditional_formatting_include_nulls: false
     listen: *id007
     row: 5
-    col: 8
-    width: 8
+    col: 12
+    width: 12
     height: 4
     tab_name: batches
     filters:
       online_enrolment.course_code: ONE_DAY
-  - name: card_mt_programme
-    title: card_mt_programme
-    model: karmayogi_kartavya_karyakram
-    explore: online_courses
-    type: single_value
-    fields:
-    - online_enrolment.course_card
-    - online_enrolment.course_title
-    - online_enrolment.in_progress_count
-    - online_enrolment.completed_count
-    - online_enrolment.certified_count
-    - online_enrolment.completion_rate
-    - online_enrolment.passed_share
-    - online_enrolment.avg_rating
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    listen: *id007
-    row: 5
-    col: 16
-    width: 8
-    height: 4
-    tab_name: batches
-    filters:
-      online_enrolment.course_code: MT_PROGRAMME
   - name: batch_table
     title: Batches
     model: karmayogi_kartavya_karyakram
