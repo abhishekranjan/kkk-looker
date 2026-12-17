@@ -149,16 +149,19 @@ fact_batch,NEW,start_date,DATE,NEW,
 fact_batch,NEW,end_date,DATE,NEW,
 fact_batch,NEW,is_cancelled,BOOL,NEW,
 fact_batch,NEW,created_at,TIMESTAMP,NEW,
+fact_batch,NEW,state_source,STRING,NEW,participants / batch name / venue / Not identified: how the batch State/UT was decided.
 fact_batch_trainer,NEW,(table),,,Batch-conduct records (LEAD / CO): trainer names and the Eligible SLT rule.
 fact_batch_trainer,NEW,batch_id,STRING,NEW,
 fact_batch_trainer,NEW,person_id,STRING,NEW,
 fact_batch_trainer,NEW,trainer_role,STRING,NEW,'LEAD' | 'CO'
+fact_batch_trainer,NEW,trainer_name,STRING,NEW,"Instructor name as on iGOT (bp_enrolments.instructors_name). person_id is the matched SMT, or TRN-<hash> when the name matched nobody."
 fact_batch_participant,NEW,(table),,,"One row per person enrolled in a batch, with attendance. One-Day Participants = attendance recorded in a One-Day batch."
 fact_batch_participant,NEW,batch_id,STRING,NEW,
 fact_batch_participant,NEW,person_id,STRING,NEW,
 fact_batch_participant,NEW,enrolled_at,TIMESTAMP,NEW,
 fact_batch_participant,NEW,is_attended,BOOL,NEW,"TRUE present, FALSE absent, empty = not marked yet."
 fact_batch_participant,NEW,attendance_date,DATE,NEW,
+fact_batch_participant,NEW,attendance_raw,STRING,NEW,iGOT offline attendance value(s) for the official in the batch.
 map_district_alias,NEW,(table),,,Name matching: iGOT profile and geotag district names -> master district (used upstream when filling district_id).
 map_district_alias,NEW,source_system,STRING,NEW,
 map_district_alias,NEW,state_id,STRING,NEW,
@@ -166,7 +169,7 @@ map_district_alias,NEW,raw_district_name,STRING,NEW,
 map_district_alias,NEW,district_id,STRING,NEW,
 map_district_alias,NEW,mapped_by,STRING,NEW,
 map_district_alias,NEW,mapped_on,DATE,NEW,
-fact_online_enrolment,NEW,(table),,,"KKK online courses on iGOT: one row per official per course (SMT, ONE_DAY, MT_PROGRAMME), copied from kb_prod_dataset.user_enrolments_custom by load_kkk_online.py. Completing the SMT / One-Day course counts the official as SMT / One-Day Participant. Optional: empty table if the CSV is missing."
+fact_online_enrolment,NEW,(table),,,"KKK online courses on iGOT: one row per official per course (SMT, ONE_DAY, MT_PROGRAMME), copied from kb_prod_dataset.user_enrolments_custom by load_kkk_igot.py. Completing the SMT / One-Day course counts the official as SMT / One-Day Participant. Optional: empty table if the CSV is missing."
 fact_online_enrolment,NEW,user_id,STRING,NEW,
 fact_online_enrolment,NEW,content_id,STRING,NEW,
 fact_online_enrolment,NEW,course_code,STRING,NEW,

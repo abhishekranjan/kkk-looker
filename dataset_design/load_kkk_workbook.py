@@ -12,9 +12,9 @@ What it does
   3. Cleans State and district names and matches them to dim_state and to the official
      district list (the same list as the State Dashboard district map).
   4. DELETES the previous programme data in kkk_dataset and loads the workbook:
-       replaced  dim_person, fact_smt_role, fact_one_day_reported, dim_district,
-                 map_district_alias, fact_batch, fact_batch_trainer, fact_batch_participant
-                 (the three batch tables are emptied: the workbook has no batch records)
+       replaced  dim_person, fact_smt_role, fact_one_day_reported, dim_district, map_district_alias
+       not touched  fact_batch, fact_batch_trainer, fact_batch_participant, fact_online_enrolment
+                 (iGOT batches, loaded by load_kkk_igot.py)
        extended  dim_state (+annexure), dim_role (+is_cbc_admin),
                  fact_monthly_target (+month_start_date, +smt_target_cumulative)
        kept      dim_state rows, dim_group, dim_role rows, sec_user_state_access,
@@ -48,9 +48,8 @@ IGOT_DATASET = f"{PROJECT}.kb_prod_dataset"     # read only: user_detail, L_org_
 CHECK_ONLY = True        # True = read, match and report; change nothing
 BACKUP = True            # copy each table to <table>_bak_<date-time> before replacing it
 
-# Optional: iGOT content_id(s) of the KKK course(s). When given, the first certificate date of
-# each matched person is used as the SMT trained date / One-Day training date (Activity trend).
-KKK_CONTENT_IDS = []     # e.g. ["do_11412345678901234567"]
+# Leave empty: training dates now come from the iGOT batches (load_kkk_igot.py).
+KKK_CONTENT_IDS = []
 
 # Earliest date accepted as a training date (dates typed in the workbook before this, or after
 # today, are ignored as typing errors).
@@ -1294,9 +1293,7 @@ def build_tables(sheets, refs):
         "fact_one_day_reported": fact_one_day,
         "dim_district": districts,
         "map_district_alias": alias,
-        "fact_batch": pd.DataFrame(columns=[c for c, _ in SCHEMAS["fact_batch"]]),
-        "fact_batch_trainer": pd.DataFrame(columns=[c for c, _ in SCHEMAS["fact_batch_trainer"]]),
-        "fact_batch_participant": pd.DataFrame(columns=[c for c, _ in SCHEMAS["fact_batch_participant"]]),
+        # fact_batch, fact_batch_trainer, fact_batch_participant are loaded from iGOT by load_kkk_igot.py
     }
     for t, df in tables.items():
         tables[t] = typed(df, SCHEMAS[t])

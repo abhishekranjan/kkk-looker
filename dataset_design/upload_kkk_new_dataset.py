@@ -135,13 +135,16 @@ SCHEMA = {
         ("geotag_latitude", "FLOAT64", False), ("geotag_longitude", "FLOAT64", False),
         ("start_date", "DATE", True), ("end_date", "DATE", False), ("is_cancelled", "BOOL", False),
         ("created_at", "TIMESTAMP", False),
+        ("state_source", "STRING", False),                              # NEW: how the batch State was found
     ],
     "fact_batch_trainer": [
         ("batch_id", "STRING", True), ("person_id", "STRING", True), ("trainer_role", "STRING", True),
+        ("trainer_name", "STRING", False),                              # NEW: instructor name as on iGOT
     ],
     "fact_batch_participant": [
         ("batch_id", "STRING", True), ("person_id", "STRING", True), ("enrolled_at", "TIMESTAMP", False),
         ("is_attended", "BOOL", False), ("attendance_date", "DATE", False),
+        ("attendance_raw", "STRING", False),                            # NEW: iGOT offline attendance value(s)
     ],
     "map_district_alias": [
         ("source_system", "STRING", True), ("state_id", "STRING", True), ("raw_district_name", "STRING", True),
