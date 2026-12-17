@@ -18,8 +18,8 @@
 #   SMT / SLT  State   = State of the SMT (fact_smt_role.state_id)
 #              District = district on the iGOT profile, if it lies in that
 #                         State; otherwise "District not available"
-#   ONE_DAY    State = the official's own State (on a State's One-Day
-#              list, else the State on iGOT), else the State of the batch.
+#   ONE_DAY    State = the official's own State (person_state: One-Day
+#              list, SMT list, State on iGOT), else the State of the batch.
 #              District = district of the FIRST one-day batch the person
 #              attended, if it lies in that State; otherwise "District not
 #              available"
@@ -143,27 +143,12 @@ view: people_roster {
         LEFT JOIN conducted_agg AS c ON c.person_id = s.person_id
       ),
 
-      -- The official's own State: on a State's One-Day list first, else the
-      -- State on iGOT (KKK list, else the iGOT organisation). It decides the
+      -- The official's own State (person_state: One-Day list, else SMT list,
+      -- else the State on iGOT). It decides the
       -- State of a One-Day participant, so an official from one State who
       -- attended a batch run mostly for another State stays in their own.
       own_state AS (
-        SELECT person_id, state_id
-        FROM (
-          SELECT person_id, state_id,
-                 ROW_NUMBER() OVER (PARTITION BY person_id ORDER BY prio, state_id) AS rn
-          FROM (
-            SELECT CAST(person_id AS STRING) AS person_id, state_id, 1 AS prio
-            FROM `@{bq_dataset}.fact_one_day_reported`
-            WHERE person_id IS NOT NULL AND state_id IS NOT NULL
-            UNION ALL
-            SELECT CAST(user_id AS STRING), state_id, 2
-            FROM `@{bq_dataset}.fact_online_enrolment`
-            WHERE user_id IS NOT NULL AND state_id IS NOT NULL
-          ) AS x
-          WHERE state_id IN (SELECT state_id FROM valid_state)
-        ) AS y
-        WHERE rn = 1
+        SELECT person_id, state_id FROM ${person_state.SQL_TABLE_NAME}
       ),
 
       -- One-day participants: attendance recorded in a batch, or on a State's
