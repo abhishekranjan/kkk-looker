@@ -1,3 +1,14 @@
+State Dashboard India map (17 Dec 2026) - after KKK_igot_batches_update.zip and KKK_batch_status_fix.zip
+
+ADD:      maps/india_states_districts.topojson    all districts + all States + scale anchors, one layer
+          views/state_district_map.view.lkml      colours: chosen State by district, other States whole
+REPLACE:  karmayogi_kartavya_karyakram.model.lkml  + map_layer india_states_districts, + explore state_district_map
+          dashboards/state_dashboard.dashboard.lookml   new map in place of the district map; filter "Map shows";
+                                                  State-wise table (all 36 States/UTs) removed
+          views/ui/page_ui.view.lkml              map legend; section title
+          tests/harness.py, README.md, CHANGES.txt
+
+======================================================================
 iGOT batches combined with the State lists (17 Dec 2026) - replaces the "Online courses" round
 
 DELETE:   dataset_design/load_kkk_online.py      (replaced by load_kkk_igot.py)

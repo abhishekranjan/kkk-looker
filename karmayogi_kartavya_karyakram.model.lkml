@@ -70,6 +70,14 @@ map_layer: india_districts {
   format: topojson
 }
 
+# All districts, then all States on top, then the two scale anchors: the
+# State Dashboard India map (chosen State by district, others whole).
+map_layer: india_states_districts {
+  file: "/maps/india_states_districts.topojson"
+  property_key: "map_key"
+  format: topojson
+}
+
 
 # ---------------------------------------------------------------------
 # geo - States -> Districts -> People.
@@ -507,6 +515,25 @@ explore: online_courses {
   join: viewer {
     type: cross
     relationship: many_to_one
+  }
+}
+
+# ---------------------------------------------------------------------
+# state_district_map - India map of the State Dashboard: chosen State by
+# district, other States whole. Counts and status colours only (no names,
+# no drill to people), so not limited by sec_user_state_access.
+# Without a State chosen, the districts are drawn under the States.
+# ---------------------------------------------------------------------
+explore: state_district_map {
+  view_name: state_district_map
+  label: "India map (State Dashboard)"
+  group_label: "Karmayogi Kartavya Karyakram"
+  hidden: yes
+
+  join: dim_state {
+    type: left_outer
+    relationship: many_to_one
+    sql_on: ${dim_state.state_id} = ${state_district_map.state_id} ;;
   }
 }
 
