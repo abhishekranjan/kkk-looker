@@ -277,7 +277,7 @@ view: page_ui {
   measure: strip_batches_state {
     type: max
     sql: ${TABLE}.one ;;
-    html: <table style='@{strip_table}'><tr><td style='@{strip_title}'>Batches of the KKK blended programmes on iGOT<span style='@{strip_note}'>The three cards show each programme on iGOT: officials enrolled, completed (certificate or completed on iGOT), in progress, assessment and rating. The table lists every batch: SMT batches, One-Day batches and Master Trainers Programme batches. State/UT of a batch: where most of its participants belong. Attended: present in an offline session or completed. Trainers: instructors named on iGOT. Narrow the list with <b>Batch type</b>, <b>Batch status</b> (tick Completed to include completed batches), <b>SMT name</b> (trainers of One-Day batches) and <b>NLT name</b> (trainers of SMT batches). Click the number under List of participants to see the people of a batch.</span></td></tr></table> ;;
+    html: <table style='@{strip_table}'><tr><td style='@{strip_title}'>Batches of the KKK blended programmes on iGOT<span style='@{strip_note}'>The three cards show each programme on iGOT: officials enrolled, completed (certificate or completed on iGOT), in progress, assessment and rating. The table lists every batch: SMT batches, One-Day batches and Master Trainers Programme batches. State/UT of a batch: where most of its participants belong. Attended: present in an offline session or completed. Trainers: instructors named on iGOT. Narrow the list with <b>Batch type</b>, <b>Batch status</b>, <b>SMT name</b> (trainers of One-Day batches) and <b>NLT name</b> (trainers of SMT batches). Click the number under List of participants to see the people of a batch.</span></td></tr></table> ;;
   }
 
   measure: strip_batch_people {
