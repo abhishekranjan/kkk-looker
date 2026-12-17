@@ -192,33 +192,6 @@
     width: 24
     height: 2
     tab_name: overview
-  - name: page_bar
-    title: page_bar
-    model: karmayogi_kartavya_karyakram
-    explore: page_ui
-    type: single_value
-    fields:
-    - page_ui.pagebar_state
-    - viewer.role_label
-    - viewer.accessible_states
-    - viewer.is_national_flag
-    - viewer.signed_in_email
-    - viewer.accessible_state_count
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    listen:
-      State: page_ui.f_state
-      District: page_ui.f_district
-    row: 2
-    col: 0
-    width: 24
-    height: 3
-    tab_name: overview
   - name: tile_smt
     title: tile_smt
     model: karmayogi_kartavya_karyakram
@@ -235,7 +208,7 @@
     conditional_formatting_include_nulls: false
     listen: &id001
       State: dim_state.state_name
-    row: 5
+    row: 2
     col: 0
     width: 8
     height: 3
@@ -255,7 +228,7 @@
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
     listen: *id001
-    row: 5
+    row: 2
     col: 8
     width: 8
     height: 3
@@ -275,7 +248,7 @@
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
     listen: *id001
-    row: 5
+    row: 2
     col: 16
     width: 8
     height: 3
@@ -294,7 +267,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 8
+    row: 5
     col: 0
     width: 24
     height: 1
@@ -316,7 +289,7 @@
     conditional_formatting_include_nulls: false
     listen: &id002
       State: state_summary.selected_state
-    row: 9
+    row: 6
     col: 0
     width: 8
     height: 3
@@ -338,7 +311,7 @@
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
     listen: *id002
-    row: 9
+    row: 6
     col: 8
     width: 8
     height: 3
@@ -363,7 +336,7 @@
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
     listen: *id002
-    row: 9
+    row: 6
     col: 16
     width: 8
     height: 3
@@ -382,7 +355,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 12
+    row: 9
     col: 0
     width: 24
     height: 1
@@ -401,7 +374,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 13
+    row: 10
     col: 0
     width: 12
     height: 3
@@ -420,7 +393,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 13
+    row: 10
     col: 12
     width: 12
     height: 3
@@ -455,7 +428,7 @@
     listen:
       State: state_district_map.focus_state
       Map shows: state_district_map.map_metric
-    row: 16
+    row: 13
     col: 0
     width: 12
     height: 10
@@ -497,7 +470,7 @@
     listen:
       State: dim_state.state_name
       District: dim_district.district_name
-    row: 16
+    row: 13
     col: 12
     width: 12
     height: 9
@@ -518,7 +491,7 @@
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
     listen: *id001
-    row: 25
+    row: 22
     col: 12
     width: 12
     height: 1
@@ -537,7 +510,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 26
+    row: 23
     col: 0
     width: 24
     height: 1
@@ -556,7 +529,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 27
+    row: 24
     col: 0
     width: 12
     height: 1
@@ -575,7 +548,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 27
+    row: 24
     col: 12
     width: 12
     height: 1
@@ -613,7 +586,7 @@
     show_row_totals: false
     title_hidden: true
     listen: *id001
-    row: 28
+    row: 25
     col: 0
     width: 12
     height: 8
@@ -665,7 +638,7 @@
     title_hidden: true
     listen:
       State: department_rank.scope_state
-    row: 28
+    row: 25
     col: 12
     width: 12
     height: 8
@@ -684,7 +657,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 36
+    row: 33
     col: 0
     width: 24
     height: 1
@@ -703,7 +676,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 37
+    row: 34
     col: 0
     width: 12
     height: 1
@@ -722,7 +695,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 37
+    row: 34
     col: 12
     width: 12
     height: 1
@@ -760,7 +733,7 @@
     show_row_totals: false
     title_hidden: true
     listen: *id001
-    row: 38
+    row: 35
     col: 0
     width: 12
     height: 6
@@ -815,7 +788,7 @@
     column_spacing_ratio: 0.3
     title_hidden: true
     listen: *id001
-    row: 38
+    row: 35
     col: 12
     width: 12
     height: 6
@@ -834,7 +807,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 44
+    row: 41
     col: 0
     width: 24
     height: 1
@@ -853,7 +826,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 45
+    row: 42
     col: 0
     width: 24
     height: 1
@@ -908,7 +881,7 @@
     listen: &id004
       State: dim_state.state_name
       Trend view: monthly_activity.trend_mode
-    row: 46
+    row: 43
     col: 0
     width: 24
     height: 7
@@ -927,7 +900,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 53
+    row: 50
     col: 0
     width: 24
     height: 1
@@ -962,7 +935,7 @@
       monthly_activity.month_month: Month
     title_hidden: true
     listen: *id004
-    row: 54
+    row: 51
     col: 0
     width: 24
     height: 6
@@ -981,7 +954,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 60
+    row: 57
     col: 0
     width: 24
     height: 1
