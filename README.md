@@ -91,21 +91,22 @@ The generators in `scripts/generator/` (page_ui, cards, dashboards) predate the 
 - `dim_district` is the official district list (the district map's 724 districts; ids `<State>-M<nnn>` for districts that were not in the old master) plus any other rows of the old table.
 - SMT trained dates are not in the workbook. Set `KKK_CONTENT_IDS` to take them from iGOT certificates; otherwise SMTs show in the current month of the trend.
 
-## 3c. Online courses on iGOT (December 2026)
+## 3c. iGOT batches combined with the State lists (December 2026)
 
-`dataset_design/load_kkk_online.py` copies the three KKK courses from `kb_prod_dataset.user_enrolments_custom` into `kkk_dataset.fact_online_enrolment` (one row per official per course). Re-run it whenever fresh online numbers are needed; it does not touch the offline data.
+The three KKK courses are blended programmes on iGOT. `dataset_design/load_kkk_igot.py` loads their batches and replaces the batch tables; `load_kkk_workbook.py` loads the State lists and no longer touches the batch tables.
 
-| content_id | Course | Counts as |
+| content_id | Programme | Batch type |
 |---|---|---|
-| do_114703217707188224131 | State Master Trainer course | SMT, when Completed |
-| do_1146196573293445121655 | One-Day Participants course | One-Day Participant, when Completed |
-| do_114542450702696448111 | Master Trainers Training Programme | Shown on the Online courses tab only |
+| do_114703217707188224131 | SMT training | SMT |
+| do_1146196573293445121655 | One-Day training | ONE_DAY |
+| do_114542450702696448111 | Master Trainers Programme | MT_PROGRAMME |
 
-- **Combined counts.** SMT = on a State's SMT list OR completed the SMT course; One-Day = on a State's records OR completed the One-Day course; each person once. `people_roster.source_label` (Counted from: Offline only / Online only / Offline and online) is on the Online courses tab and in the downloads.
-- **Completed** = certificate issued or completed status on iGOT. The completion date fills missing training dates in the trend.
-- **State/UT** of an online official: the State on the KKK lists, else the State named in their iGOT State Government organisation; otherwise not identified (All India only).
-- **State Dashboard tabs:** Overview, Online courses (iGOT), Download data. The batch table, SMT/NLT filters and SMT-wise batch table are off the dashboard until batch data exists; their views and explores remain.
-- Deploy order: run `load_kkk_online.py` before deploying this LookML (people_roster reads `fact_online_enrolment`).
+- **Sources** (kb_prod_dataset): `content` (batches, dates), `bp_enrolments` (venue, session dates, offline attendance, instructors), `user_enrolments` (enrolment and completion per batch), `user_enrolments_custom` (profile, progress, score, rating).
+- **Targets** (kkk_dataset): `fact_batch`, `fact_batch_participant`, `fact_batch_trainer` (+`trainer_name`), `fact_online_enrolment`.
+- **One count.** SMT = on a State's SMT list OR completed the SMT training on iGOT. One-Day = on a State's One-Day list OR attended an iGOT One-Day batch OR completed the One-Day training. Each person once. `people_roster.source_label` ("Record source": State list / iGOT / State list and iGOT) is in the downloads.
+- **Batch State/UT**: where most of its participants belong, else a State named in the batch name or venue. **District**: a district named in the batch name or venue. **Attended**: present in an offline session, or completed. **Trainers**: instructors on iGOT; the most often named is the lead; names are matched to the SMTs of the batch's State (unmatched trainers get an id `TRN-<hash>` and keep their name).
+- **One person source**: `views/person_all.view.lkml` merges `dim_person`, iGOT profiles and trainer names; every view reads it.
+- **State Dashboard tabs**: Overview, Batches and SMTs (three programme cards, batch table with SMT/NLT filters, participants, SMT-wise table), Download data.
 
 ## 3a. Spec coverage (original specification)
 

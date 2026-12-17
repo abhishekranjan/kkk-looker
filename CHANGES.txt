@@ -1,3 +1,22 @@
+iGOT batches combined with the State lists (17 Dec 2026) - replaces the "Online courses" round
+
+DELETE:   dataset_design/load_kkk_online.py      (replaced by load_kkk_igot.py)
+ADD:      dataset_design/load_kkk_igot.py         loads the iGOT batches (content, bp_enrolments, user_enrolments)
+          views/person_all.view.lkml              one person profile from every source
+REPLACE:  dashboards/state_dashboard.dashboard.lookml   Online courses tab -> Batches and SMTs tab (programme cards,
+                                                  batch table, SMT/NLT/Batch filters, participants, SMT-wise table)
+          views/people_roster.view.lkml           one count: State list OR iGOT; Record source column
+          views/batch_register.view.lkml, state_batch_pipeline, batch_trainer, course_feedback, dim_person,
+          online_enrolment                        read person_all; Master Trainers Programme batch type; sorted trainer names
+          views/ui/page_ui.view.lkml, karmayogi_kartavya_karyakram.model.lkml
+          dataset_design/load_kkk_workbook.py     no longer empties the batch tables
+          dataset_design/upload_kkk_new_dataset.py, kkk_dataset_v2.csv, dataset_changes.csv, bigquery_ddl.sql,
+          scripts/generator/gen_dataset.py        + trainer_name, attendance_raw, state_source (optional)
+          tests/harness.py, tests/mock_data.py, tests/test_enhancements.py, README.md (3c), CHANGES.txt
+
+Order: 1) run load_kkk_igot.py (CHECK_ONLY = True, then False); 2) push; 3) deploy; 4) Clear cache and refresh.
+
+======================================================================
 Online courses on iGOT (16 Dec 2026) - changes since KKK_github_update_ALL.zip
 
 FIRST run dataset_design/load_kkk_online.py (CHECK_ONLY = False). Deploying the LookML before the table

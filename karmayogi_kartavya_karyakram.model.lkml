@@ -484,14 +484,13 @@ explore: feedback {
 }
 
 # ---------------------------------------------------------------------
-# online_courses - one row per official per KKK online course on iGOT
-# (fact_online_enrolment, loaded by load_kkk_online.py). Online courses
-# tab of the State Dashboard. Officials whose State is not identified
-# appear only when no State is chosen.
+# online_courses - one row per official per KKK blended programme on
+# iGOT (fact_online_enrolment, loaded by load_kkk_igot.py). Programme
+# cards on the Batches and SMTs tab of the State Dashboard.
 # ---------------------------------------------------------------------
 explore: online_courses {
   view_name: online_enrolment
-  label: "Online courses (iGOT)"
+  label: "KKK programmes on iGOT"
   group_label: "Karmayogi Kartavya Karyakram"
   sql_always_where: ${dim_state.is_accessible} ;;
 
