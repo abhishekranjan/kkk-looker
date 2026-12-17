@@ -153,7 +153,7 @@ view: page_ui {
   measure: qbar_district {
     type: string
     sql: MAX(${TABLE}.data_as_on) ;;
-    html: <table style='@{qbar_table}'><tr><td style='@{qbar_td}'>District-wise data</td><td style='@{qbar_stamp}'>Data as on {{ value | default: 'not available' }}</td></tr></table> ;;
+    html: <table style='@{qbar_table}'><tr><td style='@{qbar_td}'>India map and district-wise data</td><td style='@{qbar_stamp}'>Data as on {{ value | default: 'not available' }}</td></tr></table> ;;
   }
 
   measure: qbar_group {
@@ -253,7 +253,7 @@ view: page_ui {
   measure: strip_district_map {
     type: max
     sql: ${TABLE}.one ;;
-    html: <table style='@{strip_table}'><tr><td style='@{strip_title}'>District map<span style='@{strip_note}'>Colour by the District map shows filter; hover for all three counts. SMT and Eligible SLT districts come from the iGOT profile; One-Day Participant districts from the batch geotag. Districts not in the district master stay in the lightest shade. Click a district to show only that district.</span></td></tr><tr><td style='@{strip_row2}'><span style='@{swatch}background:#EEEEEE;'></span><span style='@{legend_text}'>None yet</span><span style='@{swatch}background:#C6DBEF;'></span><span style='@{legend_text}'>Fewer</span><span style='@{swatch}background:#6BAED6;'></span><span style='@{legend_text}'></span><span style='@{swatch}background:#08519C;'></span><span style='@{legend_text}'>More</span></td></tr></table> ;;
+    html: <table style='@{strip_table}'><tr><td style='@{strip_title}'>India map<span style='@{strip_note}'>The chosen State/UT is shown by district, every other State/UT whole (as on the CBC Central Dashboard). <span style='display:inline-block;width:10px;height:10px;background:#43A047;margin:0 3px 0 8px;'></span>One-Day training<span style='display:inline-block;width:10px;height:10px;background:#FDD835;margin:0 3px 0 8px;'></span>SMT training<span style='display:inline-block;width:10px;height:10px;background:#E53935;margin:0 3px 0 8px;'></span>Not started<span style='display:inline-block;width:10px;height:10px;background:#E0E0E0;margin:0 3px 0 8px;'></span>None for this switch. States: training status reported by the State. Districts: green = One-Day Participants, yellow = SMTs only, red = nobody yet. Change the colours with <b>Map shows</b>; hover for the counts.</span></td></tr></table> ;;
   }
 
   measure: strip_district_table {
@@ -377,11 +377,6 @@ view: page_ui {
     html: <table style='@{qbar_table}'><tr><td style='@{qbar_td}'>All States/UTs at a glance</td><td style='@{qbar_stamp}'>Data as on {{ value | default: 'not available' }}</td></tr></table> ;;
   }
 
-  measure: strip_all_states_table {
-    type: max
-    sql: ${TABLE}.one ;;
-    html: <table style='@{strip_table}'><tr><td style='@{strip_title}'>State-wise table (all 36 States/UTs)<span style='@{strip_note}'>Counts for every State/UT, whatever State is chosen above; the chosen State/UT is marked &#9654;. Sorted by SMTs trained. Rank 1 = highest. The India Total row equals the CBC Central Dashboard header tiles. Click a State/UT name to open its State Dashboard.</span></td></tr></table> ;;
-  }
 
   # ---- State Dashboard, Batches and SMTs tab: SMT block
   measure: qbar_smt {
