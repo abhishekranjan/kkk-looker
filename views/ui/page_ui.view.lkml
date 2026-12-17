@@ -277,7 +277,7 @@ view: page_ui {
   measure: strip_batches_state {
     type: max
     sql: ${TABLE}.one ;;
-    html: <table style='@{strip_table}'><tr><td style='@{strip_title}'>Batches of the iGOT Karmayogi blended programme<span style='@{strip_note}'>Batch type column: State Master Trainer batch or One-Day batch. Narrow the list with the filters above: <b>Batch type</b>, <b>Batch status</b> (tick Completed to include completed batches), <b>SMT name</b> (trainers of One-Day batches) and <b>NLT name</b> (National Lead Trainers of SMT batches). For One-Day batches the district is the geotag district. Click the number under List of participants to see the people of a batch.</span></td></tr></table> ;;
+    html: <table style='@{strip_table}'><tr><td style='@{strip_title}'>Batches of the KKK blended programmes on iGOT<span style='@{strip_note}'>The three cards show each programme on iGOT: officials enrolled, completed (certificate or completed on iGOT), in progress, assessment and rating. The table lists every batch: SMT batches, One-Day batches and Master Trainers Programme batches. State/UT of a batch: where most of its participants belong. Attended: present in an offline session or completed. Trainers: instructors named on iGOT. Narrow the list with <b>Batch type</b>, <b>Batch status</b> (tick Completed to include completed batches), <b>SMT name</b> (trainers of One-Day batches) and <b>NLT name</b> (trainers of SMT batches). Click the number under List of participants to see the people of a batch.</span></td></tr></table> ;;
   }
 
   measure: strip_batch_people {
@@ -412,36 +412,10 @@ view: page_ui {
     html: <table style='@{strip_table}'><tr><td style='@{strip_title}'>Latest written reviews and recommendations<span style='@{strip_note}'>From officials who completed the course (attendance marked present in the batch, or an SMT or One-Day Participant); source: iGOT course ratings and reviews (table fact_course_feedback). Newest first. Follows the Zone and State filters; the State/UT is that of the batch reviewed. Download the full list from the &#8942; menu of this table (Excel or CSV, All results).</span></td></tr></table> ;;
   }
 
-  # ---- State Dashboard, Online courses tab
-  measure: qbar_online {
-    type: string
-    sql: MAX(${TABLE}.data_as_on) ;;
-    html: <table style='@{qbar_table}'><tr><td style='@{qbar_td}'>Online courses on iGOT</td><td style='@{qbar_stamp}'>Data as on {{ value | default: 'not available' }}</td></tr></table> ;;
-  }
 
-  measure: strip_online {
-    type: max
-    sql: ${TABLE}.one ;;
-    html: <table style='@{strip_table}'><tr><td style='@{strip_title}'>The three KKK courses on iGOT<span style='@{strip_note}'>Completed = certificate issued or course completed on iGOT. An official who completes the State Master Trainer course counts as an SMT, and one who completes the One-Day Participants course counts as a One-Day Participant, together with those on the State's records (each person once). The Master Trainers Training Programme is shown here only. State/UT: from the State's records, else the official's iGOT State Government organisation; officials whose State is not identified appear only when no State is chosen. Follows the State, Group, Online course and Course status filters.</span></td></tr></table> ;;
-  }
 
-  measure: strip_online_coverage {
-    type: max
-    sql: ${TABLE}.one ;;
-    html: <table style='@{strip_table}'><tr><td style='@{strip_title}'>Counted from State records, online course, or both<span style='@{strip_note}'>SMTs and One-Day Participants in the header tiles, by source. Click a number for the names.</span></td></tr></table> ;;
-  }
 
-  measure: strip_online_trend {
-    type: max
-    sql: ${TABLE}.one ;;
-    html: <table style='@{strip_table}'><tr><td style='@{strip_title}'>Online completions by month<span style='@{strip_note}'>Month of certificate or completion.</span></td></tr></table> ;;
-  }
 
-  measure: strip_online_people {
-    type: max
-    sql: ${TABLE}.one ;;
-    html: <table style='@{strip_table}'><tr><td style='@{strip_title}'>Officials on the online courses<span style='@{strip_note}'>One row per official per course. On State records: whether the official is also on the State's SMT / One-Day list. Choose a course or status in the filters above; download from the &#8942; menu of this table.</span></td></tr></table> ;;
-  }
 
   # ==================================================================
   # FOOTER
