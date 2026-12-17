@@ -38,7 +38,7 @@ view: course_feedback {
                  COALESCE(NULLIF(TRIM(department_name), ''), NULLIF(TRIM(organisation_name), ''),
                           'Department not available') AS department_label,
                  ROW_NUMBER() OVER (PARTITION BY person_id ORDER BY profile_updated_at DESC) AS rn
-          FROM `@{bq_dataset}.dim_person`
+          FROM ${person_all.SQL_TABLE_NAME}
           WHERE person_id IS NOT NULL
         ) AS x
         WHERE rn = 1
@@ -135,7 +135,8 @@ view: course_feedback {
     sql: CASE ${TABLE}.batch_type
            WHEN 'SMT' THEN 'State Master Trainer batch'
            WHEN 'ONE_DAY' THEN 'One-Day batch'
-           ELSE 'Online course (no batch)' END ;;
+           WHEN 'MT_PROGRAMME' THEN 'Master Trainers Programme batch'
+           ELSE 'No batch' END ;;
   }
   dimension_group: submitted {
     label: "Submitted"

@@ -1,7 +1,7 @@
 # =====================================================================
-# online_enrolment - one row per official per KKK online course on iGOT
-# (table fact_online_enrolment, copied from kb_prod_dataset.
-# user_enrolments_custom by dataset_design/load_kkk_online.py).
+# online_enrolment - one row per official per KKK blended programme on
+# iGOT (table fact_online_enrolment, copied from kb_prod_dataset.
+# user_enrolments_custom by dataset_design/load_kkk_igot.py).
 #
 #   Courses   SMT           State Master Trainer course
 #             ONE_DAY       One-Day Participants course
@@ -16,10 +16,11 @@
 #
 # Completing the SMT or One-Day course also counts the official as an SMT /
 # One-Day Participant in people_roster (combined with the State records).
-# Used by the Online courses tab of the State Dashboard.
+# Used by the programme cards on the Batches and SMTs tab of the State
+# Dashboard.
 # =====================================================================
 view: online_enrolment {
-  label: "Online course (iGOT)"
+  label: "KKK programme on iGOT"
   derived_table: {
     sql:
       SELECT
@@ -56,7 +57,7 @@ view: online_enrolment {
     sql: ${TABLE}.course_code ;;
   }
   dimension: course_name {
-    label: "Online course"
+    label: "Programme"
     type: string
     sql: ${TABLE}.course_name ;;
     order_by_field: course_sort

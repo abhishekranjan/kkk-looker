@@ -23,7 +23,7 @@ view: batch_register {
                  COALESCE(NULLIF(TRIM(department_name), ''), NULLIF(TRIM(organisation_name), ''),
                           'Department not available') AS department_label,
                  ROW_NUMBER() OVER (PARTITION BY person_id ORDER BY profile_updated_at DESC) AS rn
-          FROM `@{bq_dataset}.dim_person`
+          FROM ${person_all.SQL_TABLE_NAME}
           WHERE person_id IS NOT NULL
         ) AS x
         WHERE rn = 1
@@ -68,8 +68,8 @@ view: batch_register {
       ),
       trainers AS (
         SELECT CAST(t.batch_id AS STRING) AS batch_id,
-               STRING_AGG(DISTINCT IF(UPPER(t.trainer_role) = 'LEAD', p.full_name, NULL), ', ') AS trainer_names,
-               STRING_AGG(DISTINCT IF(UPPER(t.trainer_role) = 'CO', p.full_name, NULL), ', ') AS co_trainer_names
+               STRING_AGG(DISTINCT IF(UPPER(t.trainer_role) = 'LEAD', p.full_name, NULL), ', ' ORDER BY IF(UPPER(t.trainer_role) = 'LEAD', p.full_name, NULL)) AS trainer_names,
+               STRING_AGG(DISTINCT IF(UPPER(t.trainer_role) = 'CO', p.full_name, NULL), ', ' ORDER BY IF(UPPER(t.trainer_role) = 'CO', p.full_name, NULL)) AS co_trainer_names
         FROM `@{bq_dataset}.fact_batch_trainer` AS t
         LEFT JOIN person AS p ON p.person_id = CAST(t.person_id AS STRING)
         GROUP BY 1
@@ -128,6 +128,7 @@ view: batch_register {
     sql: CASE ${TABLE}.batch_type
            WHEN 'SMT' THEN 'State Master Trainer batch'
            WHEN 'ONE_DAY' THEN 'One-Day batch'
+           WHEN 'MT_PROGRAMME' THEN 'Master Trainers Programme batch'
            ELSE ${TABLE}.batch_type END ;;
   }
   dimension: state_id {

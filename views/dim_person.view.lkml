@@ -21,7 +21,7 @@ view: dim_person {
           p.mobile,
           p.email,
           ROW_NUMBER() OVER (PARTITION BY p.person_id ORDER BY p.profile_updated_at DESC) AS rn
-        FROM `@{bq_dataset}.dim_person` AS p
+        FROM ${person_all.SQL_TABLE_NAME} AS p
         LEFT JOIN (
           SELECT DISTINCT CAST(group_id AS STRING) AS group_id
           FROM `@{bq_dataset}.dim_group`

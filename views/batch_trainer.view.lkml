@@ -4,8 +4,9 @@
 # are merged into one row.
 #
 # Trainer type follows the programme design:
-#   SMT batch     -> trainers are NLTs (National Lead Trainers)
 #   One-Day batch -> trainers are SMTs (State Master Trainers)
+#   SMT batch and Master Trainers Programme batch -> NLTs (National Lead
+#   Trainers)
 #
 # Joined twice into the batches and batch_participants explores, as
 # smt_trainer and nlt_trainer, so the State Dashboard can filter batches
@@ -22,7 +23,7 @@ view: batch_trainer {
         FROM (
           SELECT CAST(person_id AS STRING) AS person_id, full_name, designation,
                  ROW_NUMBER() OVER (PARTITION BY person_id ORDER BY profile_updated_at DESC) AS rn
-          FROM `@{bq_dataset}.dim_person`
+          FROM ${person_all.SQL_TABLE_NAME}
           WHERE person_id IS NOT NULL
         ) AS x
         WHERE rn = 1
@@ -38,7 +39,7 @@ view: batch_trainer {
         CAST(t.person_id AS STRING) AS person_id,
         b.state_id,
         b.batch_type,
-        CASE WHEN b.batch_type = 'SMT' THEN 'NLT' ELSE 'SMT' END AS trainer_type,
+        CASE WHEN b.batch_type = 'ONE_DAY' THEN 'SMT' ELSE 'NLT' END AS trainer_type,
         LOGICAL_OR(UPPER(t.trainer_role) = 'LEAD') AS is_lead,
         COALESCE(ANY_VALUE(p.full_name), CONCAT('iGOT ID ', CAST(t.person_id AS STRING))) AS trainer_name,
         ANY_VALUE(p.designation) AS designation

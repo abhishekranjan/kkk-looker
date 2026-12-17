@@ -37,8 +37,8 @@ view: state_batch_pipeline {
       ),
       names AS (
         SELECT b.state_id, b.batch_type,
-               STRING_AGG(DISTINCT IF(UPPER(t.trainer_role) = 'LEAD', p.full_name, NULL), ', ') AS trainer_names,
-               STRING_AGG(DISTINCT IF(UPPER(t.trainer_role) = 'CO', p.full_name, NULL), ', ')   AS co_trainer_names
+               STRING_AGG(DISTINCT IF(UPPER(t.trainer_role) = 'LEAD', p.full_name, NULL), ', ' ORDER BY IF(UPPER(t.trainer_role) = 'LEAD', p.full_name, NULL)) AS trainer_names,
+               STRING_AGG(DISTINCT IF(UPPER(t.trainer_role) = 'CO', p.full_name, NULL), ', ' ORDER BY IF(UPPER(t.trainer_role) = 'CO', p.full_name, NULL))   AS co_trainer_names
         FROM b
         JOIN `@{bq_dataset}.fact_batch_trainer` AS t ON CAST(t.batch_id AS STRING) = b.batch_id
         LEFT JOIN (
@@ -46,7 +46,7 @@ view: state_batch_pipeline {
           FROM (
             SELECT CAST(person_id AS STRING) AS person_id, full_name,
                    ROW_NUMBER() OVER (PARTITION BY person_id ORDER BY profile_updated_at DESC) AS rn
-            FROM `@{bq_dataset}.dim_person`
+            FROM ${person_all.SQL_TABLE_NAME}
             WHERE person_id IS NOT NULL
           ) AS x
           WHERE rn = 1
@@ -96,7 +96,7 @@ view: state_batch_pipeline {
   dimension: batch_type_label {
     label: "Batch type"
     type: string
-    sql: CASE ${TABLE}.batch_type WHEN 'SMT' THEN 'State Master Trainer batch' ELSE 'One-Day batch' END ;;
+    sql: CASE ${TABLE}.batch_type WHEN 'SMT' THEN 'State Master Trainer batch' WHEN 'ONE_DAY' THEN 'One-Day batch' ELSE 'Master Trainers Programme batch' END ;;
   }
   dimension: pipeline_flag {
     label: "Pipeline flag"
