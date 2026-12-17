@@ -3,7 +3,8 @@
 Load the KKK batches from iGOT (blended programmes) into kkk_dataset, for the Looker dashboards.
 Replaces load_kkk_online.py (delete that one).
 
-Source (kb_prod_dataset, read only), for the three KKK blended programmes in COURSES:
+Source (kb_prod_dataset, read only), for the KKK blended programmes in COURSES (SMT and One-Day;
+two iGOT courses are both One-Day):
   content                 batches: batch_id, batch_name, start and end dates
   bp_enrolments           per user, batch and session: venue (batch_location), session date,
                           offline attendance, instructors
@@ -12,14 +13,15 @@ Source (kb_prod_dataset, read only), for the three KKK blended programmes in COU
                           State), progress, assessment score, rating
 
 Target (kkk_dataset, replaced on every run):
-  fact_batch              one row per batch: type (SMT / One-Day / Master Trainers Programme),
+  fact_batch              one row per batch: type (SMT / One-Day),
                           State/UT (where most participants belong, else a State named in the batch
                           name or venue), district (named in the batch name or venue), venue, dates
   fact_batch_participant  one row per official per batch: enrolled, attended (present in an offline
                           session, or completed), attendance date
   fact_batch_trainer      one row per trainer per batch: instructors on iGOT, matched by name to the
                           SMTs of the batch's State where possible; lead = most frequently named
-  fact_online_enrolment   one row per official per programme: status, completion, certificate,
+  fact_online_enrolment   one row per official per programme (an official in both One-Day courses
+                          is kept once, with the furthest status): status, completion, certificate,
                           score, rating, profile (used for names of people not on the State lists)
 
 The State lists loaded by load_kkk_workbook.py are not touched. The dashboards count each official
@@ -47,10 +49,11 @@ KKK_DATASET = f"{PROJECT}.kkk_dataset"          # written to (same as bq_dataset
 IGOT_DATASET = f"{PROJECT}.kb_prod_dataset"     # read only
 
 # iGOT content_id -> (batch type used by the dashboards, programme name shown on the dashboards)
+# Only these courses are loaded and counted. Both "1 Day Participants" courses count as One-Day.
 COURSES = {
-    "do_114703217707188224131": ("SMT", "SMT training"),
-    "do_1146196573293445121655": ("ONE_DAY", "One-Day training"),
-    "do_114542450702696448111": ("MT_PROGRAMME", "Master Trainers Programme"),
+    "do_114703217707188224131": ("SMT", "SMT training"),                 # Karmayogi Kartavya Karykram - State Master Trainer
+    "do_1146196573293445121655": ("ONE_DAY", "One-Day training"),        # Karmayogi Kartavya Karyakram - 1 Day Participants
+    "do_1146933153763164161170": ("ONE_DAY", "One-Day training"),        # Karamyogi Kartavya Karyakram- 1 day Participants
 }
 
 # Batches whose name or venue matches this are left out (test / demo batches).
@@ -452,6 +455,14 @@ def build(frames, refs):
         attendance_raw=part["attendance_raw"]))
     fact_part = fact_part.sort_values("is_attended", ascending=False).drop_duplicates(["batch_id", "person_id"])
 
+    # ---- one row per official per programme: an official enrolled in both One-Day courses is kept
+    #      once, with the furthest status (Completed > In progress > Not started) ----
+    raw_rows = len(prof)
+    prof["_rank"] = prof["status"].map({"Completed": 0, "In progress": 1}).fillna(2)
+    prof["_cert"] = [0 if c is True else 1 for c in prof["has_certificate"]]
+    prof = (prof.sort_values(["_rank", "_cert"], kind="stable")
+                .drop_duplicates(["user_id", "course_code"]).drop(columns=["_rank", "_cert"]))
+
     # ---- report ----
     lab = {v[0]: v[1] for v in COURSES.values()}
     for code, label in lab.items():
@@ -461,6 +472,8 @@ def build(frames, refs):
         report["summary"].append(
             f"{label}: {len(b):,} batches | {p['person_id'].nunique():,} officials in batches, {int(p['is_attended'].sum()):,} attended | "
             f"enrolled {len(pr):,}, completed {int((pr.status == 'Completed').sum()):,}, certificates {sum(1 for x in pr.has_certificate if x is True):,}")
+    if raw_rows > len(prof):
+        report["summary"].append(f"officials in more than one course of the same programme, counted once: {raw_rows - len(prof):,}")
     report["summary"].append("batch State/UT taken from: " + ", ".join(f"{k} {v:,}" for k, v in src_count.items()))
     report["summary"].append(f"batches with a district: {int(fact_batch['district_id'].notna().sum()):,} of {len(fact_batch):,}")
     report["summary"].append("batch dates taken from: " + ", ".join(f"{k} {v:,}" for k, v in date_src.items() if v))
