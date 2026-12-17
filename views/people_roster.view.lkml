@@ -18,9 +18,11 @@
 #   SMT / SLT  State   = State of the SMT (fact_smt_role.state_id)
 #              District = district on the iGOT profile, if it lies in that
 #                         State; otherwise "District not available"
-#   ONE_DAY    State and District = geotag of the FIRST one-day batch the
-#              person attended (district outside the State, or missing,
-#              -> "District not available")
+#   ONE_DAY    State = the official's own State (on a State's One-Day
+#              list, else the State on iGOT), else the State of the batch.
+#              District = district of the FIRST one-day batch the person
+#              attended, if it lies in that State; otherwise "District not
+#              available"
 #   Department, Group, Designation, Name, Mobile, Email = iGOT profile
 #
 # Because each person appears once per category with exactly one State
@@ -141,14 +143,42 @@ view: people_roster {
         LEFT JOIN conducted_agg AS c ON c.person_id = s.person_id
       ),
 
+      -- The official's own State: on a State's One-Day list first, else the
+      -- State on iGOT (KKK list, else the iGOT organisation). It decides the
+      -- State of a One-Day participant, so an official from one State who
+      -- attended a batch run mostly for another State stays in their own.
+      own_state AS (
+        SELECT person_id, state_id
+        FROM (
+          SELECT person_id, state_id,
+                 ROW_NUMBER() OVER (PARTITION BY person_id ORDER BY prio, state_id) AS rn
+          FROM (
+            SELECT CAST(person_id AS STRING) AS person_id, state_id, 1 AS prio
+            FROM `@{bq_dataset}.fact_one_day_reported`
+            WHERE person_id IS NOT NULL AND state_id IS NOT NULL
+            UNION ALL
+            SELECT CAST(user_id AS STRING), state_id, 2
+            FROM `@{bq_dataset}.fact_online_enrolment`
+            WHERE user_id IS NOT NULL AND state_id IS NOT NULL
+          ) AS x
+          WHERE state_id IN (SELECT state_id FROM valid_state)
+        ) AS y
+        WHERE rn = 1
+      ),
+
       -- One-day participants: attendance recorded in a batch, or on a State's
-      -- reported list (no batch). The earliest (batch first on equal dates)
-      -- decides State/District.
+      -- reported list (no batch), or completed on iGOT. State = the
+      -- official's own State (own_state), else the batch's State. The
+      -- earliest record (batch first on equal dates) decides the District
+      -- (a batch's district only when it is in the official's State).
       attended_all AS (
-        SELECT CAST(bp.person_id AS STRING) AS person_id, b.batch_id, b.state_id, b.district_id,
+        SELECT CAST(bp.person_id AS STRING) AS person_id, b.batch_id,
+               COALESCE(os.state_id, b.state_id) AS state_id,
+               IF(os.state_id IS NULL OR os.state_id = b.state_id, b.district_id, NULL) AS district_id,
                COALESCE(bp.attendance_date, b.start_date) AS attended_date, 0 AS src
         FROM `@{bq_dataset}.fact_batch_participant` AS bp
         JOIN batch AS b ON b.batch_id = CAST(bp.batch_id AS STRING)
+        LEFT JOIN own_state AS os ON os.person_id = CAST(bp.person_id AS STRING)
         WHERE b.batch_type = 'ONE_DAY'
           AND COALESCE(bp.is_attended, FALSE)
           AND bp.person_id IS NOT NULL
@@ -164,11 +194,14 @@ view: people_roster {
         WHERE course_code = 'ONE_DAY'
       ),
       attended AS (
-        SELECT person_id, batch_id, state_id, district_id, attended_date, src,
-               ROW_NUMBER() OVER (PARTITION BY person_id
-                                  ORDER BY attended_date IS NULL, attended_date, src, batch_id) AS rn
-        FROM attended_all
-        WHERE state_id IN (SELECT state_id FROM valid_state)
+        SELECT a.person_id, a.batch_id, COALESCE(os.state_id, a.state_id) AS state_id,
+               IF(os.state_id IS NULL OR os.state_id = a.state_id, a.district_id, NULL) AS district_id,
+               a.attended_date, a.src,
+               ROW_NUMBER() OVER (PARTITION BY a.person_id
+                                  ORDER BY a.attended_date IS NULL, a.attended_date, a.src, a.batch_id) AS rn
+        FROM attended_all AS a
+        LEFT JOIN own_state AS os ON os.person_id = a.person_id
+        WHERE COALESCE(os.state_id, a.state_id) IN (SELECT state_id FROM valid_state)
       ),
       attended_agg AS (
         SELECT person_id,
