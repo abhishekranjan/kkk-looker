@@ -4,12 +4,12 @@
   layout: newspaper
   preferred_viewer: dashboards-next
   crossfilter_enabled: false
-  description: 'Karmayogi Kartavya Karyakram: State Master Trainers, Eligible State Lead Trainers and One-Day Participants of one State/UT (State records and iGOT online courses combined), every State/UT and All-India totals for comparison, and the three KKK online courses on iGOT.'
+  description: 'Karmayogi Kartavya Karyakram: State Master Trainers, Eligible State Lead Trainers and One-Day Participants of one State/UT (State lists and iGOT batches combined, each person once), every State/UT and All-India totals, batches on iGOT with SMT and NLT name filters, and an SMT-wise table.'
   tabs:
   - name: overview
     label: Overview
-  - name: online
-    label: Online courses (iGOT)
+  - name: batches
+    label: Batches and SMTs
   - name: downloads
     label: Download data
   filters:
@@ -71,34 +71,6 @@
     explore: participants
     listens_to_filters: []
     field: dim_group.group_name
-  - name: Online course
-    title: Online course
-    type: field_filter
-    default_value: ''
-    allow_multiple_values: true
-    required: false
-    ui_config:
-      type: checkboxes
-      display: inline
-      options: []
-    model: karmayogi_kartavya_karyakram
-    explore: online_courses
-    listens_to_filters: []
-    field: online_enrolment.course_name
-  - name: Course status
-    title: Course status
-    type: field_filter
-    default_value: ''
-    allow_multiple_values: true
-    required: false
-    ui_config:
-      type: checkboxes
-      display: inline
-      options: []
-    model: karmayogi_kartavya_karyakram
-    explore: online_courses
-    listens_to_filters: []
-    field: online_enrolment.status
   - name: District map shows
     title: District map shows
     type: field_filter
@@ -127,6 +99,79 @@
     explore: activity_trend
     listens_to_filters: []
     field: monthly_activity.trend_mode
+  - name: Batch type
+    title: Batch type
+    type: field_filter
+    default_value: ''
+    allow_multiple_values: true
+    required: false
+    ui_config:
+      type: checkboxes
+      display: inline
+      options: []
+    model: karmayogi_kartavya_karyakram
+    explore: batches
+    listens_to_filters: []
+    field: batch_register.batch_type_label
+  - name: Batch status
+    title: Batch status
+    type: field_filter
+    default_value: Ongoing,Future
+    allow_multiple_values: true
+    required: false
+    ui_config:
+      type: checkboxes
+      display: inline
+      options: []
+    model: karmayogi_kartavya_karyakram
+    explore: batches
+    listens_to_filters: []
+    field: batch_register.status
+  - name: SMT name
+    title: SMT name
+    type: field_filter
+    default_value: ''
+    allow_multiple_values: true
+    required: false
+    ui_config:
+      type: dropdown_menu
+      display: inline
+      options: []
+    model: karmayogi_kartavya_karyakram
+    explore: batches
+    listens_to_filters:
+    - State
+    field: smt_trainer.trainer_name
+  - name: NLT name
+    title: NLT name
+    type: field_filter
+    default_value: ''
+    allow_multiple_values: true
+    required: false
+    ui_config:
+      type: dropdown_menu
+      display: inline
+      options: []
+    model: karmayogi_kartavya_karyakram
+    explore: batches
+    listens_to_filters:
+    - State
+    field: nlt_trainer.trainer_name
+  - name: Batch ID
+    title: Batch ID
+    type: field_filter
+    default_value: ''
+    allow_multiple_values: false
+    required: false
+    ui_config:
+      type: dropdown_menu
+      display: inline
+      options: []
+    model: karmayogi_kartavya_karyakram
+    explore: batches
+    listens_to_filters:
+    - State
+    field: batch_register.batch_id
   elements:
   - name: header_overview
     title: header_overview
@@ -1337,14 +1382,14 @@
     col: 0
     width: 24
     height: 2
-    tab_name: online
-  - name: bar_online
-    title: bar_online
+    tab_name: batches
+  - name: bar_batches
+    title: bar_batches
     model: karmayogi_kartavya_karyakram
     explore: page_ui
     type: single_value
     fields:
-    - page_ui.qbar_online
+    - page_ui.qbar_batches
     title_hidden: true
     show_single_value_title: false
     show_comparison: false
@@ -1356,14 +1401,14 @@
     col: 0
     width: 24
     height: 1
-    tab_name: online
-  - name: strip_online
-    title: strip_online
+    tab_name: batches
+  - name: strip_batches
+    title: strip_batches
     model: karmayogi_kartavya_karyakram
     explore: page_ui
     type: single_value
     fields:
-    - page_ui.strip_online
+    - page_ui.strip_batches_state
     title_hidden: true
     show_single_value_title: false
     show_comparison: false
@@ -1375,9 +1420,9 @@
     col: 0
     width: 24
     height: 2
-    tab_name: online
-  - name: card_smt_course
-    title: card_smt_course
+    tab_name: batches
+  - name: card_smt_programme
+    title: card_smt_programme
     model: karmayogi_kartavya_karyakram
     explore: online_courses
     type: single_value
@@ -1400,16 +1445,15 @@
     listen: &id008
       State: dim_state.state_name
       Group: dim_group.group_name
-      Course status: online_enrolment.status
     row: 5
     col: 0
     width: 8
     height: 4
-    tab_name: online
+    tab_name: batches
     filters:
       online_enrolment.course_code: SMT
-  - name: card_one_day_course
-    title: card_one_day_course
+  - name: card_one_day_programme
+    title: card_one_day_programme
     model: karmayogi_kartavya_karyakram
     explore: online_courses
     type: single_value
@@ -1434,11 +1478,11 @@
     col: 8
     width: 8
     height: 4
-    tab_name: online
+    tab_name: batches
     filters:
       online_enrolment.course_code: ONE_DAY
-  - name: card_mt_course
-    title: card_mt_course
+  - name: card_mt_programme
+    title: card_mt_programme
     model: karmayogi_kartavya_karyakram
     explore: online_courses
     type: single_value
@@ -1463,62 +1507,30 @@
     col: 16
     width: 8
     height: 4
-    tab_name: online
+    tab_name: batches
     filters:
       online_enrolment.course_code: MT_PROGRAMME
-  - name: strip_online_coverage
-    title: strip_online_coverage
+  - name: batch_table
+    title: Batches
     model: karmayogi_kartavya_karyakram
-    explore: page_ui
-    type: single_value
-    fields:
-    - page_ui.strip_online_coverage
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    row: 9
-    col: 0
-    width: 11
-    height: 1
-    tab_name: online
-  - name: strip_online_trend
-    title: strip_online_trend
-    model: karmayogi_kartavya_karyakram
-    explore: page_ui
-    type: single_value
-    fields:
-    - page_ui.strip_online_trend
-    title_hidden: true
-    show_single_value_title: false
-    show_comparison: false
-    custom_color_enabled: false
-    enable_conditional_formatting: false
-    conditional_formatting_include_totals: false
-    conditional_formatting_include_nulls: false
-    row: 9
-    col: 11
-    width: 13
-    height: 1
-    tab_name: online
-  - name: online_coverage
-    title: Counted from
-    model: karmayogi_kartavya_karyakram
-    explore: participants
+    explore: batches
     type: looker_grid
     fields:
-    - people_roster.category
-    - people_roster.source_label
-    - people_roster.individual_count
-    filters:
-      people_roster.category_code: SMT,ONE_DAY
+    - batch_register.batch_id_and_name
+    - batch_register.batch_type_label
+    - batch_register.status
+    - batch_register.start_date
+    - batch_register.end_date
+    - batch_register.district_and_venue
+    - batch_register.enrolled_count
+    - batch_register.attended_count
+    - batch_register.main_department
+    - batch_register.trainer_names
+    - batch_register.co_trainer_names
+    - fact_batch_participant.participants
     sorts:
-    - people_roster.category
-    - people_roster.source_label
-    limit: 500
+    - batch_register.start_date
+    limit: 1000
     show_view_names: false
     show_row_numbers: false
     transpose: false
@@ -1535,87 +1547,26 @@
     header_font_color: '#0B3A75'
     header_background_color: '#E3F2FD'
     show_totals: false
-    show_row_totals: true
+    show_row_totals: false
     title_hidden: true
     listen:
       State: dim_state.state_name
-      Group: dim_group.group_name
-    pivots:
-    - people_roster.source_label
-    series_labels:
-      people_roster.category: Counted as
-      people_roster.individual_count: Officials
-    row: 10
+      Batch type: batch_register.batch_type_label
+      Batch status: batch_register.status
+      SMT name: smt_trainer.trainer_name
+      NLT name: nlt_trainer.trainer_name
+    row: 9
     col: 0
-    width: 11
-    height: 6
-    tab_name: online
-  - name: online_trend
-    title: Online completions by month
-    model: karmayogi_kartavya_karyakram
-    explore: online_courses
-    type: looker_column
-    fields:
-    - online_enrolment.completed_month
-    - online_enrolment.course_name
-    - online_enrolment.completed_count
-    pivots:
-    - online_enrolment.course_name
-    filters:
-      online_enrolment.completed_month: NOT NULL
-    sorts:
-    - online_enrolment.completed_month
-    - online_enrolment.course_name
-    limit: 500
-    x_axis_gridlines: false
-    y_axis_gridlines: false
-    show_view_names: false
-    show_y_axis_labels: true
-    show_y_axis_ticks: true
-    show_x_axis_label: false
-    show_x_axis_ticks: true
-    y_axis_scale_mode: linear
-    x_axis_reversed: false
-    y_axis_reversed: false
-    plot_size_by_field: false
-    trellis: ''
-    stacking: normal
-    limit_displayed_rows: false
-    legend_position: center
-    show_legend: true
-    label_density: 25
-    x_axis_scale: auto
-    y_axis_combined: true
-    ordering: none
-    show_null_labels: false
-    show_totals_labels: false
-    show_silhouette: false
-    totals_color: '#808080'
-    font_size: '12'
-    show_value_labels: false
-    x_axis_label: Month
-    title_hidden: true
-    listen: &id010
-      State: dim_state.state_name
-      Group: dim_group.group_name
-      Online course: online_enrolment.course_name
-      Course status: online_enrolment.status
-    series_colors:
-      State Master Trainer course - online_enrolment.completed_count: '#0B3A75'
-      One-Day Participants course - online_enrolment.completed_count: '#F0961E'
-      Master Trainers Training Programme - online_enrolment.completed_count: '#00897B'
-    row: 10
-    col: 11
-    width: 13
-    height: 6
-    tab_name: online
-  - name: strip_online_people
-    title: strip_online_people
+    width: 24
+    height: 9
+    tab_name: batches
+  - name: strip_batch_people
+    title: strip_batch_people
     model: karmayogi_kartavya_karyakram
     explore: page_ui
     type: single_value
     fields:
-    - page_ui.strip_online_people
+    - page_ui.strip_batch_people
     title_hidden: true
     show_single_value_title: false
     show_comparison: false
@@ -1623,36 +1574,163 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 16
+    listen:
+      Batch ID: page_ui.f_batch_id
+    row: 18
     col: 0
     width: 24
     height: 1
-    tab_name: online
-  - name: online_people
-    title: Officials on the online courses
+    tab_name: batches
+  - name: batch_participants
+    title: List of participants
     model: karmayogi_kartavya_karyakram
-    explore: online_courses
+    explore: batch_participants
+    type: looker_grid
+    fields:
+    - dim_state.state_name
+    - batch_register.batch_id
+    - batch_register.batch_name
+    - batch_register.batch_type_label
+    - batch_register.status
+    - dim_person.person_id
+    - dim_person.full_name
+    - dim_person.designation
+    - dim_person.department_label
+    - dim_group.group_name
+    - dim_person.mobile
+    - dim_person.email
+    - fact_batch_participant.attendance
+    - fact_batch_participant.attendance_marked_date
+    - fact_batch_participant.enrolled_date
+    sorts:
+    - batch_register.batch_id
+    - dim_person.full_name
+    limit: 5000
+    show_view_names: false
+    show_row_numbers: false
+    transpose: false
+    truncate_text: true
+    hide_totals: false
+    hide_row_totals: false
+    size_to_fit: true
+    table_theme: white
+    limit_displayed_rows: false
+    enable_conditional_formatting: false
+    header_text_alignment: center
+    header_font_size: '13'
+    rows_font_size: '12'
+    header_font_color: '#0B3A75'
+    header_background_color: '#E3F2FD'
+    show_totals: false
+    show_row_totals: false
+    title_hidden: true
+    listen:
+      State: dim_state.state_name
+      Batch type: batch_register.batch_type_label
+      Batch status: batch_register.status
+      Batch ID: batch_register.batch_id
+      SMT name: smt_trainer.trainer_name
+      NLT name: nlt_trainer.trainer_name
+    row: 19
+    col: 0
+    width: 24
+    height: 8
+    tab_name: batches
+  - name: bar_smt
+    title: bar_smt
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.qbar_smt
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 27
+    col: 0
+    width: 24
+    height: 1
+    tab_name: batches
+  - name: smt_summary
+    title: smt_summary
+    model: karmayogi_kartavya_karyakram
+    explore: smt_trainers
+    type: single_value
+    fields:
+    - smt_activity.smt_summary_card
+    - smt_activity.smts_active
+    - smt_activity.smts_scheduled_only
+    - smt_activity.smts_no_batch
+    - people_roster.slt_progress_eligible
+    - smt_activity.officials_trained_avg
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    listen:
+      State: dim_state.state_name
+      District: dim_district.district_name
+      Department: people_roster.department_label
+      Group: dim_group.group_name
+    row: 28
+    col: 0
+    width: 24
+    height: 2
+    tab_name: batches
+  - name: strip_smt_table
+    title: strip_smt_table
+    model: karmayogi_kartavya_karyakram
+    explore: page_ui
+    type: single_value
+    fields:
+    - page_ui.strip_smt_table
+    title_hidden: true
+    show_single_value_title: false
+    show_comparison: false
+    custom_color_enabled: false
+    enable_conditional_formatting: false
+    conditional_formatting_include_totals: false
+    conditional_formatting_include_nulls: false
+    row: 30
+    col: 0
+    width: 24
+    height: 2
+    tab_name: batches
+  - name: smt_table
+    title: SMT-wise table
+    model: karmayogi_kartavya_karyakram
+    explore: smt_trainers
     type: looker_grid
     fields: &id009
-    - online_enrolment.full_name
-    - online_enrolment.user_id
-    - online_enrolment.designation
-    - online_enrolment.organisation
-    - dim_group.group_name
-    - online_enrolment.course_name
-    - online_enrolment.status
-    - online_enrolment.progress_pct
-    - online_enrolment.enrolled_date
-    - online_enrolment.completed_date
-    - online_enrolment.has_certificate
-    - online_enrolment.assessment_result
-    - online_enrolment.score_pct
-    - online_enrolment.rating
-    - online_enrolment.in_state_list
-    - online_enrolment.state_source
+    - people_roster.full_name
+    - people_roster.person_id
+    - people_roster.designation
+    - people_roster.department_label
+    - dim_district.district_name
+    - people_roster.mt_batch_date
+    - smt_activity.activity_status
+    - smt_activity.batches_completed
+    - smt_activity.batches_ongoing
+    - smt_activity.batches_future
+    - smt_activity.batches_as_lead
+    - smt_activity.batches_as_co
+    - smt_activity.officials_trained
+    - smt_activity.officials_enrolled
+    - smt_activity.districts_covered
+    - smt_activity.first_batch_date
+    - smt_activity.last_batch_date
+    - smt_activity.next_batch_date
+    - people_roster.slt_progress
     sorts:
-    - online_enrolment.completed_date desc
-    - online_enrolment.full_name
+    - smt_activity.officials_trained desc
+    - people_roster.full_name
     limit: 5000
     show_view_names: false
     show_row_numbers: false
@@ -1672,15 +1750,22 @@
     show_totals: false
     show_row_totals: false
     series_labels:
-      dim_group.group_name: Group
+      people_roster.full_name: SMT name
+      dim_district.district_name: District
+      people_roster.mt_batch_date: Trained as SMT on
     column_order: *id009
     title_hidden: true
-    listen: *id010
-    row: 17
+    listen:
+      State: dim_state.state_name
+      District: dim_district.district_name
+      Department: people_roster.department_label
+      Group: dim_group.group_name
+      SMT name: people_roster.full_name
+    row: 32
     col: 0
     width: 24
     height: 10
-    tab_name: online
+    tab_name: batches
   - name: footer_batches
     title: footer_batches
     model: karmayogi_kartavya_karyakram
@@ -1695,8 +1780,8 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 27
+    row: 42
     col: 0
     width: 24
     height: 1
-    tab_name: online
+    tab_name: batches
