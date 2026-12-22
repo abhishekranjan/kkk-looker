@@ -39,7 +39,7 @@ constant: as_on_date {
 #        sec_user_state_access (a State Nodal Officer sees only their State;
 #        state_id 'ALL' or role scope ALL_STATES gives all 36).
 constant: restrict_by_email {
-  value: "FALSE"
+  value: "TRUE"
 }
 
 
