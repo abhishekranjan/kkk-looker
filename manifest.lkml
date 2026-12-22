@@ -43,6 +43,15 @@ constant: restrict_by_email {
 }
 
 
+# Who a signed-in user is, for sec_user_state_access: their iGOT user ID
+# (Looker user attribute "user_id", already set for iGOT users, matched to
+# sa.igot_user_id) OR their Looker e-mail (matched to sa.user_email).
+# Users with no user_id value are matched by e-mail only.
+constant: access_match {
+  value: "(LOWER(TRIM(sa.user_email)) = LOWER(TRIM('{{ _user_attributes['email'] }}')) OR (TRIM('{{ _user_attributes['user_id'] }}') != '' AND TRIM(sa.igot_user_id) = TRIM('{{ _user_attributes['user_id'] }}')))"
+}
+
+
 # ---- Contact details --------------------------------------------------
 # TRUE : mobile and e-mail of participants are masked everywhere (tables,
 #        click-through lists, downloads, Explores): 9876543210 -> XXXXXX3210,
