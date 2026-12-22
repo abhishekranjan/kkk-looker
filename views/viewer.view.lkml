@@ -11,7 +11,7 @@ view: viewer {
         SELECT sa.state_id, r.role_name, r.scope, r.is_cbc_admin
         FROM `@{bq_dataset}.sec_user_state_access` AS sa
         LEFT JOIN `@{bq_dataset}.dim_role` AS r ON r.role_id = sa.role_id
-        WHERE LOWER(TRIM(sa.user_email)) = LOWER(TRIM('{{ _user_attributes['email'] }}'))
+        WHERE @{access_match}
           AND @{as_on_date} BETWEEN COALESCE(SAFE_CAST(sa.valid_from AS DATE), DATE '1900-01-01')
                                 AND COALESCE(SAFE_CAST(sa.valid_to AS DATE), DATE '9999-12-31')
       )
