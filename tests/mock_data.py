@@ -22,11 +22,12 @@ def build(con):
       ('R_CBC','CBC Admin','NATIONAL',TRUE),('R_SNO','State Nodal Officer','OWN_STATE',FALSE),('R_ALL','CBC Viewer','ALL_STATES',FALSE))
       t(role_id,role_name,scope,is_cbc_admin)""")
     con.execute("""CREATE OR REPLACE TABLE ds.sec_user_state_access AS SELECT * FROM (VALUES
-      ('1','cbc.admin@gov.in','ALL','All','R_CBC','2026-01-01',NULL),
-      ('2','SNO.OD@gov.in ','OD','Odisha','R_SNO','2026-01-01','2027-12-31'),
-      ('3','old.user@gov.in','PB','Punjab','R_SNO','2025-01-01','2025-12-31'),
-      ('4','cbc.viewer@gov.in','OD','Odisha','R_ALL','2026-01-01','nan'))
-      t(access_id,user_email,state_id,state_name,role_id,valid_from,valid_to)""")
+      ('1','cbc.admin@gov.in','ALL','All','R_CBC','2026-01-01',NULL, NULL),
+      ('2','SNO.OD@gov.in ','OD','Odisha','R_SNO','2026-01-01','2027-12-31', NULL),
+      ('3','old.user@gov.in','PB','Punjab','R_SNO','2025-01-01','2025-12-31', NULL),
+      ('4','cbc.viewer@gov.in','OD','Odisha','R_ALL','2026-01-01','nan', NULL),
+      ('5','old.mail@yahoo.com','PB','Punjab','R_SNO','2026-01-01',NULL,'igot-uid-pb'))
+      t(access_id,user_email,state_id,state_name,role_id,valid_from,valid_to,igot_user_id)""")
     # persons: P01 has two profile versions (newer must win)
     con.execute("""CREATE OR REPLACE TABLE ds.dim_person AS SELECT * FROM (VALUES
       ('P01','Asha Old','Dy Secy','Old Dept',NULL,'A','OD_CUT','9000000001','p01@x.in',TIMESTAMP '2026-01-01'),

@@ -27,8 +27,8 @@ def manifest_constants(overrides=None):
 
 def prepare(sql, consts, liquid_ctx):
     sql = re.sub(r"\{%\s*condition\s+[\w.]+\s*%\}.*?\{%\s*endcondition\s*%\}", "1=1", sql, flags=re.S)
+    sql = re.sub(r"@\{(\w+)\}", lambda m: consts[m.group(1)], sql)   # Looker: constants first, then Liquid
     sql = ENV.parse(sql).render(liquid_ctx)
-    sql = re.sub(r"@\{(\w+)\}", lambda m: consts[m.group(1)], sql)
     sql = re.sub(r"\$\{(\w+)\.SQL_TABLE_NAME\}", lambda m: f"dt_{m.group(1)}", sql)
     assert '${' not in sql, sql[:200]
     return sql
@@ -43,10 +43,10 @@ ORDER = ['person_all', 'person_state', 'access_scope', 'viewer', 'dim_district',
          'state_batch_pipeline', 'target_tracking', 'batch_trainer', 'smt_activity', 'state_summary',
          'course_feedback', 'online_enrolment', 'district_region', 'state_district_map', 'batch_state_link']
 
-def build_all(con, email='cbc.admin@gov.in', overrides=None, target_month='current', verbose=False):
+def build_all(con, email='cbc.admin@gov.in', overrides=None, target_month='current', verbose=False, igot_user_id=''):
     views = load_views()
     consts = manifest_constants(overrides)
-    ctx = {'_user_attributes': {'email': email}, 'target_month': {'_parameter_value': target_month}}
+    ctx = {'_user_attributes': {'email': email, 'user_id': igot_user_id}, 'target_month': {'_parameter_value': target_month}}
     for name in ORDER:
         sql = views[name]['derived_table']['sql']
         bq = prepare(sql, consts, ctx)

@@ -63,4 +63,14 @@ for email, expected in [('cbc.admin@gov.in', 5), ('sno.od@gov.in', 1), ('old.use
     n = q(c, "select count(*) from dt_access_scope")[0][0]
     v = q(c, "select role_names, is_cbc_admin, is_national, accessible_states, accessible_state_count from dt_viewer")[0]
     print(email, n, v); assert n == expected
+print("\n== access by iGOT user ID (Looker attribute user_id)")
+for email, uid, expected in [('new.login@gov.in', 'igot-uid-pb', 1),   # e-mail differs, ID matches -> Punjab
+                             ('new.login@gov.in', '', 0),              # no ID, e-mail unknown -> nothing
+                             ('new.login@gov.in', 'other-uid', 0),     # wrong ID -> nothing
+                             ('sno.od@gov.in', 'other-uid', 1),        # e-mail still works
+                             ('', 'igot-uid-pb', 1)]:                  # Looker e-mail blank, ID matches
+    c = duckdb.connect(); mock.build(c); harness.build_all(c, email=email, igot_user_id=uid)
+    got = sorted(r[0] for r in q(c, "select state_id from dt_access_scope"))
+    print(email, repr(uid), got); assert len(got) == expected
+    if uid == 'igot-uid-pb': assert got == ['PB']
 print("ALL ROSTER / ACCESS ASSERTIONS PASSED")
