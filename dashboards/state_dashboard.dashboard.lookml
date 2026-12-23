@@ -532,7 +532,7 @@
     row: 24
     col: 0
     width: 12
-    height: 1
+    height: 2
     tab_name: overview
   - name: strip_department_chart
     title: strip_department_chart
@@ -551,7 +551,7 @@
     row: 24
     col: 12
     width: 12
-    height: 1
+    height: 2
     tab_name: overview
   - name: department_table
     title: Department-wise table
@@ -586,7 +586,7 @@
     show_row_totals: false
     title_hidden: true
     listen: *id001
-    row: 25
+    row: 26
     col: 0
     width: 12
     height: 8
@@ -638,7 +638,7 @@
     title_hidden: true
     listen:
       State: department_rank.scope_state
-    row: 25
+    row: 26
     col: 12
     width: 12
     height: 8
@@ -657,7 +657,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 33
+    row: 34
     col: 0
     width: 24
     height: 1
@@ -676,10 +676,10 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 34
+    row: 35
     col: 0
     width: 12
-    height: 1
+    height: 2
     tab_name: overview
   - name: strip_group_chart
     title: strip_group_chart
@@ -695,10 +695,10 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 34
+    row: 35
     col: 12
     width: 12
-    height: 1
+    height: 2
     tab_name: overview
   - name: group_table
     title: Group-wise table
@@ -733,7 +733,7 @@
     show_row_totals: false
     title_hidden: true
     listen: *id001
-    row: 35
+    row: 37
     col: 0
     width: 12
     height: 6
@@ -788,7 +788,7 @@
     column_spacing_ratio: 0.3
     title_hidden: true
     listen: *id001
-    row: 35
+    row: 37
     col: 12
     width: 12
     height: 6
@@ -807,7 +807,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 41
+    row: 43
     col: 0
     width: 24
     height: 1
@@ -826,10 +826,10 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 42
+    row: 44
     col: 0
     width: 24
-    height: 1
+    height: 2
     tab_name: overview
   - name: trend_chart
     title: Month-wise activity
@@ -881,7 +881,7 @@
     listen: &id004
       State: dim_state.state_name
       Trend view: monthly_activity.trend_mode
-    row: 43
+    row: 46
     col: 0
     width: 24
     height: 7
@@ -900,10 +900,10 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 50
+    row: 53
     col: 0
     width: 24
-    height: 1
+    height: 2
     tab_name: overview
   - name: trend_table
     title: Month-wise table
@@ -935,7 +935,7 @@
       monthly_activity.month_month: Month
     title_hidden: true
     listen: *id004
-    row: 51
+    row: 55
     col: 0
     width: 24
     height: 6
@@ -954,7 +954,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 57
+    row: 61
     col: 0
     width: 24
     height: 1
@@ -1037,7 +1037,7 @@
     row: 6
     col: 0
     width: 24
-    height: 1
+    height: 2
     tab_name: downloads
   - name: smt_data
     title: smt data
@@ -1093,7 +1093,7 @@
       District: dim_district.district_name
       Department: people_roster.department_label
       Group: dim_group.group_name
-    row: 7
+    row: 8
     col: 0
     width: 24
     height: 6
@@ -1112,10 +1112,10 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 13
+    row: 14
     col: 0
     width: 24
-    height: 1
+    height: 2
     tab_name: downloads
   - name: slt_data
     title: slt data
@@ -1165,7 +1165,7 @@
     show_row_totals: false
     title_hidden: true
     listen: *id005
-    row: 14
+    row: 16
     col: 0
     width: 24
     height: 6
@@ -1184,10 +1184,10 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 20
+    row: 22
     col: 0
     width: 24
-    height: 1
+    height: 2
     tab_name: downloads
   - name: one_day_data
     title: one day data
@@ -1236,7 +1236,7 @@
     series_labels: *id006
     title_hidden: true
     listen: *id005
-    row: 21
+    row: 24
     col: 0
     width: 24
     height: 6
@@ -1255,7 +1255,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 27
+    row: 30
     col: 0
     width: 24
     height: 1
@@ -1450,7 +1450,7 @@
     row: 18
     col: 0
     width: 24
-    height: 1
+    height: 2
     tab_name: batches
   - name: batch_participants
     title: List of participants
@@ -1502,7 +1502,7 @@
       Batch ID: batch_register.batch_id
       SMT name: smt_trainer.trainer_name
       NLT name: nlt_trainer.trainer_name
-    row: 19
+    row: 20
     col: 0
     width: 24
     height: 8
@@ -1521,7 +1521,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 27
+    row: 28
     col: 0
     width: 24
     height: 1
@@ -1550,7 +1550,7 @@
       District: dim_district.district_name
       Department: people_roster.department_label
       Group: dim_group.group_name
-    row: 28
+    row: 29
     col: 0
     width: 24
     height: 2
@@ -1569,7 +1569,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 30
+    row: 31
     col: 0
     width: 24
     height: 2
@@ -1632,7 +1632,7 @@
       Department: people_roster.department_label
       Group: dim_group.group_name
       SMT name: people_roster.full_name
-    row: 32
+    row: 33
     col: 0
     width: 24
     height: 10
@@ -1651,7 +1651,7 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    row: 42
+    row: 43
     col: 0
     width: 24
     height: 1
